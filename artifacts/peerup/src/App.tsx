@@ -4165,7 +4165,8 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
   const razina = getRazina(korisnik.bodovi);
   const [privatnostOtvorena, setPrivatnostOtvorena] = useState(false);
   const vodicKljuc = `peerup_vodic_${korisnik.sessionToken === "api-session" ? "api" : "demo"}_${korisnik.id}`;
-  const [vodic, setVodic] = useState(() => { try { return !localStorage.getItem(vodicKljuc); } catch { return false; } });
+  // Vodič se prikazuje samo pravim korisnicima pri prvoj prijavi (u demo prikazu ne smeta)
+  const [vodic, setVodic] = useState(() => { if (korisnik.sessionToken !== "api-session") return false; try { return !localStorage.getItem(vodicKljuc); } catch { return false; } });
   const zavrsiVodic = () => { try { localStorage.setItem(vodicKljuc, "1"); } catch {} setVodic(false); };
   const neprocitane = notifikacije.filter(n=>!n.procitana).length;
   const jeAdmin = korisnik.uloga === "admin" || korisnik.uloga === "ravnatelj";
