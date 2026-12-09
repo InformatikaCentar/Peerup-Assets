@@ -1412,7 +1412,7 @@ function UcimoZajedno({ korisnik, ponude, setPonude, onNotifikacija, addBodovi }
                   <div style={{ display:"flex", alignItems:"center", gap:2 }}>
                     <Pill label={p.tip==="nudi"?"Nudi pomoć":"Traži pomoć"} color={p.tip==="nudi"?C.teal:C.goldInk} bg={p.tip==="nudi"?C.tealLight:C.goldLight} />
                     <PrijaviGumb korisnik={korisnik} vrsta="ponude" stavkaId={p.id} opis={`${p.ime}: ${p.lekcija} – ${p.opis}`} />
-                    {jeMojaObjava(p, korisnik, "ime") && <ObrisiObjavu onObrisi={()=>setPonude(prev=>prev.filter(x=>x.id!==p.id))} />}
+                    {smijeBrisati(p, korisnik, "ime") && <ObrisiObjavu onObrisi={()=>setPonude(prev=>prev.filter(x=>x.id!==p.id))} />}
                   </div>
                 </div>
                 <div style={{ marginTop:8, background:C.bgDeep, borderRadius:8, padding:"7px 10px" }}>
@@ -1629,7 +1629,7 @@ function Biljeske({ korisnik, materijali, setMaterijali, addBodovi, onNotifikaci
                   <div style={{ display:"flex", alignItems:"center", gap:2 }}>
                     <Pill label={m.tip} color={C.plum} bg={C.plumLight} />
                     <PrijaviGumb korisnik={korisnik} vrsta="materijali" stavkaId={m.id} opis={`${m.autor}: ${m.lekcija} – ${m.opis}`} />
-                    {jeMojaObjava(m, korisnik, "autor") && <ObrisiObjavu onObrisi={()=>setMaterijali(prev=>prev.filter(x=>x.id!==m.id))} />}
+                    {smijeBrisati(m, korisnik, "autor") && <ObrisiObjavu onObrisi={()=>setMaterijali(prev=>prev.filter(x=>x.id!==m.id))} />}
                   </div>
                 </div>
                 {m.opis && <div style={{ marginTop:6, color:C.inkMid, fontSize:12, lineHeight:1.5 }}>{m.opis.slice(0,80)}{m.opis.length>80?"...":""}</div>}
@@ -1896,7 +1896,7 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
                   <Pill label={r.kat} color={C.amber} bg={C.amberLight} />
                   <div style={{ display:"flex", alignItems:"center" }}>
                     <PrijaviGumb korisnik={korisnik} vrsta="razmjena" stavkaId={r.id} opis={`${r.korisnik}: ${r.predmet} – ${r.opis}`} />
-                    {jeMojaObjava(r, korisnik, "korisnik") && <ObrisiObjavu onObrisi={()=>setRazmjena(prev=>prev.filter(x=>x.id!==r.id))} />}
+                    {smijeBrisati(r, korisnik, "korisnik") && <ObrisiObjavu onObrisi={()=>setRazmjena(prev=>prev.filter(x=>x.id!==r.id))} />}
                   </div>
                 </div>
               </div>
@@ -2030,7 +2030,7 @@ function Price({ korisnik, price, setPrice, addBodovi }) {
                 <div style={{ display:"flex", alignItems:"center", gap:2 }}>
                   <Pill label={p.tag} color={C.teal} bg={C.tealLight} />
                   <PrijaviGumb korisnik={korisnik} vrsta="price" stavkaId={p.id} opis={`${p.korisnik}: ${p.naslov}`} />
-                  {jeMojaObjava(p, korisnik, "korisnik") && <ObrisiObjavu onObrisi={()=>setPrice(prev=>prev.filter(x=>x.id!==p.id))} />}
+                  {smijeBrisati(p, korisnik, "korisnik") && <ObrisiObjavu onObrisi={()=>setPrice(prev=>prev.filter(x=>x.id!==p.id))} />}
                 </div>
               </div>
               <div style={{ fontWeight:700, fontSize:16, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif", marginBottom:6 }}>{p.naslov}</div>
@@ -2048,7 +2048,10 @@ function Price({ korisnik, price, setPrice, addBodovi }) {
                     <div style={{ color:C.inkLight, fontSize:12, fontStyle:"italic", marginBottom:10 }}>Budi prvi koji komentira!</div>
                   )}
                   {p.komentari.map((k,i)=>(
-                    <div key={i} style={{ background:C.bgDeep, borderRadius:10, padding:"8px 11px", marginBottom:7, fontSize:13, color:C.ink, lineHeight:1.5, position:"relative", paddingRight:26 }}>
+                    <div key={i} style={{ background:C.bgDeep, borderRadius:10, padding:"8px 11px", marginBottom:7, fontSize:13, color:C.ink, lineHeight:1.5, position:"relative", paddingRight:48 }}>
+                      {(jeAdministrator(korisnik) || (typeof k === "string" && k.startsWith(`${korisnik.ime} ${(korisnik.prezime||" ")[0]}.: `))) && (
+                        <span style={{ position:"absolute", right:24, top:4 }}><ObrisiObjavu onObrisi={()=>setPrice(prev=>prev.map(pp=>pp.id===p.id ? {...pp, komentari:pp.komentari.filter((_,j)=>j!==i)} : pp))} /></span>
+                      )}
                       <span style={{ position:"absolute", right:4, top:6 }}><PrijaviGumb mali korisnik={korisnik} vrsta="price" stavkaId={p.id} komentarIdx={i} opis={`Komentar: ${typeof k === "string" ? k : ""}`} /></span>
                       {typeof k === "string" && k.includes(": ") ? (
                         <>
@@ -2399,7 +2402,7 @@ function Volontiranje({ korisnik, addBodovi, onNotifikacija, projekti = [], setP
       {projekti.map(p=>{
         const slobodnoMjesta = p.mjesta - p.prijavljeni.length;
         const vecPrijavljen = p.prijavljeni.includes(mojeIme);
-        const jeMojProjekt = jeUcitelj && (p.kreatorId === korisnik.id || p.organizator === `${korisnik.ime} ${korisnik.prezime}`);
+        const jeMojProjekt = jeAdministrator(korisnik) || (jeUcitelj && (p.kreatorId === korisnik.id || p.organizator === `${korisnik.ime} ${korisnik.prezime}`));
         return (
           <Card key={p.id} accent={vecPrijavljen?C.green:C.teal}>
             <div style={{ display:"flex", gap:10 }}>
@@ -2410,7 +2413,7 @@ function Volontiranje({ korisnik, addBodovi, onNotifikacija, projekti = [], setP
                   <div style={{ display:"flex", gap:6, alignItems:"center", flexShrink:0 }}>
                     <Pill label={`+${p.bodovi} bod.`} color={C.goldInk} bg={C.goldLight} />
                     {jeMojProjekt && (
-                      <button onClick={()=>ukloniProjekt(p.id)} style={{ background:C.roseLight, border:"none", borderRadius:8, padding:"3px 8px", color:C.rose, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:11, cursor:"pointer" }}>🗑</button>
+                      <button title="Obriši aktivnost" onClick={()=>{ if (window.confirm("Obrisati ovu aktivnost? To se ne može poništiti.")) ukloniProjekt(p.id); }} style={{ background:C.roseLight, border:"none", borderRadius:8, padding:"3px 8px", color:C.rose, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:11, cursor:"pointer" }}>🗑</button>
                     )}
                   </div>
                 </div>
@@ -2557,6 +2560,9 @@ function Bodovi({ korisnik, izazovi, setIzazovi, ljestvica, addBodovi, onNotifik
                 {iz.kreirao && iz.kreirao!=="sustav" ? `Kreirao: ${iz.kreirao}` : "Tjedni izazov"}
               </div>
             </div>
+            {(jeAdministrator(korisnik) || (iz.kreirao && iz.kreirao === `${korisnik.ime} ${(korisnik.prezime||" ")[0]}.`)) && (
+              <ObrisiObjavu onObrisi={()=>setIzazovi(prev=>prev.filter(x=>x.id!==iz.id))} />
+            )}
             {jeGotov(iz) ? (
               <Pill label={`+${iz.bodovi} ✓`} color={C.green} bg={C.greenLight} />
             ) : (
@@ -2907,6 +2913,9 @@ function Profil({ korisnik, setKorisnik, notifikacije, onOdjaviSe, onProcitaj, p
 // Je li objavu objavio prijavljeni korisnik (starije objave prepoznaju se po imenu)
 const jeMojaObjava = (o, korisnik, poljeImena) =>
   o?.autorId != null ? o.autorId === korisnik.id : o?.[poljeImena] === `${korisnik.ime} ${(korisnik.prezime || " ")[0]}.`;
+// Administrator i ravnatelj/ica mogu ukloniti svaku objavu u svojoj školi
+const jeAdministrator = (korisnik) => korisnik?.uloga === "admin" || korisnik?.uloga === "ravnatelj";
+const smijeBrisati = (o, korisnik, poljeImena) => jeMojaObjava(o, korisnik, poljeImena) || jeAdministrator(korisnik);
 function ObrisiObjavu({ onObrisi }) {
   return (
     <button title="Obriši objavu" aria-label="Obriši objavu"
