@@ -2566,8 +2566,18 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
     }
   };
 
+  const [apiKodovi, setApiKodovi] = useState(null);
+  const ucitajApiKodove = async () => {
+    const { ok, data } = await apiFetch("/admin/codes");
+    if (ok) {
+      setApiKodovi((data.kodovi || []).map(k => ({
+        ...k, lozinka: "", koristenGodina: k.koristen ? getSchoolYear() : undefined,
+      })));
+    }
+  };
+
   useEffect(() => {
-    if (jeApiKorisnik) ucitajApiKorisnike();
+    if (jeApiKorisnik) { ucitajApiKorisnike(); ucitajApiKodove(); }
   }, [jeApiKorisnik]);
 
   const aktivniClanovi = jeApiKorisnik ? (apiKorisnici || []) : clanovi;
@@ -2575,8 +2585,8 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
   const ukupnoUcenika = aktivniClanovi.filter(c=>c.uloga==="ucenik").length;
   const ukupnoUcitelja = aktivniClanovi.filter(c=>c.uloga==="ucitelj").length;
   const tekucaGodina = getSchoolYear();
-  const slobodniKodovi = kodovi.filter(k=>!k.koristen || k.koristenGodina !== tekucaGodina).length;
-  const koristeniKodovi = kodovi.filter(k=>k.koristen && k.koristenGodina === tekucaGodina).length;
+  const slobodniKodovi = (jeApiKorisnik ? (apiKodovi || []) : kodovi).filter(k=>!k.koristen || k.koristenGodina !== tekucaGodina).length;
+  const koristeniKodovi = (jeApiKorisnik ? (apiKodovi || []) : kodovi).filter(k=>k.koristen && k.koristenGodina === tekucaGodina).length;
 
   const dodajKorisnika = () => {
     const prefix = noviKor.uloga==="ucenik"?"UCE":noviKor.uloga==="ucitelj"?"UCT":"ADM";
@@ -2629,20 +2639,29 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
       id: k.id, kod: k.kod, uloga: k.uloga, razred: k.razred, lozinka: "",
       koristen: k.koristen, datum: k.datum, skola: SKOLA_NAZIV,
     }));
-    setKodovi(prev => [...noviKodovi, ...prev]);
+    if (jeApiKorisnik) { await ucitajApiKodove(); ucitajApiKorisnike(); }
+    else setKodovi(prev => [...noviKodovi, ...prev]);
     setGenIdentifikator("");
   };
 
   const kopirajKod = (unos) => {
-    const tekst = `Kod: ${unos.kod}  Lozinka: ${unos.lozinka}`;
+    const tekst = unos.kod;
     navigator.clipboard?.writeText(tekst).catch(()=>{});
     setKopiran(unos.id);
     setTimeout(()=>setKopiran(null), 2000);
   };
 
-  const obrisiKod = (id) => setKodovi(prev=>prev.filter(k=>k.id!==id));
+  const obrisiKod = async (id) => {
+    if (jeApiKorisnik) {
+      const { ok, data } = await apiFetch(`/admin/users/${id}`, { method: "DELETE" });
+      if (!ok) { alert(data.greska || "Greška pri brisanju koda."); return; }
+      await ucitajApiKodove(); ucitajApiKorisnike();
+      return;
+    }
+    setKodovi(prev=>prev.filter(k=>k.id!==id));
+  };
 
-  const prikazaniKodovi = kodovi.filter(k=>{
+  const prikazaniKodovi = (jeApiKorisnik ? (apiKodovi || []) : kodovi).filter(k=>{
     if (filterKodovi === "slobodni") return !k.koristen || k.koristenGodina !== tekucaGodina;
     if (filterKodovi === "koristeni") return k.koristen && k.koristenGodina === tekucaGodina;
     if (filterKodovi === "ucenik") return k.uloga==="ucenik";
@@ -2814,13 +2833,13 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
                     <span style={{ background: k.koristen && k.koristenGodina===tekucaGodina ? C.bgDeep : k.koristen ? C.amberLight : C.greenLight, color: k.koristen && k.koristenGodina===tekucaGodina ? C.inkLight : k.koristen ? C.amber : C.green, fontSize:10, fontWeight:700, borderRadius:6, padding:"1px 7px" }}>{k.koristen && k.koristenGodina===tekucaGodina ? `Korišten ${tekucaGodina}` : k.koristen ? `Prošla god.` : "Slobodan"}</span>
                   </div>
                   <div style={{ fontSize:11, color:C.inkLight }}>
-                    {k.uloga==="ucenik"?"🧑‍🎓":"👩‍🏫"} {k.uloga==="ucenik"?`${k.razred} razred`:"Učitelj"} · Lozinka: <span style={{ fontFamily:"monospace", color:C.inkMid }}>{k.lozinka}</span>
+                    {k.uloga==="ucenik"?"🧑‍🎓":"👩‍🏫"} {k.uloga==="ucenik"?`${k.razred} razred`:"Učitelj"}{k.lozinka ? <> · Lozinka: <span style={{ fontFamily:"monospace", color:C.inkMid }}>{k.lozinka}</span></> : null}{k.ime ? ` · ${k.ime} ${k.prezime ?? ""}` : ""}
                   </div>
                   <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginTop:2 }}>
                     {k.identifikator && (
                       <span style={{ fontSize:11, color:C.plum, fontWeight:700 }}>🏷 {k.identifikator}</span>
                     )}
-                    {k.skola && (
+                    {k.skola && !jeApiKorisnik && (
                       <span style={{ fontSize:10, color:C.inkLight, fontWeight:700 }}>🏫 {k.skola}</span>
                     )}
                   </div>

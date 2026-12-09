@@ -262,7 +262,10 @@ router.post("/login-code", async (req, res) => {
       return res.status(400).json({ greska: "Pristupni kod je obavezan." });
     }
 
-    const kodNorm = kod.trim().toUpperCase();
+    // Ako je zalijepljen cijeli tekst (npr. "Kod: UCE-5-ABC123"), izdvoji samo kod
+    const velikaSlova = String(kod).trim().toUpperCase();
+    const pronadjen = velikaSlova.match(/\b(?:UCE|UCT|ADM)-[A-Z0-9-]+/);
+    const kodNorm = pronadjen ? pronadjen[0].replace(/-+$/, "") : velikaSlova;
     const [korisnik] = await db
       .select()
       .from(usersTable)

@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { usersTable, schoolsTable } from "@workspace/db";
@@ -15,11 +16,15 @@ function requireAdmin(req: any, res: any, next: any) {
 }
 
 // Generira jedinstveni pristupni kod
-function genKod(uloga: string, razred: string | null, n: number): string {
+function genKod(uloga: string, razred: string | null, _n: number): string {
   const prefix = uloga === "ucenik" ? "UCE" : "UCT";
-  const razredDio = razred ? `-${razred.replace(".", "")}-` : "-";
-  const br = String(n).padStart(2, "0");
-  return `${prefix}${razredDio}${br}`;
+  const razredDio = razred ? `${razred.replace(".", "")}-` : "";
+  // Nasumični dio (bez slova i brojeva koji se lako zamijene: 0/O, 1/I/L) — kodovi se ne mogu pogoditi
+  const znakovi = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  const bajtovi = crypto.randomBytes(6);
+  let nasumicno = "";
+  for (const b of bajtovi) nasumicno += znakovi[b % znakovi.length];
+  return `${prefix}-${razredDio}${nasumicno}`;
 }
 
 // POST /api/admin/generate-codes
