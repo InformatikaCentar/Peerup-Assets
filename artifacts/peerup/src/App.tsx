@@ -766,7 +766,7 @@ function DetaljiPonudeModal({ ponuda, korisnik, onClose, onRezervacija }) {
           <button onClick={onClose} style={{ background:"none", border:"none", fontSize:20, cursor:"pointer", color:C.inkLight }}>✕</button>
         </div>
         <div style={{ display:"flex", gap:12, alignItems:"center", marginBottom:16 }}>
-          <Avatar ime={ponuda.ime} velicina={52} />
+          <Avatar ime={ponuda.ime} slika={ponuda.avatar} velicina={52} />
           <div>
             <div style={{ fontWeight:700, fontSize:18, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif" }}>{ponuda.ime}</div>
             <div style={{ color:C.inkMid, fontSize:13 }}>{ponuda.razred} razred</div>
@@ -1281,7 +1281,16 @@ const LinIkona = ({ id, size = 18, sw = 1.8 }) => {
 
 // Krug s inicijalima umjesto emoji avatara
 const BOJE_AVATARA = [["#d4f0e8","#14705d"],[C.goldLight,C.goldInk],["#e2ecec","#2f5a5f"],["#efe9e0","#5c5146"],["#e5f0e9","#3f6b52"],["#f6e6de","#8a5039"]];
-function Avatar({ ime = "", velicina = 40 }) {
+// Avatari koje korisnik može odabrati (isti popis provjerava i poslužitelj)
+const AVATARI = ["🦊","🐼","🐨","🦁","🐯","🐸","🐙","🦉","🐢","🐝","🦄","🐬","🐧","🐶","🐱","🐰","🌻","⚽","🏀","🎨","🎸","🚀","📚","🔬","🌍","⭐","🌈","🎮"];
+const jeFotografija = (s) => typeof s === "string" && (s.startsWith("/api/datoteka/") || s.startsWith("data:image"));
+function Avatar({ ime = "", velicina = 40, slika = "" }) {
+  if (jeFotografija(slika)) {
+    return <img src={slika} alt="" aria-hidden="true" style={{ width:velicina, height:velicina, borderRadius:"50%", objectFit:"cover", flexShrink:0, display:"block", background:C.bgDeep }} />;
+  }
+  if (slika && AVATARI.includes(slika)) {
+    return <div aria-hidden="true" style={{ width:velicina, height:velicina, borderRadius:"50%", background:C.tealLight, display:"flex", alignItems:"center", justifyContent:"center", fontSize:Math.round(velicina*0.56), lineHeight:1, flexShrink:0 }}>{slika}</div>;
+  }
   const dijelovi = String(ime).replace(/[^\p{L}\s.]/gu, "").trim().split(/\s+/).filter(Boolean);
   const inicijali = ((dijelovi[0]?.[0] || "?") + (dijelovi[1]?.[0] || "")).toUpperCase();
   let h = 0; for (const z of String(ime)) h = (h * 31 + z.charCodeAt(0)) >>> 0;
@@ -1393,7 +1402,7 @@ function UcimoZajedno({ korisnik, ponude, setPonude, onNotifikacija, addBodovi }
         {filtered.map(p=>(
           <Card key={p.id} accent={p.tip==="nudi"?C.teal:C.gold} onClick={()=>setDetaljiModal(p)}>
             <div style={{ display:"flex", gap:10 }}>
-              <Avatar ime={p.ime} velicina={42} />
+              <Avatar ime={p.ime} slika={p.avatar} velicina={42} />
               <div style={{ flex:1 }}>
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
                   <div>
@@ -2012,7 +2021,7 @@ function Price({ korisnik, price, setPrice, addBodovi }) {
             <Card key={p.id} accent={C.teal}>
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:8 }}>
                 <div style={{ display:"flex", gap:10, alignItems:"center" }}>
-                  <Avatar ime={p.korisnik} velicina={40} />
+                  <Avatar ime={p.korisnik} slika={p.avatar} velicina={40} />
                   <div>
                     <div style={{ fontWeight:600, fontSize:14, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif" }}>{p.korisnik}</div>
                     <div style={{ color:C.inkMid, fontSize:11 }}>{p.razred} razred · {p.vrijeme}</div>
@@ -2564,7 +2573,7 @@ function Bodovi({ korisnik, izazovi, setIzazovi, ljestvica, addBodovi, onNotifik
         return (
           <div key={l.r} style={{ display:"flex", gap:10, alignItems:"center", background:jaMojIme?`${C.teal}18`:C.card, border:`1px solid ${jaMojIme?C.teal:C.cardBorder}`, borderRadius:10, padding:"11px 12px", marginBottom:8 }}>
             <div style={{ fontWeight:700, fontSize:18, color:l.r<=3?C.amber:C.inkLight, width:26, textAlign:"center" }}>{l.bed||l.r}</div>
-            <Avatar ime={l.ime} velicina={34} />
+            <Avatar ime={l.ime} slika={l.avatar} velicina={34} />
             <div style={{ flex:1, minWidth:0 }}>
               <div style={{ fontWeight:600, fontSize:14, color:jaMojIme?C.teal:C.ink, display:"flex", alignItems:"center", gap:6 }}>
                 {l.ime}
@@ -2583,7 +2592,87 @@ function Bodovi({ korisnik, izazovi, setIzazovi, ljestvica, addBodovi, onNotifik
   );
 }
 
-function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [], setProjekti }) {
+function izreziKvadrat(file, velicina = 320) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(img.width, img.height);
+      const c = document.createElement("canvas"); c.width = c.height = velicina;
+      c.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, velicina, velicina);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL("image/jpeg", 0.85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Sliku nije moguće učitati.")); };
+    img.src = url;
+  });
+}
+
+function BiracAvatara({ korisnik, onClose, onSpremi }) {
+  const [odabran, setOdabran] = useState(korisnik.avatar || "");
+  const [radim, setRadim] = useState(false);
+  const [greska, setGreska] = useState("");
+  const fileRef = useRef(null);
+  const jeApi = korisnik.sessionToken === "api-session";
+  const smijeFoto = korisnik.uloga !== "ucenik";
+  const ucitajFoto = async (e) => {
+    const f = e.target.files?.[0]; if (!f) return;
+    setGreska(""); setRadim(true);
+    try {
+      const dataUrl = await izreziKvadrat(f);
+      if (jeApi) {
+        const { ok, data } = await apiFetch("/datoteka", { method:"POST", body:{ dataUrl } });
+        if (!ok) throw new Error(data?.greska || "Fotografiju nije moguće spremiti.");
+        setOdabran(data.url);
+      } else setOdabran(dataUrl);
+    } catch (err) { setGreska(err.message); }
+    setRadim(false);
+  };
+  const spremi = async () => {
+    setGreska("");
+    if (jeApi) {
+      setRadim(true);
+      const { ok, data } = await apiFetch("/avatar", { method:"PUT", body:{ avatar: odabran } });
+      setRadim(false);
+      if (!ok) { setGreska(data?.greska || "Promjena nije spremljena."); return; }
+    }
+    onSpremi(odabran);
+  };
+  const ime = `${korisnik.ime} ${korisnik.prezime}`;
+  return (
+    <div onClick={onClose} style={{ position:"fixed", inset:0, background:"#1a161288", zIndex:600, display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
+      <div onClick={e=>e.stopPropagation()} style={{ background:C.card, borderRadius:"20px 20px 0 0", padding:20, width:"100%", maxWidth:430, maxHeight:"90vh", overflowY:"auto", textAlign:"left" }}>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:14 }}>
+          <h3 style={{ margin:0, color:C.ink, fontWeight:700, fontSize:18 }}>Slika profila</h3>
+          <button onClick={onClose} aria-label="Zatvori" style={{ background:"none", border:"none", fontSize:20, cursor:"pointer", color:C.inkLight }}>✕</button>
+        </div>
+        <div style={{ display:"flex", justifyContent:"center", marginBottom:16 }}><Avatar ime={ime} slika={odabran} velicina={88} /></div>
+        <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase" }}>Odaberi avatar</p>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(7, 1fr)", gap:6, marginBottom:14 }}>
+          <button onClick={()=>setOdabran("")} title="Inicijali" style={{ aspectRatio:"1", borderRadius:"50%", border:`2px solid ${!odabran?C.teal:"transparent"}`, background:"none", padding:2, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>
+            <Avatar ime={ime} velicina={36} />
+          </button>
+          {AVATARI.map(a=>(
+            <button key={a} onClick={()=>setOdabran(a)} style={{ aspectRatio:"1", borderRadius:"50%", border:`2px solid ${odabran===a?C.teal:"transparent"}`, background:C.tealLight, fontSize:20, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", padding:0 }}>{a}</button>
+          ))}
+        </div>
+        {smijeFoto ? (
+          <>
+            <input ref={fileRef} type="file" accept="image/*" style={{ display:"none" }} onChange={ucitajFoto} />
+            <button onClick={()=>fileRef.current?.click()} disabled={radim} style={{ width:"100%", padding:11, borderRadius:10, border:`2px dashed ${C.teal}`, background:C.tealLight, color:C.teal, fontWeight:600, fontSize:13, cursor:"pointer", marginBottom:12, fontFamily:"'Inter', system-ui, sans-serif" }}>📷 Učitaj svoju fotografiju</button>
+          </>
+        ) : (
+          <p style={{ fontSize:12, color:C.inkLight, margin:"0 0 12px", lineHeight:1.5 }}>Radi zaštite privatnosti učenici biraju jedan od ponuđenih avatara umjesto fotografije.</p>
+        )}
+        {greska && <p style={{ color:C.red, fontSize:13, fontWeight:600, margin:"0 0 10px" }}>⚠ {greska}</p>}
+        <Btn label={radim ? "Spremam…" : "Spremi"} color={C.teal} full disabled={radim} onClick={spremi} />
+      </div>
+    </div>
+  );
+}
+
+function Profil({ korisnik, setKorisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [], setProjekti }) {
+  const [biramAvatar, setBiramAvatar] = useState(false);
   const razina = getRazina(korisnik.bodovi);
   const sljedeca = getSljedecaRazina(korisnik.bodovi);
   const posto = sljedeca ? Math.round(((korisnik.bodovi - razina.min) / (sljedeca.min - razina.min)) * 100) : 100;
@@ -2665,7 +2754,13 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
 
       {/* Avatar & info */}
       <div style={{ background:`linear-gradient(135deg, #1a8a7233, #1a8a7211)`, border:`2px solid #1a8a7244`, borderRadius:10, padding:20, marginBottom:16, textAlign:"center" }}>
-        <div style={{ display:"flex", justifyContent:"center", marginBottom:10 }}><Avatar ime={`${korisnik.ime} ${korisnik.prezime}`} velicina={84} /></div>
+        <div style={{ display:"flex", justifyContent:"center", marginBottom:10 }}>
+          <button onClick={()=>setBiramAvatar(true)} title="Promijeni sliku profila" style={{ position:"relative", background:"none", border:"none", padding:0, cursor:"pointer", borderRadius:"50%" }}>
+            <Avatar ime={`${korisnik.ime} ${korisnik.prezime}`} slika={korisnik.avatar} velicina={84} />
+            <span style={{ position:"absolute", right:-2, bottom:-2, width:28, height:28, borderRadius:"50%", background:C.teal, color:"#fff", border:`2px solid ${C.card}`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:13 }}>✎</span>
+          </button>
+        </div>
+        {biramAvatar && <BiracAvatara korisnik={korisnik} onClose={()=>setBiramAvatar(false)} onSpremi={(a)=>{ setKorisnik && setKorisnik(prev=>({ ...prev, avatar:a })); setBiramAvatar(false); }} />}
         <div style={{ fontWeight:700, fontSize:22, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif" }}>{korisnik.ime} {korisnik.prezime}</div>
         <div style={{ color:C.inkMid, fontSize:14, marginBottom:10 }}>
           {korisnik.uloga==="ucenik"?`${korisnik.razred} razred`:`${korisnik.uloga==="ucitelj"?"Učitelj/ica":korisnik.uloga==="ravnatelj"?"Ravnatelj/ica":"Administrator"}`}
@@ -3144,7 +3239,7 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
                 return (
                   <div key={c.id} style={{ background:c.zakljucan?C.roseLight:C.card, border:`1px solid ${c.zakljucan?C.rose+"66":C.cardBorder}`, borderRadius:10, padding:"12px 14px", marginBottom:8 }}>
                     <div style={{ display:"flex", gap:10, alignItems:"center" }}>
-                      <Avatar ime={`${c.ime || ""} ${c.prezime || ""}`} velicina={38} />
+                      <Avatar ime={`${c.ime || ""} ${c.prezime || ""}`} slika={c.avatar} velicina={38} />
                       <div style={{ flex:1, minWidth:0 }}>
                         <div style={{ fontWeight:600, color:C.ink, fontSize:14 }}>{c.ime || <em style={{color:C.inkLight}}>Nije postavljen profil</em>} {c.prezime}</div>
                         <div style={{ fontSize:11, color:C.inkLight, fontFamily:"monospace" }}>Kod: {c.kod}</div>
@@ -4472,7 +4567,7 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
         {aktTab==="price"        && <Price korisnik={korisnik} price={price} setPrice={setPrice} addBodovi={addBodovi} />}
         {aktTab==="volontiranje"  && <Volontiranje korisnik={korisnik} addBodovi={addBodovi} onNotifikacija={onNotifikacija} projekti={projekti} setProjekti={setProjekti} />}
         {aktTab==="bodovi"       && <Bodovi korisnik={korisnik} izazovi={izazovi} setIzazovi={setIzazovi} ljestvica={ljestvica} addBodovi={addBodovi} onNotifikacija={onNotifikacija} />}
-        {aktTab==="profil"       && <Profil korisnik={korisnik} notifikacije={notifikacije} onOdjaviSe={onOdjava} onProcitaj={onProcitaj} projekti={projekti} setProjekti={setProjekti} />}
+        {aktTab==="profil"       && <Profil korisnik={korisnik} setKorisnik={setKorisnik} notifikacije={notifikacije} onOdjaviSe={onOdjava} onProcitaj={onProcitaj} projekti={projekti} setProjekti={setProjekti} />}
         {aktTab==="adminpanel"   && <AdminDashboard korisnik={korisnik} setKorisnik={setKorisnik} clanovi={clanovi} setClanovi={setClanovi} kodovi={kodovi} setKodovi={setKodovi} skola={skola} onOdjava={onOdjava} ukloniSadrzaj={ukloniSadrzaj} />}
       </div>
 

@@ -198,6 +198,26 @@ router.get("/ljestvica", prijavljeni, async (req: any, res) => {
   }
 });
 
+// PUT /api/avatar — korisnik bira avatar (emoji) ili, ako je djelatnik, fotografiju
+export const AVATARI = ["🦊","🐼","🐨","🦁","🐯","🐸","🐙","🦉","🐢","🐝","🦄","🐬","🐧","🐶","🐱","🐰","🌻","⚽","🏀","🎨","🎸","🚀","📚","🔬","🌍","⭐","🌈","🎮"];
+router.put("/avatar", prijavljeni, async (req: any, res) => {
+  const avatar = req.body?.avatar == null ? "" : String(req.body.avatar);
+  try {
+    if (avatar && !AVATARI.includes(avatar)) {
+      const m = avatar.match(/^\/api\/datoteka\/([a-f0-9]{32})$/);
+      if (!m) return res.status(400).json({ greska: "Neispravan avatar." });
+      if (req.korisnik.uloga === "ucenik") return res.status(403).json({ greska: "Učenici biraju jedan od ponuđenih avatara." });
+      const { rows } = await pool.query(`SELECT 1 FROM datoteke WHERE id=$1 AND school_id=$2`, [m[1], req.korisnik.schoolId]);
+      if (!rows.length) return res.status(400).json({ greska: "Fotografija nije pronađena." });
+    }
+    await pool.query(`UPDATE users SET avatar=$1 WHERE id=$2`, [avatar, req.korisnik.id]);
+    return res.json({ avatar });
+  } catch (err) {
+    logger.error(err, "Greška pri spremanju avatara");
+    return res.status(500).json({ greska: "Interna greška servera." });
+  }
+});
+
 // POST /api/prihvati-uvjete — korisnik potvrđuje pravila i izjavu o privatnosti
 router.post("/prihvati-uvjete", prijavljeni, async (req: any, res) => {
   try {
