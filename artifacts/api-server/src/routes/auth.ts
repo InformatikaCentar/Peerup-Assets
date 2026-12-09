@@ -10,6 +10,25 @@ import { sendResetEmail } from "../lib/mailer";
 
 const router = Router();
 
+// Provjera kontrolne znamenke OIB-a (ISO 7064, MOD 11,10)
+function ispravanOib(oib: string): boolean {
+  if (!/^\d{11}$/.test(oib)) return false;
+  let a = 10;
+  for (let i = 0; i < 10; i++) {
+    a = (a + Number(oib[i])) % 10;
+    if (a === 0) a = 10;
+    a = (a * 2) % 11;
+  }
+  let kontrola = 11 - a;
+  if (kontrola === 10) kontrola = 0;
+  return kontrola === Number(oib[10]);
+}
+
+// Registracija administratora dopuštena je samo sa službenom CARNET adresom
+function skolskiEmail(email: string): boolean {
+  return /^[^\s@]+@skole\.hr$/i.test(email.trim());
+}
+
 // POST /api/auth/register-school
 // Registracija nove škole — provjerava format OIB-a i šifre škole, korisnik unosi naziv
 router.post("/register-school", async (req, res) => {
@@ -24,6 +43,12 @@ router.post("/register-school", async (req, res) => {
     }
     if (!/^\d{11}$/.test(oib.trim())) {
       return res.status(400).json({ greska: "OIB mora imati točno 11 znamenki." });
+    }
+    if (!ispravanOib(oib.trim())) {
+      return res.status(400).json({ greska: "OIB nije ispravan. Provjerite jeste li ga točno prepisali." });
+    }
+    if (!skolskiEmail(admin_email)) {
+      return res.status(400).json({ greska: "Školu je moguće registrirati samo sa službenom @skole.hr email adresom." });
     }
     if (!/^\d{2}-\d{3}-\d{3}$/.test(sifra_skole.trim())) {
       return res.status(400).json({ greska: "Šifra škole mora biti u obliku 00-000-000." });
@@ -52,6 +77,23 @@ router.post("/register-school", async (req, res) => {
       .from(schoolsTable)
       .where(eq(schoolsTable.oib, cistiOib))
       .limit(1);
+
+    // Provjera je li škola s istom šifrom već registrirana (pod drugim OIB-om)
+    const [istaSifra] = await db
+      .select({ id: schoolsTable.id, oib: schoolsTable.oib })
+      .from(schoolsTable)
+      .where(eq(schoolsTable.sifraSkole, cistaSifra))
+      .limit(1);
+    if (istaSifra && istaSifra.oib !== cistiOib) {
+      const [korisnikSifre] = await db
+        .select({ id: usersTable.id })
+        .from(usersTable)
+        .where(eq(usersTable.schoolId, istaSifra.id))
+        .limit(1);
+      if (korisnikSifre) {
+        return res.status(409).json({ greska: "Škola s ovom šifrom već je registrirana. Prijavite se kao administrator ili provjerite šifru." });
+      }
+    }
 
     let napustenaSkolaId: number | null = null;
     if (postojecaSkola) {

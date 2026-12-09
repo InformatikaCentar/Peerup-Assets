@@ -2888,6 +2888,20 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
 }
 
 // ---- AUTH ----
+// Provjera kontrolne znamenke OIB-a (ISO 7064, MOD 11,10)
+function ispravanOib(oib) {
+  if (!/^\d{11}$/.test(oib)) return false;
+  let a = 10;
+  for (let i = 0; i < 10; i++) {
+    a = (a + Number(oib[i])) % 10;
+    if (a === 0) a = 10;
+    a = (a * 2) % 11;
+  }
+  let kontrola = 11 - a;
+  if (kontrola === 10) kontrola = 0;
+  return kontrola === Number(oib[10]);
+}
+
 function EkranRegistracijaSkole({ setSkola, onUspjeh, onNatrag }) {
   const [korak, setKorak]       = useState(1);
   // Korak 1 — škola
@@ -2920,13 +2934,14 @@ function EkranRegistracijaSkole({ setSkola, onUspjeh, onNatrag }) {
     if (!mjesto.trim())     { setGreska("Upiši mjesto (grad) škole."); return; }
     if (!/^\d{2}-\d{3}-\d{3}$/.test(sifraSkole.trim())) { setGreska("Šifra škole mora biti u obliku 00-000-000."); return; }
     if (!/^\d{11}$/.test(oib.trim())) { setGreska("OIB mora imati točno 11 znamenki."); return; }
+    if (!ispravanOib(oib.trim())) { setGreska("OIB nije ispravan. Provjeri jesi li ga točno prepisao/la."); return; }
     setKorak(2);
   };
 
   const registriraj = async () => {
     setGreska("");
     if (!ime.trim() || !prezime.trim()) { setGreska("Upiši ime i prezime."); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail.trim())) { setGreska("Upiši valjanu email adresu."); return; }
+    if (!/^[^\s@]+@skole\.hr$/i.test(adminEmail.trim())) { setGreska("Školu je moguće registrirati samo sa službenom @skole.hr email adresom."); return; }
     if (loz.length < 8) { setGreska("Lozinka mora imati najmanje 8 znakova."); return; }
     if (loz !== loz2) { setGreska("Lozinke se ne podudaraju."); return; }
     setUcitavam(true);
@@ -2985,6 +3000,10 @@ function EkranRegistracijaSkole({ setSkola, onUspjeh, onNatrag }) {
           {[1,2].map(k=><div key={k} style={{ flex:1, height:4, borderRadius:99, background:k<=korak?C.teal:C.cardBorder, transition:"background 0.3s" }} />)}
         </div>
 
+        <div style={{ background:C.amberLight, border:`1.5px solid ${C.amber}66`, borderRadius:12, padding:"12px 14px", marginBottom:16 }}>
+          <p style={{ margin:0, fontSize:13, color:C.ink, fontWeight:700, lineHeight:1.5 }}>📧 Registracija je moguća samo sa službenom <strong>@skole.hr</strong> email adresom (CARNET).</p>
+        </div>
+
         {/* ── KORAK 1: podaci o školi ── */}
         {korak===1 && (
           <Card>
@@ -3014,7 +3033,7 @@ function EkranRegistracijaSkole({ setSkola, onUspjeh, onNatrag }) {
               <div style={{ flex:1 }}><FInp label="Ime" value={ime} onChange={e=>setIme(e.target.value)} placeholder="Ime" /></div>
               <div style={{ flex:1 }}><FInp label="Prezime" value={prezime} onChange={e=>setPrezime(e.target.value)} placeholder="Prezime" /></div>
             </div>
-            <FInp label="Email" value={adminEmail} onChange={e=>setAdminEmail(e.target.value)} placeholder="ime.prezime@skole.hr" icon="📧" />
+            <FInp label="Službeni email (@skole.hr)" value={adminEmail} onChange={e=>setAdminEmail(e.target.value)} placeholder="ime.prezime@skole.hr" icon="📧" error={adminEmail.includes("@")&&!/@skole\.hr$/i.test(adminEmail.trim())?"Dopuštena je samo @skole.hr adresa":""} />
             <FInp label="Lozinka" type="password" value={loz} onChange={e=>setLoz(e.target.value)} placeholder="Min. 8 znakova" icon="🔒" />
             <FInp label="Potvrda lozinke" type="password" value={loz2} onChange={e=>setLoz2(e.target.value)} placeholder="Ponovi lozinku" icon="🔒" error={loz2&&loz!==loz2?"Lozinke se ne podudaraju":""} />
 
