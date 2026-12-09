@@ -668,7 +668,7 @@ function NovaPonudaModal({ korisnik, onClose, onDodaj }) {
       <div style={{ background:C.card, borderRadius:10, padding:32, maxWidth:340, textAlign:"center" }}>
         <div style={{ fontSize:56 }}>🎉</div>
         <h3 style={{ color:C.teal, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700 }}>Objavljeno!</h3>
-        <p style={{ color:C.inkMid, fontSize:13 }}>Tvoja objava je vidljiva svim učenicima. Zarađuješ <strong>+10 bodova</strong> kad se sat održi!</p>
+        <p style={{ color:C.inkMid, fontSize:13 }}>Tvoja objava je vidljiva svim učenicima. {JE_UCENIK && <>Zarađuješ <strong>+10 bodova</strong> kad se sat održi!</>}</p>
       </div>
     </div>
   );
@@ -1580,7 +1580,7 @@ function Biljeske({ korisnik, materijali, setMaterijali, addBodovi, onNotifikaci
             <button onClick={()=>fileRef.current?.click()} style={{ width:"100%", padding:14, borderRadius:10, border:`2px dashed ${noviBiljezak.datoteka?C.teal:C.cardBorder}`, background:noviBiljezak.datoteka?C.tealLight:C.bg, color:noviBiljezak.datoteka?C.teal:C.inkLight, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:13, cursor:"pointer", marginBottom:16 }}>
               {noviBiljezak.datoteka ? `📎 ${noviBiljezak.datoteka.name}` : "📎 Ili učitaj datoteku (slika, PDF...)"}
             </button>
-            <Btn label="📤 Objavi materijal (+12 bodova)" color={C.teal} full onClick={objavi} />
+            <Btn label={`📤 Objavi materijal${plusBod(12)}`} color={C.teal} full onClick={objavi} />
           </div>
         </div>
       )}
@@ -1786,7 +1786,7 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
                 {slika_urls.map((url,i)=><img key={i} src={url} alt="" style={{ width:"100%", aspectRatio:"1", objectFit:"cover", borderRadius:10, border:`2px solid ${C.teal}` }} />)}
               </div>
             )}
-            <Btn label="✅ Potvrdi i objavi (+10 bodova)" color={C.teal} full onClick={potvrdiDonaciju} disabled={!novaStvar.predmet.trim()} />
+            <Btn label={`✅ Potvrdi i objavi${plusBod(10)}`} color={C.teal} full onClick={potvrdiDonaciju} disabled={!novaStvar.predmet.trim()} />
           </div>
         </div>
       )}
@@ -1964,7 +1964,7 @@ function Price({ korisnik, price, setPrice, addBodovi }) {
             </div>
             <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase" }}>Priča</p>
             <textarea rows={5} value={novaPrica.sadrzaj} onChange={e=>setNovaPrica(p=>({...p,sadrzaj:e.target.value}))} placeholder="Podijeli svoju priču..." style={{ width:"100%", background:C.bg, color:C.ink, border:`1px solid ${C.cardBorder}`, borderRadius:10, padding:"9px 12px", fontFamily:"'Inter', system-ui, sans-serif", fontSize:13, resize:"none", boxSizing:"border-box", marginBottom:16, outline:"none" }} />
-            <Btn label="✨ Objavi priču (+5 bodova)" color={C.teal} full disabled={!novaPrica.naslov||!novaPrica.sadrzaj} onClick={objavi} />
+            <Btn label={`✨ Objavi priču${plusBod(5)}`} color={C.teal} full disabled={!novaPrica.naslov||!novaPrica.sadrzaj} onClick={objavi} />
           </div>
         </div>
       )}
@@ -2464,6 +2464,7 @@ function Bodovi({ korisnik, izazovi, setIzazovi, ljestvica, addBodovi, onNotifik
       )}
 
       {/* Moja razina */}
+      {korisnik.uloga==="ucenik" && (
       <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, marginBottom:20, color:"#fff" }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
           <div>
@@ -2485,6 +2486,7 @@ function Bodovi({ korisnik, izazovi, setIzazovi, ljestvica, addBodovi, onNotifik
         )}
         {!sljedeca && <div style={{ fontSize:13, opacity:0.9 }}>🎉 Dostigao/la si maksimalnu razinu – Legenda!</div>}
       </div>
+      )}
 
       {/* Sve razine */}
       <div style={{ marginBottom:20 }}>
@@ -2647,7 +2649,7 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
         </div>
         <div style={{ display:"flex", justifyContent:"center", gap:8, marginBottom:12 }}>
           <Pill label={`${razina.ikona} ${razina.naziv}`} color={razina.boja} bg={razina.boja+"22"} style={{ fontSize:13 }} />
-          <Pill label={`${korisnik.bodovi} bod.`} color={C.goldInk} bg={C.goldLight} style={{ fontSize:13 }} />
+          {korisnik.uloga==="ucenik" && <Pill label={`${korisnik.bodovi} bod.`} color={C.goldInk} bg={C.goldLight} style={{ fontSize:13 }} />}
         </div>
         {sljedeca && (
           <div style={{ textAlign:"left" }}>
@@ -2782,6 +2784,11 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
 
 // ---- ADMIN DASHBOARD ----
 /* Pozivni kodovi za pilot — vidljivo samo vlasnici aplikacije (provjerava poslužitelj) */
+// Bodove skupljaju samo učenici; za ostale uloge tekstovi o bodovima se ne prikazuju
+let JE_UCENIK = true;
+const plusBod = (n) => JE_UCENIK ? ` (+${n} bodova)` : "";
+const bezBodova = (tekst) => JE_UCENIK || typeof tekst !== "string" ? tekst : tekst.replace(/\s*\+\d+\s*bodova!?/g, "").trim();
+
 function PilotKodovi() {
   const [podaci, setPodaci] = useState(null);
   const [napomena, setNapomena] = useState("");
@@ -4242,6 +4249,31 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
   useEffect(() => { if (jeApi && sadrzajUcitanRef.current) ucitajSadrzaj(); }, [aktTab]);
   const osvjeziRucno = async () => { setOsvjezavam(true); await ucitajSadrzaj(true); setOsvjezavam(false); };
 
+  /* Povuci prema dolje za osvježavanje (kao u drugim aplikacijama na mobitelu) */
+  const [povlacenje, setPovlacenje] = useState(0);
+  const osvjeziRef = useRef(osvjeziRucno); osvjeziRef.current = osvjeziRucno;
+  useEffect(() => {
+    let startY = null, dy = 0;
+    const uProzoru = (el) => { for (let e = el; e && e !== document.body; e = e.parentElement) { if (getComputedStyle(e).position === "fixed") return true; } return false; };
+    const start = (e) => { if (window.scrollY > 0 || e.touches.length !== 1 || uProzoru(e.target)) { startY = null; return; } startY = e.touches[0].clientY; dy = 0; };
+    const pomak = (e) => {
+      if (startY === null) return;
+      dy = e.touches[0].clientY - startY;
+      if (dy > 0 && window.scrollY <= 0) setPovlacenje(Math.min(dy * 0.5, 80)); else { setPovlacenje(0); }
+    };
+    const kraj = async () => {
+      if (startY === null) return;
+      const dovoljno = dy * 0.5 >= 60; startY = null; dy = 0;
+      if (dovoljno) { setPovlacenje(60); if (jeApi) await osvjeziRef.current(); else await new Promise(r => setTimeout(r, 500)); }
+      setPovlacenje(0);
+    };
+    window.addEventListener("touchstart", start, { passive:true });
+    window.addEventListener("touchmove", pomak, { passive:true });
+    window.addEventListener("touchend", kraj);
+    return () => { window.removeEventListener("touchstart", start); window.removeEventListener("touchmove", pomak); window.removeEventListener("touchend", kraj); };
+  }, []);
+
+  JE_UCENIK = korisnik.uloga === "ucenik";
   /* Ljestvica škole s poslužitelja */
   const [apiLjestvica, setApiLjestvica] = useState([]);
   useEffect(() => {
@@ -4250,6 +4282,7 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
   }, [aktTab, korisnik.bodovi]);
 
   const addBodovi = (n) => {
+    if (korisnik.uloga !== "ucenik") return; // bodove dobivaju samo učenici
     if (jeApi) {
       setKorisnik(prev => ({ ...prev, bodovi: prev.bodovi + n }));
       apiFetch("/bodovi", { method:"POST", body:{ bodovi:n } }).then(({ ok, data }) => {
@@ -4280,7 +4313,7 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
       sati: Math.max(0, Math.floor(c.bodovi/12)),
       donacije: Math.max(0, Math.floor(c.bodovi/30)),
     })), [clanovi, apiLjestvica]);
-  const onNotifikacija = (n) => setNotifikacije(prev => [...prev, {...n, procitana:false, id:Date.now()+Math.random()}]);
+  const onNotifikacija = (n) => setNotifikacije(prev => [...prev, {...n, tekst: bezBodova(n.tekst), procitana:false, id:Date.now()+Math.random()}]);
   const onProcitaj = (id) => setNotifikacije(prev => prev.map(n => n.id===id ? {...n, procitana:true} : n));
 
   const TABOVI = [
@@ -4303,6 +4336,12 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
   if (jeApi && !korisnik.prihvatioUvjete) return <PrihvatiUvjete korisnik={korisnik} onPrihvaceno={()=>setKorisnik(prev=>({ ...prev, prihvatioUvjete:true }))} />;
   return (
     <div style={{ minHeight:"100vh", background:C.bg, fontFamily:"'Inter', system-ui, sans-serif", maxWidth:maxSirina, margin:"0 auto", display:"flex", flexDirection:"column", transition:"max-width 0.3s ease" }}>
+      {povlacenje > 0 && (
+        <div style={{ position:"fixed", top: povlacenje - 40, left:0, right:0, display:"flex", justifyContent:"center", zIndex:3000, pointerEvents:"none" }}>
+          <div style={{ width:36, height:36, borderRadius:"50%", background:C.card, boxShadow:"0 2px 10px #0002", display:"flex", alignItems:"center", justifyContent:"center", color:C.teal, fontSize:18, fontWeight:700, transform:`rotate(${povlacenje * 4}deg)`, animation: povlacenje >= 60 ? "peerupVrti 0.8s linear infinite" : "none" }}>↻</div>
+          <style>{"@keyframes peerupVrti { to { transform: rotate(360deg); } }"}</style>
+        </div>
+      )}
       {vodic && <VodicPrvaPrijava korisnik={korisnik} onZavrsi={zavrsiVodic} />}
       {postavkeModal && <PostavkeModal postavke={postavke} onZmijeni={zmijeniPostavku} onClose={()=>setPostavkeModal(false)} />}
 
@@ -4345,10 +4384,12 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
           </div>
         </div>
         <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+          {korisnik.uloga==="ucenik" && (
           <div style={{ background:"rgba(255,255,255,0.2)", border:"1px solid rgba(255,255,255,0.3)", borderRadius:10, padding:"4px 12px", display:"flex", gap:5, alignItems:"center", backdropFilter:"blur(4px)" }}>
             <span style={{ color:"#f4b740", display:"flex" }}><LinIkona id="zvijezda" size={15} sw={2} /></span>
             <span style={{ fontWeight:600, fontSize:13, color:"#fff" }}>{korisnik.bodovi}</span>
           </div>
+          )}
           <button onClick={()=>setAktTab("profil")} title="Obavijesti" style={{ position:"relative", background:"rgba(255,255,255,0.2)", border:"1px solid rgba(255,255,255,0.3)", borderRadius:10, width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#fff", fontSize:15 }}>
             <LinIkona id="zvono" />
             {neprocitane > 0 && <span style={{ position:"absolute", top:-3, right:-3, background:C.rose, color:"#fff", borderRadius:"50%", fontSize:9, fontWeight:700, width:16, height:16, display:"flex", alignItems:"center", justifyContent:"center" }}>{neprocitane}</span>}

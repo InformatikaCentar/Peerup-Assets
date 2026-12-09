@@ -150,6 +150,7 @@ router.get("/datoteka/:id", prijavljeni, async (req: any, res) => {
 
 // POST /api/bodovi — dodaje bodove prijavljenom korisniku
 router.post("/bodovi", prijavljeni, async (req: any, res) => {
+  if (req.korisnik.uloga !== "ucenik") return res.json({ bodovi: 0 }); // bodove skupljaju samo učenici
   const n = Number(req.body?.bodovi);
   if (!Number.isInteger(n) || n < 1 || n > 60) return res.status(400).json({ greska: "Neispravan broj bodova." });
   try {

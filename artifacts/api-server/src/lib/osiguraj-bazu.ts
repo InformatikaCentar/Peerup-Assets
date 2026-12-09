@@ -58,6 +58,7 @@ CREATE TABLE IF NOT EXISTS sadrzaj_verzija (
   school_id integer PRIMARY KEY REFERENCES schools(id) ON DELETE CASCADE,
   verzija bigint NOT NULL DEFAULT 0
 );
+UPDATE users SET bodovi = 0 WHERE uloga <> 'ucenik' AND bodovi <> 0;
 CREATE TABLE IF NOT EXISTS pozivni_kodovi (
   kod text PRIMARY KEY,
   napomena text,

@@ -73,3 +73,6 @@
     border-radius: 4px;
   }
 }
+
+/* Vlastito povlačenje za osvježavanje umjesto ponovnog učitavanja cijele stranice */
+html, body { overscroll-behavior-y: contain; }
