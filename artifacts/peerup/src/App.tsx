@@ -2830,7 +2830,7 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
                 <div style={{ flex:1, minWidth:0 }}>
                   <div style={{ display:"flex", gap:6, alignItems:"center", marginBottom:3 }}>
                     <span style={{ fontFamily:"monospace", fontWeight:900, fontSize:13, color:k.koristen?C.inkMid:C.ink }}>{k.kod}</span>
-                    <span style={{ background: k.koristen && k.koristenGodina===tekucaGodina ? C.bgDeep : k.koristen ? C.amberLight : C.greenLight, color: k.koristen && k.koristenGodina===tekucaGodina ? C.inkLight : k.koristen ? C.amber : C.green, fontSize:10, fontWeight:700, borderRadius:6, padding:"1px 7px" }}>{k.koristen && k.koristenGodina===tekucaGodina ? `Korišten ${tekucaGodina}` : k.koristen ? `Prošla god.` : "Slobodan"}</span>
+                    <span title={k.koristen ? "Kod je iskorišten" : "Kod još nitko nije iskoristio"} style={{ background: k.koristen && k.koristenGodina===tekucaGodina ? C.bgDeep : k.koristen ? C.amberLight : C.greenLight, color: k.koristen && k.koristenGodina===tekucaGodina ? C.inkLight : k.koristen ? C.amber : C.green, fontSize:10, fontWeight:700, borderRadius:6, padding:"1px 7px" }}>{k.koristen && k.koristenGodina===tekucaGodina ? `Korišten ${tekucaGodina}` : k.koristen ? `Prošla god.` : "Slobodan"}</span>
                   </div>
                   <div style={{ fontSize:11, color:C.inkLight }}>
                     {k.uloga==="ucenik"?"🧑‍🎓":"👩‍🏫"} {k.uloga==="ucenik"?`${k.razred} razred`:"Učitelj"}{k.lozinka ? <> · Lozinka: <span style={{ fontFamily:"monospace", color:C.inkMid }}>{k.lozinka}</span></> : null}{k.ime ? ` · ${k.ime} ${k.prezime ?? ""}` : ""}
@@ -2846,6 +2846,7 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
                 </div>
                 <div style={{ display:"flex", gap:5 }}>
                   <button onClick={()=>kopirajKod(k)} title={kopiran===k.id?"Kopirano!":"Kopiraj kod"} aria-label="Kopiraj kod" style={{ background:kopiran===k.id?C.greenLight:C.bgDeep, border:"none", borderRadius:8, padding:"5px 9px", fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:11, cursor:"pointer", color:kopiran===k.id?C.green:C.inkMid }}>{kopiran===k.id?"✅":"📋"}</button>
+                  {k.koristen && k.koristenGodina === tekucaGodina && <span title={k.ime ? `Kod je iskorišten — prijavio/la se: ${k.ime} ${k.prezime ?? ""}` : "Kod je iskorišten"} aria-label="Kod je iskorišten" style={{ background:C.greenLight, borderRadius:8, padding:"5px 9px", fontSize:11, cursor:"help" }}>✅</span>}
                   {(!k.koristen || k.koristenGodina !== tekucaGodina) && <button onClick={()=>obrisiKod(k.id)} title="Obriši" aria-label="Obriši kod" style={{ background:C.roseLight, border:"none", borderRadius:8, padding:"5px 9px", fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:11, cursor:"pointer", color:C.rose }}>🗑</button>}
                 </div>
               </div>
