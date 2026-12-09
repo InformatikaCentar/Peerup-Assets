@@ -120,7 +120,7 @@ router.get("/codes", requireAdmin, async (req, res) => {
 
     return res.json({
       kodovi: kodovi
-        .filter(k => k.uloga !== "admin")
+        .filter(k => k.uloga !== "admin" && k.uloga !== "ravnatelj")
         .map(k => ({
           id: k.id,
           kod: k.kod,

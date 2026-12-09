@@ -1978,7 +1978,7 @@ function Volontiranje({ korisnik, addBodovi, onNotifikacija, projekti = [], setP
   const [noviModal, setNoviModal] = useState(false);
   const [evidencijaId, setEvidencijaId] = useState(null);
   const [noviProjekt, setNoviProjekt] = useState({ naslov:"", opis:"", ikona:"🤝", mjesta:5, bodovi:20, datum:"", vrijemeOd:"", vrijemeDo:"" });
-  const jeUcitelj = korisnik.uloga === "ucitelj" || korisnik.uloga === "admin";
+  const jeUcitelj = korisnik.uloga === "ucitelj" || korisnik.uloga === "admin" || korisnik.uloga === "ravnatelj";
   const mojeIme = `${korisnik.ime} ${korisnik.prezime[0]}.`;
   const evidencijaModal = projekti.find(p => p.id === evidencijaId) || null;
 
@@ -2406,7 +2406,7 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
   const posto = sljedeca ? Math.round(((korisnik.bodovi - razina.min) / (sljedeca.min - razina.min)) * 100) : 100;
   const [inboxTab, setInboxTab] = useState("sve");
   const [profEvidencijaId, setProfEvidencijaId] = useState(null);
-  const jeUcitelj = korisnik.uloga === "ucitelj" || korisnik.uloga === "admin";
+  const jeUcitelj = korisnik.uloga === "ucitelj" || korisnik.uloga === "admin" || korisnik.uloga === "ravnatelj";
 
   const moje_aktivnosti = projekti.filter(p =>
     p.kreatorId === korisnik.id ||
@@ -2485,7 +2485,7 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
         <div style={{ fontSize:72, marginBottom:8 }}>{korisnik.avatar}</div>
         <div style={{ fontWeight:900, fontSize:22, color:C.ink, fontFamily:"'Nunito', sans-serif" }}>{korisnik.ime} {korisnik.prezime}</div>
         <div style={{ color:C.inkMid, fontSize:14, marginBottom:10 }}>
-          {korisnik.uloga==="ucenik"?`${korisnik.razred} razred`:`${korisnik.uloga==="ucitelj"?"Učitelj/ica":"Administrator"}`}
+          {korisnik.uloga==="ucenik"?`${korisnik.razred} razred`:`${korisnik.uloga==="ucitelj"?"Učitelj/ica":korisnik.uloga==="ravnatelj"?"Ravnatelj/ica":"Administrator"}`}
         </div>
         <div style={{ display:"flex", justifyContent:"center", gap:8, marginBottom:12 }}>
           <Pill label={`${razina.ikona} ${razina.naziv}`} color={razina.boja} bg={razina.boja+"22"} style={{ fontSize:13 }} />
@@ -2859,7 +2859,7 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
                           <button onClick={()=>toggleAktivan(c)} title={c.aktivan?"Klikni za deaktivaciju korisnika":"Klikni za ponovnu aktivaciju korisnika"} style={{ fontSize:10, background:c.aktivan?C.greenLight:C.roseLight, border:"none", borderRadius:6, padding:"2px 8px", color:c.aktivan?C.green:C.rose, fontFamily:"'Nunito', sans-serif", fontWeight:700, cursor:"pointer" }}>{c.aktivan?"✅ Aktivan":"❌ Neaktivan"}</button>
                         )}
                         {c.zakljucan && <button onClick={()=>odblokujKorisnika(c.id)} title="Odblokiraj korisnika" style={{ fontSize:10, background:C.amberLight, border:`1.5px solid ${C.amber}44`, borderRadius:6, padding:"3px 9px", color:C.amber, fontFamily:"'Nunito', sans-serif", fontWeight:800, cursor:"pointer" }}>🔓 Odblokiraj</button>}
-                        {c.uloga !== "admin" && !c.zakljucan && (
+                        {c.uloga !== "admin" && c.uloga !== "ravnatelj" && !c.zakljucan && (
                           <button onClick={()=>ukloniKorisnika(c)} title="Trajno ukloni korisnika" style={{ fontSize:10, background:C.roseLight, border:"none", borderRadius:6, padding:"2px 8px", color:C.rose, fontFamily:"'Nunito', sans-serif", fontWeight:700, cursor:"pointer" }}>🗑 Ukloni</button>
                         )}
                       </div>
@@ -3697,7 +3697,7 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
   ];
   const razina = getRazina(korisnik.bodovi);
   const neprocitane = notifikacije.filter(n=>!n.procitana).length;
-  const jeAdmin = korisnik.uloga === "admin";
+  const jeAdmin = korisnik.uloga === "admin" || korisnik.uloga === "ravnatelj";
 
   return (
     <div style={{ minHeight:"100vh", background:C.bg, fontFamily:"'Nunito', sans-serif", maxWidth:maxSirina, margin:"0 auto", display:"flex", flexDirection:"column", transition:"max-width 0.3s ease" }}>
