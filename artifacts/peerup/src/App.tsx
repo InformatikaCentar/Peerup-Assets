@@ -3085,34 +3085,64 @@ function PrijavaSustav({ clanovi, onPrijava, skola, setSkola }) {
 }
 
 function EkranDobrodoslica({ onLogin, onRegister, onDemo, onRegistracijaSkole }) {
+  const ZLATNA = "#f4b740";
+  const znacajke = [
+    { ikona:"📖", naslov:"Učimo zajedno",     opis:"Pomoć iz predmeta od vršnjaka", boja:C.tealLight },
+    { ikona:"🗺️", naslov:"Bilješke i mape",   opis:"Sažeci i umne mape na jednom mjestu", boja:"#fdf3dc" },
+    { ikona:"🔄", naslov:"Školski buvljak",   opis:"Pokloni ili zamijeni knjige i pribor", boja:"#fdf3dc" },
+    { ikona:"🏆", naslov:"Bodovi i nagrade",  opis:"Bodovi za svaku pruženu pomoć", boja:C.tealLight },
+  ];
   return (
-    <div style={{ minHeight:"100vh", background:C.bg, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:24 }}>
-      <div style={{ width:"100%", maxWidth:400, textAlign:"center" }}>
-        <img src="/favicon.svg" alt="PeerUp" width={88} height={88} style={{ display:"block", margin:"0 auto 14px", borderRadius:22, boxShadow:`0 8px 24px ${C.teal}33` }} />
-        <h1 style={{ margin:0, fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:40, color:C.ink, letterSpacing:-1 }}>
-          Peer<span style={{ color:C.teal }}>Up</span>
-        </h1>
-        <p style={{ margin:"6px 0 28px", color:C.inkLight, fontSize:14, fontWeight:600 }}>Školska platforma za međuvršnjačku pomoć</p>
-        <div style={{ display:"flex", flexWrap:"wrap", gap:8, justifyContent:"center", marginBottom:36 }}>
-          {["📖 Učimo zajedno","🗺️ Bilješke i mape","🔄 Školski buvljak","🏆 Bodovi i nagrade"].map(f=>(
-            <span key={f} style={{ background:C.card, border:`1.5px solid ${C.cardBorder}`, borderRadius:999, padding:"5px 12px", fontSize:12, fontWeight:700, color:C.inkMid }}>{f}</span>
+    <div style={{ minHeight:"100vh", background:C.bg, display:"flex", flexDirection:"column", alignItems:"center", padding:"28px 20px 24px", fontFamily:"'Nunito', sans-serif" }}>
+      <div style={{ width:"100%", maxWidth:440, flex:1, display:"flex", flexDirection:"column" }}>
+
+        {/* Logo */}
+        <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+          <img src="/favicon.svg" alt="" width={36} height={36} style={{ borderRadius:10 }} />
+          <span style={{ fontWeight:900, fontSize:22, color:C.ink, letterSpacing:-0.5 }}>Peer<span style={{ color:C.teal }}>Up</span></span>
+        </div>
+
+        {/* Glavna poruka */}
+        <div style={{ marginTop:"min(9vh, 64px)" }}>
+          <h1 style={{ margin:0, fontWeight:900, fontSize:"clamp(32px, 9vw, 42px)", lineHeight:1.08, color:C.ink, letterSpacing:-1.2 }}>
+            Učimo jedni<br/>od <span style={{ color:C.teal, background:`linear-gradient(transparent 62%, ${ZLATNA}66 62%)` }}>drugih</span>.
+          </h1>
+          <p style={{ margin:"14px 0 0", color:C.inkMid, fontSize:16, lineHeight:1.55, fontWeight:600, maxWidth:380 }}>
+            Školska platforma na kojoj učenici pomažu učenicima, uz podršku učitelja.
+          </p>
+        </div>
+
+        {/* Što nudi aplikacija — informativno, nije za klikanje */}
+        <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"18px 14px", marginTop:32 }}>
+          {znacajke.map(z => (
+            <div key={z.naslov} style={{ display:"flex", flexDirection:"column", gap:8 }}>
+              <div aria-hidden="true" style={{ width:40, height:40, borderRadius:12, background:z.boja, display:"flex", alignItems:"center", justifyContent:"center", fontSize:20 }}>{z.ikona}</div>
+              <div>
+                <div style={{ fontWeight:800, fontSize:14, color:C.ink }}>{z.naslov}</div>
+                <div style={{ fontSize:12.5, color:C.inkLight, lineHeight:1.4, marginTop:2, fontWeight:600 }}>{z.opis}</div>
+              </div>
+            </div>
           ))}
         </div>
-        <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
-          <Btn label="🔑 Prijava" color={C.teal} full onClick={onLogin} />
-          <div style={{ display:"flex", alignItems:"center", gap:10, margin:"2px 0" }}>
-            <div style={{ flex:1, height:1, background:C.cardBorder }} />
-            <span style={{ color:C.inkLight, fontSize:12, fontWeight:700 }}>ili</span>
-            <div style={{ flex:1, height:1, background:C.cardBorder }} />
-          </div>
-          <button onClick={onRegistracijaSkole} style={{ width:"100%", background:C.card, color:C.teal, border:`2px solid ${C.teal}`, borderRadius:999, padding:"11px 20px", fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:14, cursor:"pointer", boxShadow:`0 4px 16px ${C.teal}22`, letterSpacing:0.2 }}>
-            🏫 Registracija škole (za djelatnike)
+
+        <div style={{ flex:1, minHeight:28 }} />
+
+        {/* Akcije */}
+        <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
+          <button onClick={onLogin} style={{ width:"100%", background:C.teal, color:"#fff", border:"none", borderRadius:16, padding:"16px 20px", fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:16, cursor:"pointer", boxShadow:`0 8px 20px ${C.teal}40` }}>
+            Prijavi se
           </button>
-          <button onClick={onDemo} style={{ width:"100%", background:"#fdf3dc", color:"#7a5200", border:"2px solid #f4b740", borderRadius:999, padding:"11px 20px", fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:14, cursor:"pointer", letterSpacing:0.2}}>
-            🎭 Demo prikaz (bez prijave)
+          <button onClick={onRegistracijaSkole} style={{ width:"100%", background:C.card, color:C.ink, border:`1.5px solid ${C.cardBorder}`, borderRadius:16, padding:"14px 20px", fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:15, cursor:"pointer" }}>
+            Registriraj školu
+            <span style={{ display:"block", fontSize:11.5, color:C.inkLight, fontWeight:700, marginTop:2 }}>za ravnatelje i djelatnike škole</span>
+          </button>
+          <button onClick={onDemo} style={{ background:"none", border:"none", color:C.teal, fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:14, cursor:"pointer", padding:"10px 0 2px" }}>
+            Isprobaj bez prijave <span style={{ color:ZLATNA }}>→</span>
           </button>
         </div>
-        <p style={{ marginTop:20, fontSize:11, color:C.inkLight, lineHeight:1.6 }}>Za prijavu trebaš kod koji ti daje učitelj/ica ili administrator škole.</p>
+        <p style={{ margin:"14px 0 0", fontSize:11.5, color:C.inkLight, lineHeight:1.6, textAlign:"center", fontWeight:600 }}>
+          Učenici i učitelji prijavljuju se kodom koji dobiju od administratora škole.
+        </p>
       </div>
     </div>
   );
