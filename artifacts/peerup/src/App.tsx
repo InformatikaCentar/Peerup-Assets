@@ -3088,7 +3088,7 @@ function EkranDobrodoslica({ onLogin, onRegister, onDemo, onRegistracijaSkole })
   return (
     <div style={{ minHeight:"100vh", background:C.bg, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:24 }}>
       <div style={{ width:"100%", maxWidth:400, textAlign:"center" }}>
-        <div style={{ fontSize:72, lineHeight:1, marginBottom:12 }}>🤝</div>
+        <img src="/favicon.svg" alt="PeerUp" width={88} height={88} style={{ display:"block", margin:"0 auto 14px", borderRadius:22, boxShadow:`0 8px 24px ${C.teal}33` }} />
         <h1 style={{ margin:0, fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:40, color:C.ink, letterSpacing:-1 }}>
           Peer<span style={{ color:C.teal }}>Up</span>
         </h1>
@@ -3108,7 +3108,7 @@ function EkranDobrodoslica({ onLogin, onRegister, onDemo, onRegistracijaSkole })
           <button onClick={onRegistracijaSkole} style={{ width:"100%", background:C.card, color:C.teal, border:`2px solid ${C.teal}`, borderRadius:999, padding:"11px 20px", fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:14, cursor:"pointer", boxShadow:`0 4px 16px ${C.teal}22`, letterSpacing:0.2 }}>
             🏫 Registracija škole (za djelatnike)
           </button>
-          <button onClick={onDemo} style={{ width:"100%", background:`linear-gradient(135deg,${C.amber},#f59e0b)`, color:C.card, border:"none", borderRadius:999, padding:"13px 20px", fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:14, cursor:"pointer", boxShadow:`0 4px 16px ${C.amber}44`, letterSpacing:0.2 }}>
+          <button onClick={onDemo} style={{ width:"100%", background:"#f4b740", color:"#4a3200", border:"none", borderRadius:999, padding:"13px 20px", fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:14, cursor:"pointer", boxShadow:`0 4px 16px #f4b74055`, letterSpacing:0.2 }}>
             🎭 Demo prikaz (bez prijave)
           </button>
         </div>

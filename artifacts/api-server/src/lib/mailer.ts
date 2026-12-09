@@ -24,7 +24,7 @@ export async function sendResetEmail(to: string, resetUrl: string, ime: string):
   const html = `
     <div style="font-family:'Segoe UI',sans-serif;max-width:480px;margin:0 auto;background:#f7f3ee;padding:32px;border-radius:16px">
       <div style="text-align:center;margin-bottom:24px">
-        <span style="font-size:48px">🤝</span>
+        <img src="${(process.env.FRONTEND_URL || "https://peerup-delta.vercel.app").replace(/\/+$/, "")}/icon-192.png" alt="PeerUp" width="64" height="64" style="border-radius:16px;display:inline-block" />
         <h1 style="margin:8px 0 0;color:#1a1a2e;font-size:28px">Peer<span style="color:#1a8a72">Up</span></h1>
       </div>
       <div style="background:#fff;border-radius:12px;padding:24px;border:1.5px solid #e5e0da">
