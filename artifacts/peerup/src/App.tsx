@@ -3279,7 +3279,8 @@ function EkranRegistracijaSkole({ setSkola, onUspjeh, onNatrag }) {
   const [oib, setOib]           = useState("");
   const [pozivniKod, setPozivniKod] = useState("");
   const [trebaKod, setTrebaKod] = useState(false);
-  useEffect(() => { apiFetch("/auth/pilot").then(({ ok, data }) => { if (ok) setTrebaKod(!!data.pozivniKodObavezan); }); }, []);
+  const [kontakt, setKontakt] = useState("");
+  useEffect(() => { apiFetch("/auth/pilot").then(({ ok, data }) => { if (ok) { setTrebaKod(!!data.pozivniKodObavezan); setKontakt(data.kontakt || ""); } }); }, []);
   // Korak 2 — admin
   const [ime, setIme]           = useState("");
   const [prezime, setPrezime]   = useState("");
@@ -3382,7 +3383,7 @@ function EkranRegistracijaSkole({ setSkola, onUspjeh, onNatrag }) {
           <Card>
             {trebaKod && (<>
               <div style={{ background:C.tealLight, borderRadius:10, padding:"10px 12px", marginBottom:12 }}>
-                <p style={{ margin:0, fontSize:12.5, color:C.ink, lineHeight:1.5 }}>🌱 PeerUp je u <strong>pilot fazi</strong> pa je registracija škole moguća uz pozivni kod. Ako ga nemaš, javi se autorici aplikacije.</p>
+                <p style={{ margin:0, fontSize:12.5, color:C.ink, lineHeight:1.5 }}>🌱 PeerUp je u <strong>pilot fazi</strong> pa je registracija škole moguća uz pozivni kod. Ako ga nemaš, javi se autorici aplikacije{kontakt ? <>: <a href={`mailto:${kontakt}?subject=${encodeURIComponent("PeerUp – pozivni kod")}`} style={{ color:C.teal, fontWeight:700, wordBreak:"break-all" }}>{kontakt}</a></> : "."}</p>
               </div>
               <FInp label="Pozivni kod" value={pozivniKod} onChange={e=>setPozivniKod(e.target.value.toUpperCase().replace(/\s/g,""))} placeholder="PILOT-XXXXXX" icon="🎟️" maxLength={12} />
             </>)}

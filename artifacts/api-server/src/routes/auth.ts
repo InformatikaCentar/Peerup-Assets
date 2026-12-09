@@ -32,7 +32,7 @@ function skolskiEmail(email: string): boolean {
 
 // GET /api/auth/pilot — treba li pozivni kod za registraciju škole
 router.get("/pilot", (_req, res) => {
-  res.json({ pozivniKodObavezan: pozivniKodObavezan() });
+  res.json({ pozivniKodObavezan: pozivniKodObavezan(), kontakt: pozivniKodObavezan() ? vlasnikEmail() : null });
 });
 
 // POST /api/auth/register-school
