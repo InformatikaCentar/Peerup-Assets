@@ -7,6 +7,7 @@ import { pool } from "@workspace/db";
 import router from "./routes";
 import { logger } from "./lib/logger";
 import { osigurajBazu } from "./lib/osiguraj-bazu";
+import { pratiPotrosnju } from "./lib/potrosnja";
 
 const app: Express = express();
 
@@ -62,6 +63,7 @@ app.use(
 app.use((_req, _res, next) => {
   osigurajBazu().then(() => next(), () => next());
 });
+app.use(pratiPotrosnju);
 
 app.use(express.json({ limit: "4mb" }));
 app.use(express.urlencoded({ extended: true }));

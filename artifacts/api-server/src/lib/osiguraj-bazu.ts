@@ -58,6 +58,12 @@ CREATE TABLE IF NOT EXISTS sadrzaj_verzija (
   school_id integer PRIMARY KEY REFERENCES schools(id) ON DELETE CASCADE,
   verzija bigint NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS potrosnja (
+  mjesec text PRIMARY KEY,
+  pozivi bigint NOT NULL DEFAULT 0,
+  zadnja_provjera text,
+  upozorenja text[] NOT NULL DEFAULT '{}'
+);
 CREATE TABLE IF NOT EXISTS password_reset_tokens (
   id SERIAL PRIMARY KEY,
   user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,

@@ -59,3 +59,20 @@ export async function sendResetEmail(to: string, resetUrl: string, ime: string):
     return false;
   }
 }
+
+export async function posaljiEmail(to: string, subject: string, html: string): Promise<boolean> {
+  const transport = createTransport();
+  const from = process.env.SMTP_FROM || process.env.SMTP_USER || "noreply@peerup.hr";
+  if (!transport) {
+    logger.warn({ to, subject }, "SMTP nije konfiguriran — email nije poslan");
+    return false;
+  }
+  try {
+    await transport.sendMail({ from: `"PeerUp" <${from}>`, to, subject, html });
+    logger.info({ to, subject }, "Email poslan");
+    return true;
+  } catch (err) {
+    logger.error(err, "Greška pri slanju emaila");
+    return false;
+  }
+}
