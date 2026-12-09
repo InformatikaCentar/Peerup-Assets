@@ -1250,6 +1250,55 @@ function KvizIgra({ predmet, nacin, onZavrsi, pitanjaOverride }) {
 }
 
 // ---- TABS ----
+// ── Prijava neprimjerenog sadržaja ──
+const RAZLOZI_PRIJAVE = ["Uvredljivo ili neprimjereno", "Ruganje ili vrijeđanje nekoga", "Osobni podaci (adresa, broj mobitela…)", "Nešto drugo"];
+function PrijaviGumb({ korisnik, vrsta, stavkaId, opis, komentarIdx = null, mali = false }) {
+  const [otvoreno, setOtvoreno] = useState(false);
+  const [razlog, setRazlog] = useState(RAZLOZI_PRIJAVE[0]);
+  const [poslano, setPoslano] = useState(false);
+  const [saljem, setSaljem] = useState(false);
+  const posalji = async () => {
+    if (korisnik.sessionToken !== "api-session") { setPoslano(true); return; }
+    setSaljem(true);
+    const id = `${Date.now()}-${korisnik.id}`;
+    await apiFetch(`/sadrzaj/prijave/${id}`, { method:"PUT", body:{ podaci:{ id, vrsta, stavkaId, komentarIdx, opis:String(opis||"").slice(0,200), razlog, prijavio:`${korisnik.ime} ${korisnik.prezime}`.trim(), datum:new Date().toLocaleString("hr-HR") } } });
+    setSaljem(false); setPoslano(true);
+  };
+  return (
+    <>
+      <button onClick={e=>{ e.stopPropagation(); setOtvoreno(true); setPoslano(false); }} title="Prijavi neprimjeren sadržaj" aria-label="Prijavi neprimjeren sadržaj"
+        style={{ background:"none", border:"none", cursor:"pointer", padding:mali?"0 2px":"2px 4px", color:C.inkLight, fontSize:mali?11:13, lineHeight:1 }}>⚑</button>
+      {otvoreno && (
+        <div onClick={e=>{ e.stopPropagation(); setOtvoreno(false); }} style={{ position:"fixed", inset:0, background:"#1a161288", zIndex:3000, display:"flex", alignItems:"center", justifyContent:"center", padding:20 }}>
+          <div onClick={e=>e.stopPropagation()} style={{ background:C.card, borderRadius:12, padding:20, width:"100%", maxWidth:360, border:`1px solid ${C.cardBorder}` }}>
+            {poslano ? (
+              <>
+                <h3 style={{ margin:"0 0 8px", fontSize:17, color:C.ink }}>Hvala, prijava je poslana</h3>
+                <p style={{ margin:"0 0 16px", fontSize:13, color:C.inkMid, lineHeight:1.5 }}>{korisnik.sessionToken === "api-session" ? "Administrator škole pregledat će sadržaj i ukloniti ga ako je neprimjeren." : "U demo prikazu prijave se ne spremaju."}</p>
+                <Btn label="Zatvori" full onClick={()=>setOtvoreno(false)} />
+              </>
+            ) : (
+              <>
+                <h3 style={{ margin:"0 0 4px", fontSize:17, color:C.ink }}>Prijavi sadržaj</h3>
+                <p style={{ margin:"0 0 14px", fontSize:12, color:C.inkLight }}>Prijava je anonimna za ostale učenike. Vidi je samo administrator škole.</p>
+                {RAZLOZI_PRIJAVE.map(r=>(
+                  <label key={r} style={{ display:"flex", gap:10, alignItems:"center", padding:"9px 10px", border:`1px solid ${razlog===r?C.teal:C.cardBorder}`, background:razlog===r?C.tealLight:C.card, borderRadius:8, marginBottom:6, cursor:"pointer", fontSize:13, color:C.ink }}>
+                    <input type="radio" name="razlog" checked={razlog===r} onChange={()=>setRazlog(r)} /> {r}
+                  </label>
+                ))}
+                <div style={{ display:"flex", gap:8, marginTop:12 }}>
+                  <Btn label="Odustani" outline color={C.inkMid} onClick={()=>setOtvoreno(false)} />
+                  <Btn label={saljem ? "Šaljem…" : "Pošalji prijavu"} full disabled={saljem} onClick={posalji} />
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
 function UcimoZajedno({ korisnik, ponude, setPonude, onNotifikacija, addBodovi }) {
   const [predFilter, setPredFilter] = useState("Svi");
   const [razFilter, setRazFilter] = useState("Svi");
@@ -1308,7 +1357,10 @@ function UcimoZajedno({ korisnik, ponude, setPonude, onNotifikacija, addBodovi }
                     <div style={{ color:C.ink, fontWeight:600, fontSize:15, fontFamily:"'Inter', system-ui, sans-serif" }}>{p.ime}</div>
                     <div style={{ color:C.inkMid, fontSize:12 }}>{p.razred} razred · {p.predmet}</div>
                   </div>
-                  <Pill label={p.tip==="nudi"?"Nudi pomoć":"Traži pomoć"} color={p.tip==="nudi"?C.teal:"#7a5608"} bg={p.tip==="nudi"?C.tealLight:"#fdf0d2"} />
+                  <div style={{ display:"flex", alignItems:"center", gap:2 }}>
+                    <Pill label={p.tip==="nudi"?"Nudi pomoć":"Traži pomoć"} color={p.tip==="nudi"?C.teal:"#7a5608"} bg={p.tip==="nudi"?C.tealLight:"#fdf0d2"} />
+                    <PrijaviGumb korisnik={korisnik} vrsta="ponude" stavkaId={p.id} opis={`${p.ime}: ${p.lekcija} – ${p.opis}`} />
+                  </div>
                 </div>
                 <div style={{ marginTop:8, background:C.bgDeep, borderRadius:8, padding:"7px 10px" }}>
                   <div style={{ fontSize:10, color:C.inkLight, fontWeight:600, textTransform:"uppercase" }}>Lekcija</div>
@@ -1520,7 +1572,10 @@ function Biljeske({ korisnik, materijali, setMaterijali, addBodovi, onNotifikaci
                     <div style={{ color:C.ink, fontWeight:600, fontSize:15, fontFamily:"'Inter', system-ui, sans-serif" }}>{m.lekcija}</div>
                     <div style={{ color:C.inkMid, fontSize:12 }}>{m.autor} · {m.predmet}</div>
                   </div>
-                  <Pill label={m.tip} color={C.plum} bg={C.plumLight} />
+                  <div style={{ display:"flex", alignItems:"center", gap:2 }}>
+                    <Pill label={m.tip} color={C.plum} bg={C.plumLight} />
+                    <PrijaviGumb korisnik={korisnik} vrsta="materijali" stavkaId={m.id} opis={`${m.autor}: ${m.lekcija} – ${m.opis}`} />
+                  </div>
                 </div>
                 {m.opis && <div style={{ marginTop:6, color:C.inkMid, fontSize:12, lineHeight:1.5 }}>{m.opis.slice(0,80)}{m.opis.length>80?"...":""}</div>}
                 <div style={{ marginTop:10, display:"flex", gap:6, alignItems:"center", flexWrap:"wrap" }}>
@@ -1768,6 +1823,7 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
                 <div style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:4 }}>
                   <Pill label={r.tip} color={r.rezerviran?C.inkLight:r.tip==="Donacija"?C.teal:C.blue} bg={r.rezerviran?C.bgDeep:r.tip==="Donacija"?C.tealLight:C.blueLight} />
                   <Pill label={r.kat} color={C.amber} bg={C.amberLight} />
+                  <PrijaviGumb korisnik={korisnik} vrsta="razmjena" stavkaId={r.id} opis={`${r.korisnik}: ${r.predmet} – ${r.opis}`} />
                 </div>
               </div>
               {r.svjezina && (
@@ -1894,7 +1950,10 @@ function Price({ korisnik, price, setPrice, addBodovi }) {
                     <div style={{ color:C.inkMid, fontSize:11 }}>{p.razred} razred · {p.vrijeme}</div>
                   </div>
                 </div>
-                <Pill label={p.tag} color={C.teal} bg={C.tealLight} />
+                <div style={{ display:"flex", alignItems:"center", gap:2 }}>
+                  <Pill label={p.tag} color={C.teal} bg={C.tealLight} />
+                  <PrijaviGumb korisnik={korisnik} vrsta="price" stavkaId={p.id} opis={`${p.korisnik}: ${p.naslov}`} />
+                </div>
               </div>
               <div style={{ fontWeight:700, fontSize:16, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif", marginBottom:6 }}>{p.naslov}</div>
               <div style={{ color:C.inkMid, fontSize:13, lineHeight:1.6, marginBottom:10 }}>
@@ -1911,7 +1970,8 @@ function Price({ korisnik, price, setPrice, addBodovi }) {
                     <div style={{ color:C.inkLight, fontSize:12, fontStyle:"italic", marginBottom:10 }}>Budi prvi koji komentira!</div>
                   )}
                   {p.komentari.map((k,i)=>(
-                    <div key={i} style={{ background:C.bgDeep, borderRadius:10, padding:"8px 11px", marginBottom:7, fontSize:13, color:C.ink, lineHeight:1.5 }}>
+                    <div key={i} style={{ background:C.bgDeep, borderRadius:10, padding:"8px 11px", marginBottom:7, fontSize:13, color:C.ink, lineHeight:1.5, position:"relative", paddingRight:26 }}>
+                      <span style={{ position:"absolute", right:4, top:6 }}><PrijaviGumb mali korisnik={korisnik} vrsta="price" stavkaId={p.id} komentarIdx={i} opis={`Komentar: ${typeof k === "string" ? k : ""}`} /></span>
                       {typeof k === "string" && k.includes(": ") ? (
                         <>
                           <span style={{ fontWeight:600, color:C.inkMid }}>{k.split(": ")[0]}</span>
@@ -2674,7 +2734,22 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
 }
 
 // ---- ADMIN DASHBOARD ----
-function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, setKodovi, skola = { naziv: SKOLA_NAZIV, grad: SKOLA_GRAD }, onOdjava }) {
+function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, setKodovi, skola = { naziv: SKOLA_NAZIV, grad: SKOLA_GRAD }, onOdjava, ukloniSadrzaj }) {
+  const [prijave, setPrijave] = useState([]);
+  const ucitajPrijave = async () => {
+    if (korisnik.sessionToken !== "api-session") return;
+    const { ok, data } = await apiFetch("/sadrzaj");
+    if (ok) setPrijave(data.prijave || []);
+  };
+  useEffect(() => { ucitajPrijave(); }, []);
+  const rijesiPrijavu = async (pr, ukloni) => {
+    if (ukloni) {
+      if (!window.confirm(pr.komentarIdx != null ? "Ukloniti ovaj komentar?" : "Trajno ukloniti ovaj sadržaj?")) return;
+      ukloniSadrzaj?.(pr.vrsta, pr.stavkaId, pr.komentarIdx);
+    }
+    await apiFetch(`/sadrzaj/prijave/${encodeURIComponent(pr.id)}`, { method:"DELETE" });
+    setPrijave(prev => prev.filter(x => x.id !== pr.id));
+  };
   const [tab, setTab] = useState("pregled");
   const [noviModal, setNoviModal] = useState(false);
   const [noviKor, setNoviKor] = useState({ ime:"", prezime:"", uloga:"ucenik", razred:"5.", lozinka:"", avatar:"🧑‍🎓" });
@@ -2812,7 +2887,7 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
           <div>
             <h2 style={{ margin:0, color:C.card, fontWeight:700, fontSize:20, fontFamily:"'Inter', system-ui, sans-serif" }}>⚙️ Admin Panel</h2>
-            <div style={{ color:"rgba(255,255,255,0.7)", fontSize:12, marginTop:2 }}>🏫 {skola.naziv}{skola.grad ? `, ${skola.grad}` : ""}</div>
+            <div style={{ color:"rgba(255,255,255,0.7)", fontSize:12, marginTop:2 }}>🏫 {korisnik.sessionToken === "api-session" ? (korisnik.skolaNaziv || "") : `${skola.naziv}${skola.grad ? `, ${skola.grad}` : ""}`}</div>
           </div>
           <Btn label="Odjava" small color={C.card} textColor={C.plum} onClick={onOdjava} />
         </div>
@@ -2820,7 +2895,7 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
 
       {/* Tabs */}
       <div style={{ display:"flex", borderBottom:`1px solid ${C.cardBorder}`, background:C.card, overflowX:"auto" }}>
-        {[["pregled","📊 Pregled"],["korisnici","👥 Korisnici"],["kodovi","🔑 Kodovi"],["generator","⚡ Generator"]].map(([k,l])=>(
+        {[["pregled","📊 Pregled"],["korisnici","👥 Korisnici"],["kodovi","🔑 Kodovi"],["generator","⚡ Generator"],["prijave",`⚑ Prijave${prijave.length?` (${prijave.length})`:""}`]].map(([k,l])=>(
           <button key={k} onClick={()=>setTab(k)} style={{ flex:"0 0 auto", padding:"12px 14px", background:"none", border:"none", borderBottom:`3px solid ${tab===k?C.plum:"transparent"}`, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:12, color:tab===k?C.plum:C.inkMid, cursor:"pointer", whiteSpace:"nowrap" }}>{l}</button>
         ))}
       </div>
@@ -2991,6 +3066,27 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
         )}
 
         {/* ── GENERATOR KODOVA ── */}
+        {tab==="prijave" && (
+          <div>
+            <p style={{ margin:"0 0 12px", fontSize:13, color:C.inkMid, lineHeight:1.5 }}>Ovdje stižu prijave neprimjerenog sadržaja. Pregledaj sadržaj pa ga ukloni ili odbaci prijavu.</p>
+            {korisnik.sessionToken !== "api-session" && <div style={{ color:C.inkLight, fontSize:13 }}>U demo prikazu prijave se ne spremaju.</div>}
+            {korisnik.sessionToken === "api-session" && prijave.length === 0 && (
+              <div style={{ textAlign:"center", color:C.inkLight, fontSize:13, padding:"28px 0" }}>Nema novih prijava. ✓</div>
+            )}
+            {prijave.map(pr => (
+              <Card key={pr.id}>
+                <div style={{ fontSize:11, color:C.inkLight, marginBottom:4 }}>{({ponude:"Učimo zajedno",materijali:"Bilješke",razmjena:"Školski buvljak",price:pr.komentarIdx!=null?"Komentar u Pričama":"Priče"})[pr.vrsta] || pr.vrsta} · {pr.datum}</div>
+                <div style={{ fontSize:14, color:C.ink, marginBottom:6, lineHeight:1.45 }}>{pr.opis}</div>
+                <div style={{ fontSize:12, color:C.inkMid, marginBottom:10 }}>Razlog: <strong>{pr.razlog}</strong> · prijavio/la: {pr.prijavio}</div>
+                <div style={{ display:"flex", gap:8 }}>
+                  <Btn small label={pr.komentarIdx != null ? "Ukloni komentar" : "Ukloni sadržaj"} color={C.rose} onClick={()=>rijesiPrijavu(pr, true)} />
+                  <Btn small outline label="Odbaci prijavu" color={C.inkMid} onClick={()=>rijesiPrijavu(pr, false)} />
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
+
         {tab==="generator" && (
           <>
             <div style={{ background:C.amberLight, border:`1px solid ${C.amber}44`, borderRadius:10, padding:14, marginBottom:20 }}>
@@ -3831,6 +3927,13 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
   useEffect(() => { posaljiPromjene("izazovi", izazovi); }, [izazovi, sadrzajUcitan]);
   useEffect(() => { posaljiPromjene("projekti", projekti); }, [projekti, sadrzajUcitan]);
 
+  const ukloniSadrzaj = (vrsta, stavkaId, komentarIdx) => {
+    const setter = { ponude:setPonude, materijali:setMaterijali, razmjena:setRazmjena, price:setPrice }[vrsta];
+    if (!setter) return;
+    if (komentarIdx != null) setter(prev => prev.map(x => x.id === stavkaId ? { ...x, komentari:(x.komentari||[]).filter((_, i) => i !== komentarIdx) } : x));
+    else setter(prev => prev.filter(x => x.id !== stavkaId));
+  };
+
   /* Ljestvica škole s poslužitelja */
   const [apiLjestvica, setApiLjestvica] = useState([]);
   useEffect(() => {
@@ -3923,7 +4026,7 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
           <button onClick={onOdjava} title="Početna stranica" style={{ background:"rgba(255,255,255,0.2)", border:"1px solid rgba(255,255,255,0.3)", borderRadius:10, padding:"5px 8px", fontSize:16, cursor:"pointer", lineHeight:1, color:"#fff", backdropFilter:"blur(4px)" }}>🏠</button>
           <div>
             <div style={{ fontWeight:700, fontSize:17, color:"#fff", fontFamily:"'Inter', system-ui, sans-serif", letterSpacing:-0.5 }}>Peer<span style={{ color:"#a7f3d0" }}>Up</span></div>
-            <div style={{ fontSize:10, color:"rgba(255,255,255,0.75)" }}>🏫 {skola.naziv} · {korisnik.ime}</div>
+            <div style={{ fontSize:10, color:"rgba(255,255,255,0.75)" }}>🏫 {jeApi ? (korisnik.skolaNaziv || "") : skola.naziv} · {korisnik.ime}</div>
           </div>
         </div>
         <div style={{ display:"flex", alignItems:"center", gap:8 }}>
@@ -3967,7 +4070,7 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
         {aktTab==="volontiranje"  && <Volontiranje korisnik={korisnik} addBodovi={addBodovi} onNotifikacija={onNotifikacija} projekti={projekti} setProjekti={setProjekti} />}
         {aktTab==="bodovi"       && <Bodovi korisnik={korisnik} izazovi={izazovi} setIzazovi={setIzazovi} ljestvica={ljestvica} addBodovi={addBodovi} onNotifikacija={onNotifikacija} />}
         {aktTab==="profil"       && <Profil korisnik={korisnik} notifikacije={notifikacije} onOdjaviSe={onOdjava} onProcitaj={onProcitaj} projekti={projekti} setProjekti={setProjekti} />}
-        {aktTab==="adminpanel"   && <AdminDashboard korisnik={korisnik} setKorisnik={setKorisnik} clanovi={clanovi} setClanovi={setClanovi} kodovi={kodovi} setKodovi={setKodovi} skola={skola} onOdjava={onOdjava} />}
+        {aktTab==="adminpanel"   && <AdminDashboard korisnik={korisnik} setKorisnik={setKorisnik} clanovi={clanovi} setClanovi={setClanovi} kodovi={kodovi} setKodovi={setKodovi} skola={skola} onOdjava={onOdjava} ukloniSadrzaj={ukloniSadrzaj} />}
       </div>
 
       {/* Bottom Nav */}
