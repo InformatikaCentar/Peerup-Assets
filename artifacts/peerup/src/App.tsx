@@ -7,7 +7,7 @@ const C = {
   teal:"#1a8a72", tealLight:"#d4f0e8",
   amber:"#d97706", amberLight:"#fef3c7",
   rose:"#e03e5c", roseLight:"#ffe4ea",
-  blue:"#2563eb", blueLight:"#dbeafe",
+  blue:"#4a7076", blueLight:"#e2ecec",
   plum:"#3d342b", plumLight:"#efe9e0",
   red:"#dc2626", redLight:"#fee2e2",
   green:"#16a34a", greenLight:"#dcfce7",
@@ -3504,7 +3504,11 @@ function EkranDemo({ clanovi, onUspjeh, onNatrag }) {
       <div style={{ width:"100%", maxWidth:400 }}>
         <button onClick={onNatrag} style={{ background:"none", border:"none", color:C.teal, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, cursor:"pointer", padding:0, marginBottom:24 }}>← Natrag</button>
         <div style={{ textAlign:"center", marginBottom:24 }}>
-          <div style={{ fontSize:48 }}>🎭</div>
+          <svg width="52" height="52" viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ display:"block", margin:"0 auto" }}>
+            <rect x="2.5" y="4" width="19" height="13" rx="2" stroke="#1a8a72" />
+            <path d="M8 21h8M12 17v4" stroke="#1a8a72" />
+            <path d="M10.2 8.2v4.6l4-2.3z" fill="#f4b740" stroke="#f4b740" />
+          </svg>
           <h2 style={{ margin:"8px 0 4px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:26, color:C.ink }}>Demo prikaz</h2>
           <p style={{ margin:0, color:C.inkLight, fontSize:13 }}>Isprobaj aplikaciju bez registracije</p>
         </div>
