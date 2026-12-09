@@ -146,7 +146,9 @@ router.post("/register-school", async (req, res) => {
     });
   } catch (err) {
     logger.error(err, "Greška pri registraciji škole");
-    return res.status(500).json({ greska: "Interna greška servera. Pokušajte ponovo." });
+    const kod = (err as { code?: string })?.code ?? "";
+    const opis = err instanceof Error ? err.message.slice(0, 150) : "";
+    return res.status(500).json({ greska: `Interna greška servera. Pokušajte ponovo. [${kod} ${opis}]` });
   }
 });
 
