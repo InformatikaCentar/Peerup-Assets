@@ -2773,7 +2773,7 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
                         {!c.zakljucan && c.id !== korisnik?.id && (
                           <button onClick={()=>toggleAktivan(c)} title={c.aktivan?"Klikni za deaktivaciju korisnika":"Klikni za ponovnu aktivaciju korisnika"} style={{ fontSize:10, background:c.aktivan?C.greenLight:C.roseLight, border:"none", borderRadius:6, padding:"2px 8px", color:c.aktivan?C.green:C.rose, fontFamily:"'Nunito', sans-serif", fontWeight:700, cursor:"pointer" }}>{c.aktivan?"✅ Aktivan":"❌ Neaktivan"}</button>
                         )}
-                        {c.zakljucan && <button onClick={()=>odblokujKorisnika(c.id)} title="Odblokiraj korisnika" style={{ fontSize:10, background:C.amberLight, border:`1.5px solid ${C.amber}44`, borderRadius:6, padding:"3px 9px", color:C.amber, fontFamily:"'Nunito', sans-serif", fontWeight:800, cursor:"pointer" }}>🔓 Odblokuj</button>}
+                        {c.zakljucan && <button onClick={()=>odblokujKorisnika(c.id)} title="Odblokiraj korisnika" style={{ fontSize:10, background:C.amberLight, border:`1.5px solid ${C.amber}44`, borderRadius:6, padding:"3px 9px", color:C.amber, fontFamily:"'Nunito', sans-serif", fontWeight:800, cursor:"pointer" }}>🔓 Odblokiraj</button>}
                         {c.uloga !== "admin" && !c.zakljucan && (
                           <button onClick={()=>ukloniKorisnika(c)} title="Trajno ukloni korisnika" style={{ fontSize:10, background:C.roseLight, border:"none", borderRadius:6, padding:"2px 8px", color:C.rose, fontFamily:"'Nunito', sans-serif", fontWeight:700, cursor:"pointer" }}>🗑 Ukloni</button>
                         )}
