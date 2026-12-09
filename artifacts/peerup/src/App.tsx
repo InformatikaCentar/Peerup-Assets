@@ -684,7 +684,7 @@ function NovaPonudaModal({ korisnik, onClose, onDodaj }) {
           <>
             <div style={{ display:"flex", gap:8, marginBottom:16 }}>
               {["nudi","traži"].map(t=>(
-                <button key={t} onClick={()=>setTipPonude(t)} style={{ flex:1, padding:"10px 0", borderRadius:10, border:`2px solid ${tipPonude===t?(t==="nudi"?C.teal:C.rose):C.cardBorder}`, background:tipPonude===t?(t==="nudi"?C.tealLight:C.roseLight):C.bg, color:tipPonude===t?(t==="nudi"?C.teal:C.rose):C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, cursor:"pointer" }}>
+                <button key={t} onClick={()=>setTipPonude(t)} style={{ flex:1, padding:"10px 0", borderRadius:10, border:`2px solid ${tipPonude===t?(t==="nudi"?C.teal:"#f4b740"):C.cardBorder}`, background:tipPonude===t?(t==="nudi"?C.tealLight:"#fdf0d2"):C.bg, color:tipPonude===t?(t==="nudi"?C.teal:"#7a5608"):C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, cursor:"pointer" }}>
                   {t==="nudi"?"🙋 Nudim pomoć":"🤔 Tražim pomoć"}
                 </button>
               ))}
@@ -773,7 +773,7 @@ function DetaljiPonudeModal({ ponuda, korisnik, onClose, onRezervacija }) {
         <Card style={{ background:C.bgDeep, marginBottom:12 }}>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
             <Pill label={ponuda.predmet} color={C.blue} bg={C.blueLight} />
-            <Pill label={ponuda.tip==="nudi"?"Nudi pomoć":"Traži pomoć"} color={ponuda.tip==="nudi"?C.teal:C.rose} bg={ponuda.tip==="nudi"?C.tealLight:C.roseLight} />
+            <Pill label={ponuda.tip==="nudi"?"Nudi pomoć":"Traži pomoć"} color={ponuda.tip==="nudi"?C.teal:"#7a5608"} bg={ponuda.tip==="nudi"?C.tealLight:"#fdf0d2"} />
           </div>
           <div style={{ fontSize:15, fontWeight:600, color:C.ink }}>📖 {ponuda.lekcija}</div>
         </Card>
@@ -1272,7 +1272,7 @@ function UcimoZajedno({ korisnik, ponude, setPonude, onNotifikacija, addBodovi }
       <div style={{ padding:"0 16px" }}>
         {filtered.length===0 && <div style={{ textAlign:"center", color:C.inkLight, padding:32 }}>Nema rezultata za odabrane filtre.</div>}
         {filtered.map(p=>(
-          <Card key={p.id} accent={p.tip==="nudi"?C.teal:C.rose} onClick={()=>setDetaljiModal(p)}>
+          <Card key={p.id} accent={p.tip==="nudi"?C.teal:"#f4b740"} onClick={()=>setDetaljiModal(p)}>
             <div style={{ display:"flex", gap:10 }}>
               <div style={{ fontSize:36 }}>{p.avatar}</div>
               <div style={{ flex:1 }}>
@@ -1281,7 +1281,7 @@ function UcimoZajedno({ korisnik, ponude, setPonude, onNotifikacija, addBodovi }
                     <div style={{ color:C.ink, fontWeight:600, fontSize:15, fontFamily:"'Inter', system-ui, sans-serif" }}>{p.ime}</div>
                     <div style={{ color:C.inkMid, fontSize:12 }}>{p.razred} razred · {p.predmet}</div>
                   </div>
-                  <Pill label={p.tip==="nudi"?"Nudi pomoć":"Traži pomoć"} color={p.tip==="nudi"?C.teal:C.rose} bg={p.tip==="nudi"?C.tealLight:C.roseLight} />
+                  <Pill label={p.tip==="nudi"?"Nudi pomoć":"Traži pomoć"} color={p.tip==="nudi"?C.teal:"#7a5608"} bg={p.tip==="nudi"?C.tealLight:"#fdf0d2"} />
                 </div>
                 <div style={{ marginTop:8, background:C.bgDeep, borderRadius:8, padding:"7px 10px" }}>
                   <div style={{ fontSize:10, color:C.inkLight, fontWeight:600, textTransform:"uppercase" }}>Lekcija</div>
@@ -3600,6 +3600,20 @@ function PostavkeModal({ postavke, onZmijeni, onClose }) {
 }
 
 // ---- MAIN APP ----
+// Ikone donjeg izbornika — tanke linije, boja prati stanje (aktivno / neaktivno)
+const NavIkona = ({ id, aktivna }) => {
+  const p = { width:22, height:22, viewBox:"0 0 24 24", fill:"none", stroke:"currentColor", strokeWidth:aktivna?1.9:1.6, strokeLinecap:"round", strokeLinejoin:"round", "aria-hidden":true };
+  const Z = "#f4b740";
+  switch (id) {
+    case "ucimo": return (<svg {...p}><path d="M3 6.5c2.6-1.2 5.6-1.2 9 .8v12c-3.4-2-6.4-2-9-.8z" /><path d="M21 6.5c-2.6-1.2-5.6-1.2-9 .8v12c3.4-2 6.4-2 9-.8z" />{aktivna && <><circle cx="7.5" cy="3" r="1.3" fill={Z} stroke="none" /><circle cx="16.5" cy="3" r="1.3" fill={Z} stroke="none" /></>}</svg>);
+    case "biljeske": return (<svg {...p}><rect x="4" y="3" width="13" height="18" rx="2.5" /><path d="M7.5 8h6M7.5 11.5h6M7.5 15h3.5" /><path d="M19.5 9.5l1.6 1.6-6 6-2.3.7.7-2.3z" stroke={aktivna?Z:"currentColor"} /></svg>);
+    case "buvljak": return (<svg {...p}><rect x="4.5" y="8" width="15" height="13" rx="2.5" /><path d="M9 8V6.5a3 3 0 0 1 6 0V8" /><path d="M8.5 13h7l-2-2M15.5 16.5h-7l2 2" stroke={aktivna?Z:"currentColor"} /></svg>);
+    case "price": return (<svg {...p}><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z" /><path d="M8.5 8.5h7M8.5 11.5h4.5" stroke={aktivna?Z:"currentColor"} /></svg>);
+    case "volontiranje": return (<svg {...p}><path d="M12 10.5c-1.6-2.4-5.5-1.6-5.5 1.2 0 2.2 3 4.3 5.5 6 2.5-1.7 5.5-3.8 5.5-6 0-2.8-3.9-3.6-5.5-1.2z" fill={aktivna?Z:"none"} stroke={aktivna?Z:"currentColor"} /><path d="M3 15.5l3.2 3.2a3 3 0 0 0 2.1.9H12M21 15.5l-3.2 3.2a3 3 0 0 1-2.1.9H12" /><path d="M12 3v2.5M7.5 4.5l1.2 1.8M16.5 4.5l-1.2 1.8" /></svg>);
+    default: return (<svg {...p}><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill={aktivna?Z:"none"} stroke={aktivna?Z:"currentColor"} /></svg>);
+  }
+};
+
 function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, setKodovi, skola = { naziv: SKOLA_NAZIV, grad: SKOLA_GRAD, mzoKod: "", oib: "" }, setSkola, onOdjava }) {
   const [aktTab, setAktTab] = useState("ucimo");
   const [ponude, setPonude] = useState(() => {
@@ -3749,7 +3763,7 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
     { id:"biljeske",    label:"Bilješke", ikona:"📝" },
     { id:"buvljak",     label:"Buvljak",  ikona:"🎒" },
     { id:"price",       label:"Priče",    ikona:"💬" },
-    { id:"volontiranje",label:"Volonti.", ikona:"🤲" },
+    { id:"volontiranje",label:"Volontiraj", ikona:"🤲" },
     { id:"bodovi",      label:"Bodovi",   ikona:"⭐" },
   ];
   const razina = getRazina(korisnik.bodovi);
@@ -3837,8 +3851,8 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
       <div style={{ position:"fixed", bottom:0, left:"50%", transform:"translateX(-50%)", width:"100%", maxWidth:maxSirina, background:postavke.tema==="tamno"?"rgba(20,23,35,0.97)":"rgba(255,255,255,0.95)", borderTop:`1px solid ${C.cardBorder}`, display:"flex", zIndex:200, backdropFilter:"blur(12px)", boxShadow:"0 -4px 20px #1a16120d" }}>
         {TABOVI.map(t=>(
           <button key={t.id} onClick={()=>setAktTab(t.id)} style={{ flex:1, minWidth:0, padding:"8px 4px 10px", background:"none", border:"none", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:2, cursor:"pointer", position:"relative", transition:"all 0.15s" }}>
-            <span style={{ fontSize:aktTab===t.id?20:17, transition:"font-size 0.15s" }}>{t.ikona}</span>
-            <span style={{ fontSize:9, fontWeight:600, color:aktTab===t.id?C.teal:C.inkLight, fontFamily:"'Inter', system-ui, sans-serif", whiteSpace:"nowrap" }}>{t.label}</span>
+            <span style={{ color:aktTab===t.id?C.teal:C.inkLight, display:"flex" }}><NavIkona id={t.id} aktivna={aktTab===t.id} /></span>
+            <span style={{ fontSize:10, fontWeight:aktTab===t.id?600:500, color:aktTab===t.id?C.teal:C.inkLight, fontFamily:"'Inter', system-ui, sans-serif", whiteSpace:"nowrap", marginTop:2 }}>{t.label}</span>
             {aktTab===t.id && <span style={{ position:"absolute", bottom:0, left:"50%", transform:"translateX(-50%)", width:24, height:3, background:C.teal, borderRadius:"3px 3px 0 0" }} />}
             {t.id==="profil" && neprocitane > 0 && (
               <span style={{ position:"absolute", top:4, right:"50%", marginRight:-18, background:C.rose, color:C.card, borderRadius:"50%", fontSize:8, fontWeight:700, width:14, height:14, display:"flex", alignItems:"center", justifyContent:"center" }}>{neprocitane}</span>
