@@ -1949,7 +1949,7 @@ function Kvizovi({ korisnik, addBodovi, onNotifikacija }) {
 
   return (
     <div style={{ padding:"0 16px 20px" }}>
-      <div style={{ background:`${C.ink}`, borderRadius:10, padding:20, marginBottom:20, color:C.card }}>
+      <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, marginBottom:20, color:C.card }}>
         <div style={{ fontSize:32, marginBottom:6 }}>🧠</div>
         <h2 style={{ margin:0, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:20, marginBottom:6 }}>Kvizovi i vježbe</h2>
         <p style={{ margin:0, opacity:0.85, fontSize:13 }}>Provjeri znanje iz svih predmeta. Osvoji bodove!</p>
@@ -2159,7 +2159,7 @@ function Volontiranje({ korisnik, addBodovi, onNotifikacija, projekti = [], setP
         </div>
       )}
 
-      <div style={{ background:`${C.orange}`, borderRadius:10, padding:20, marginBottom:20, color:C.card }}>
+      <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, marginBottom:20, color:C.card }}>
         <div style={{ fontSize:32, marginBottom:6 }}>🤝</div>
         <h2 style={{ margin:0, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:20, marginBottom:6 }}>Volontiranje</h2>
         <p style={{ margin:0, opacity:0.85, fontSize:13 }}>Pomozi školi, zaradi bodove i postani pravi školski heroj!</p>
@@ -2306,7 +2306,7 @@ function Bodovi({ korisnik, izazovi, setIzazovi, ljestvica, addBodovi, onNotifik
       )}
 
       {/* Moja razina */}
-      <div style={{ background:`linear-gradient(135deg, ${razina.boja}, ${razina.boja}cc)`, borderRadius:10, padding:20, marginBottom:20, color:C.card }}>
+      <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, marginBottom:20, color:C.card }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
           <div>
             <div style={{ fontSize:11, opacity:0.8, fontWeight:600, textTransform:"uppercase", marginBottom:2 }}>Moja razina</div>
@@ -2481,7 +2481,7 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
       )}
 
       {/* Avatar & info */}
-      <div style={{ background:`linear-gradient(135deg, ${razina.boja}33, ${razina.boja}11)`, border:`2px solid ${razina.boja}44`, borderRadius:10, padding:20, marginBottom:16, textAlign:"center" }}>
+      <div style={{ background:`linear-gradient(135deg, #1a8a7233, #1a8a7211)`, border:`2px solid #1a8a7244`, borderRadius:10, padding:20, marginBottom:16, textAlign:"center" }}>
         <div style={{ fontSize:72, marginBottom:8 }}>{korisnik.avatar}</div>
         <div style={{ fontWeight:700, fontSize:22, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif" }}>{korisnik.ime} {korisnik.prezime}</div>
         <div style={{ color:C.inkMid, fontSize:14, marginBottom:10 }}>
@@ -2757,7 +2757,7 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
   return (
     <div style={{ minHeight:"100vh", background:C.bg, fontFamily:"'Inter', system-ui, sans-serif" }}>
       {/* Header */}
-      <div style={{ background:`${C.ink}`, padding:"22px 16px 16px" }}>
+      <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, padding:"22px 16px 16px" }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
           <div>
             <h2 style={{ margin:0, color:C.card, fontWeight:700, fontSize:20, fontFamily:"'Inter', system-ui, sans-serif" }}>⚙️ Admin Panel</h2>
@@ -3770,7 +3770,7 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
       )}
 
       {/* Header */}
-      <div style={{ background:`#1a8a72`, padding:"12px 16px 10px", display:"flex", justifyContent:"space-between", alignItems:"center", position:"sticky", top:0, zIndex:100, boxShadow:"0 2px 16px #1a8a7233" }}>
+      <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, padding:"12px 16px 10px", display:"flex", justifyContent:"space-between", alignItems:"center", position:"sticky", top:0, zIndex:100, boxShadow:"0 2px 16px #1a8a7233" }}>
         <div style={{ display:"flex", alignItems:"center", gap:10 }}>
           <button onClick={onOdjava} title="Početna stranica" style={{ background:"rgba(255,255,255,0.2)", border:"1px solid rgba(255,255,255,0.3)", borderRadius:10, padding:"5px 8px", fontSize:16, cursor:"pointer", lineHeight:1, color:"#fff", backdropFilter:"blur(4px)" }}>🏠</button>
           <div>
