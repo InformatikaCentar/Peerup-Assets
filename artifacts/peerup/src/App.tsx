@@ -3084,6 +3084,46 @@ function PrijavaSustav({ clanovi, onPrijava, skola, setSkola }) {
   );
 }
 
+// Gumb za instalaciju aplikacije na mobitel / računalo
+function InstalirajAplikaciju() {
+  const [ponuda, setPonuda] = useState(() => (typeof window !== "undefined" ? window.__peerupInstall : null));
+  const [uputeIOS, setUputeIOS] = useState(false);
+  const vecInstalirano = typeof window !== "undefined" && (window.matchMedia?.("(display-mode: standalone)").matches || window.navigator.standalone);
+  const jeIOS = typeof navigator !== "undefined" && /iphone|ipad|ipod/i.test(navigator.userAgent);
+  useEffect(() => {
+    const spremno = () => setPonuda(window.__peerupInstall);
+    const gotovo = () => { window.__peerupInstall = null; setPonuda(null); };
+    window.addEventListener("peerup-install-ready", spremno);
+    window.addEventListener("appinstalled", gotovo);
+    return () => { window.removeEventListener("peerup-install-ready", spremno); window.removeEventListener("appinstalled", gotovo); };
+  }, []);
+  if (vecInstalirano || (!ponuda && !jeIOS)) return null;
+  const instaliraj = async () => {
+    if (ponuda) { ponuda.prompt(); await ponuda.userChoice.catch(() => {}); window.__peerupInstall = null; setPonuda(null); }
+    else setUputeIOS(v => !v);
+  };
+  return (
+    <div style={{ marginTop:14 }}>
+      <button onClick={instaliraj} style={{ width:"100%", display:"flex", alignItems:"center", gap:12, background:C.tealLight, border:"none", borderRadius:16, padding:"12px 14px", cursor:"pointer", fontFamily:"'Nunito', sans-serif", textAlign:"left" }}>
+        <img src="/favicon.svg" alt="" width={32} height={32} style={{ borderRadius:9, flexShrink:0 }} />
+        <span style={{ flex:1 }}>
+          <span style={{ display:"block", fontWeight:900, fontSize:14, color:C.ink }}>Instaliraj PeerUp na mobitel</span>
+          <span style={{ display:"block", fontWeight:700, fontSize:12, color:C.inkMid }}>Otvaraj ga jednim dodirom, kao pravu aplikaciju</span>
+        </span>
+        <span style={{ fontSize:18, color:C.teal, fontWeight:900 }}>↓</span>
+      </button>
+      {uputeIOS && (
+        <div style={{ marginTop:8, background:C.card, border:`1.5px solid ${C.cardBorder}`, borderRadius:14, padding:"12px 14px", fontSize:13, color:C.inkMid, lineHeight:1.6, fontWeight:600 }}>
+          Na iPhoneu u <strong>Safariju</strong>:<br/>
+          1. dodirni ikonu <strong>Dijeli</strong> (kvadrat sa strelicom ⬆︎) na dnu ekrana<br/>
+          2. odaberi <strong>Dodaj na početni zaslon</strong><br/>
+          3. dodirni <strong>Dodaj</strong>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function EkranDobrodoslica({ onLogin, onRegister, onDemo, onRegistracijaSkole }) {
   const ZLATNA = "#f4b740";
   const znacajke = [
@@ -3140,6 +3180,7 @@ function EkranDobrodoslica({ onLogin, onRegister, onDemo, onRegistracijaSkole })
             Isprobaj bez prijave <span style={{ color:ZLATNA }}>→</span>
           </button>
         </div>
+        <InstalirajAplikaciju />
         <p style={{ margin:"14px 0 0", fontSize:11.5, color:C.inkLight, lineHeight:1.6, textAlign:"center", fontWeight:600 }}>
           Učenici i učitelji prijavljuju se kodom koji dobiju od administratora škole.
         </p>
