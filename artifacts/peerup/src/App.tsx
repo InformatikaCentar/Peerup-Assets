@@ -3108,7 +3108,7 @@ function EkranDobrodoslica({ onLogin, onRegister, onDemo, onRegistracijaSkole })
           <button onClick={onRegistracijaSkole} style={{ width:"100%", background:C.card, color:C.teal, border:`2px solid ${C.teal}`, borderRadius:999, padding:"11px 20px", fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:14, cursor:"pointer", boxShadow:`0 4px 16px ${C.teal}22`, letterSpacing:0.2 }}>
             🏫 Registracija škole (za djelatnike)
           </button>
-          <button onClick={onDemo} style={{ width:"100%", background:"#f4b740", color:"#4a3200", border:"none", borderRadius:999, padding:"13px 20px", fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:14, cursor:"pointer", boxShadow:`0 4px 16px #f4b74055`, letterSpacing:0.2 }}>
+          <button onClick={onDemo} style={{ width:"100%", background:"#fdf3dc", color:"#7a5200", border:"2px solid #f4b740", borderRadius:999, padding:"11px 20px", fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:14, cursor:"pointer", letterSpacing:0.2}}>
             🎭 Demo prikaz (bez prijave)
           </button>
         </div>
