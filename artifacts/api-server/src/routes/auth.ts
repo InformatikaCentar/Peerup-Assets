@@ -363,11 +363,29 @@ router.get("/me", async (req, res) => {
 });
 
 
+// Tablica za tokene za resetiranje lozinke (stvara se automatski ako ne postoji)
+let resetTablicaSpremna = false;
+async function osigurajResetTablicu() {
+  if (resetTablicaSpremna) return;
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS password_reset_tokens (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      token TEXT NOT NULL UNIQUE,
+      expires_at TIMESTAMPTZ NOT NULL,
+      used BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `);
+  resetTablicaSpremna = true;
+}
+
 // POST /api/auth/forgot-password
 router.post("/forgot-password", async (req, res) => {
   try {
     const { email } = req.body;
     if (!email) return res.status(400).json({ greska: "Email je obavezan." });
+    await osigurajResetTablicu();
 
     const [korisnik] = await db
       .select()
@@ -392,8 +410,8 @@ router.post("/forgot-password", async (req, res) => {
       [korisnik.id, token, expiresAt]
     );
 
-    const domains = process.env.REPLIT_DOMAINS?.split(",")[0] || "localhost:80";
-    const resetUrl = `https://${domains}/?reset=${token}`;
+    const frontendUrl = (process.env.FRONTEND_URL || "https://peerup-delta.vercel.app").replace(/\/+$/, "");
+    const resetUrl = `${frontendUrl}/?reset=${token}`;
 
     const emailSent = await sendResetEmail(korisnik.email!, resetUrl, korisnik.ime || "Korisnik");
 
@@ -411,6 +429,7 @@ router.post("/reset-password", async (req, res) => {
     const { token, nova_lozinka } = req.body;
     if (!token || !nova_lozinka) return res.status(400).json({ greska: "Token i nova lozinka su obavezni." });
     if (nova_lozinka.length < 8) return res.status(400).json({ greska: "Lozinka mora imati najmanje 8 znakova." });
+    await osigurajResetTablicu();
 
     const { rows } = await pool.query(
       `SELECT * FROM password_reset_tokens WHERE token = $1 AND used = FALSE AND expires_at > NOW()`,

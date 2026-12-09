@@ -19,7 +19,7 @@ function createTransport() {
 
 export async function sendResetEmail(to: string, resetUrl: string, ime: string): Promise<boolean> {
   const transport = createTransport();
-  const from = process.env.SMTP_USER || "noreply@peerup.hr";
+  const from = process.env.SMTP_FROM || process.env.SMTP_USER || "noreply@peerup.hr";
 
   const html = `
     <div style="font-family:'Segoe UI',sans-serif;max-width:480px;margin:0 auto;background:#f7f3ee;padding:32px;border-radius:16px">
@@ -35,7 +35,7 @@ export async function sendResetEmail(to: string, resetUrl: string, ime: string):
         </a>
         <p style="color:#888;font-size:12px;margin:20px 0 0;line-height:1.6">Ovaj link vrijedi <strong>60 minuta</strong>. Ako niste zatražili resetiranje, ignorirajte ovaj email.</p>
       </div>
-      <p style="text-align:center;color:#aaa;font-size:11px;margin-top:16px">PeerUp · OŠ Centar, Rijeka</p>
+      <p style="text-align:center;color:#aaa;font-size:11px;margin-top:16px">PeerUp</p>
     </div>
   `;
 
