@@ -448,7 +448,7 @@ const DEMO_RAZMJENA = [
     slike:["https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=240&h=240&fit=crop","https://images.unsplash.com/photo-1512820790803-83ca734da794?w=240&h=240&fit=crop"], rezerviran:null },
   { id:302, korisnik:"Ivo R.",  tip:"Razmjena", predmet:"Zimska jakna, vel. 146", kat:"Odjeća", ikona:"🧥", svjezina:null,   opis:"Tražim u zamjenu sportsku opremu, vel. 146-152. Jakna korištena jednu sezonu.",
     slike:["https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=240&h=240&fit=crop","https://images.unsplash.com/photo-1539533018257-51b2451b2c4e?w=240&h=240&fit=crop"], rezerviran:null },
-  { id:303, korisnik:"Ela T.",  tip:"Donacija", predmet:"Domaći kolačići 🍪", kat:"Hrana",  ikona:"🍪", svjezina:"2 dana",   opis:"Mama napravila previše za školski ručak. Tko želi, slobodno uzme do četvrtka!",
+  { id:303, korisnik:"Ela T.",  tip:"Donacija", predmet:"Domaći kolačići 🍪", kat:"Hrana",  ikona:"🍪", istice:new Date(Date.now()+2*864e5).toISOString(), opis:"Mama ispekla previše za školski ručak, pečeni danas. Sastojci: brašno, jaja, maslac, čokolada (mogu sadržavati tragove orašastih plodova). Tko želi, slobodno uzme!",
     slike:["https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=240&h=240&fit=crop","https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=240&h=240&fit=crop"], rezerviran:null },
   { id:304, korisnik:"Noa S.",  tip:"Razmjena", predmet:"Lego City set (komplet)", kat:"Igračke", ikona:"🧩", svjezina:null, opis:"Kompletirani Lego City sa svim dijelovima i uputama. Tražim u zamjenu Lego Technic.",
     slike:["https://images.unsplash.com/photo-1587654780291-39c9404d746b?w=240&h=240&fit=crop","https://images.unsplash.com/photo-1560961911-ba7ef651a56c?w=240&h=240&fit=crop"], rezerviran:null },
@@ -1646,6 +1646,7 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
   const [modal, setModal] = useState(false);
   const [zamjenaZa, setZamjenaZa] = useState(null);
   const [novaStvar, setNovaStvar] = useState({ tip:"Donacija", predmet:"", kat:"Knjige", opis:"", slike:[] });
+  const [hranaPotvrda, setHranaPotvrda] = useState(false);
   const [slika_urls, setSlika_urls] = useState([]);
   const [lightbox, setLightbox] = useState(null);
   const fileRef = useRef(null);
@@ -1673,11 +1674,6 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
     danas.setHours(0, 0, 0, 0);
     setRazmjena(prev =>
       prev
-        .filter(r => {
-          if (!r.rezerviran) return true;
-          const exp = parseHrDate(r.rezerviran.do);
-          return !(exp < danas && r.kat === "Hrana");
-        })
         .map(r => {
           if (!r.rezerviran) return r;
           const exp = parseHrDate(r.rezerviran.do);
@@ -1687,7 +1683,9 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
     );
   }, []);
 
-  const filtered = razmjena.filter(r=>filter==="Svi"||r.kat===filter);
+  // Oglas za hranu vrijedi najviše 2 dana; nakon toga se više ne prikazuje
+  const istekla = (r) => r.kat === "Hrana" && r.istice && new Date(r.istice) < new Date();
+  const filtered = razmjena.filter(r => !istekla(r) && (filter==="Svi"||r.kat===filter));
 
   const handleSlikeChange = async (e) => {
     const files = Array.from(e.target.files).slice(0, 4);
@@ -1704,7 +1702,8 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
       id:Date.now(), autorId:korisnik.id, korisnik:mojeIme,
       tip:novaStvar.tip, predmet:novaStvar.predmet||"Predmet",
       kat:novaStvar.kat, ikona:ikone[novaStvar.kat]||"📦",
-      svjezina:novaStvar.kat==="Hrana"?"3 dana":null,
+      svjezina:null,
+      istice: novaStvar.kat==="Hrana" ? new Date(Date.now() + 2*24*60*60*1000).toISOString() : null,
       opis:novaStvar.opis||"Nema opisa.", slike:novaStvar.slike, rezerviran:null
     };
     setRazmjena(prev=>[nova,...prev]);
@@ -1766,7 +1765,7 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
             </div>
             <div style={{ display:"flex", gap:8, marginBottom:14 }}>
               {["Donacija","Razmjena"].map(t=>(
-                <button key={t} onClick={()=>setNovaStvar(p=>({...p,tip:t}))} style={{ flex:1, padding:"10px 0", borderRadius:10, border:`2px solid ${novaStvar.tip===t?(t==="Donacija"?C.teal:C.blue):C.cardBorder}`, background:novaStvar.tip===t?(t==="Donacija"?C.tealLight:C.blueLight):C.bg, color:novaStvar.tip===t?(t==="Donacija"?C.teal:C.blue):C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, cursor:"pointer" }}>
+                <button key={t} disabled={novaStvar.kat==="Hrana" && t==="Razmjena"} title={novaStvar.kat==="Hrana" && t==="Razmjena" ? "Hrana se samo poklanja" : undefined} onClick={()=>setNovaStvar(p=>({...p,tip:t}))} style={{ opacity:(novaStvar.kat==="Hrana" && t==="Razmjena")?0.4:1, flex:1, padding:"10px 0", borderRadius:10, border:`2px solid ${novaStvar.tip===t?(t==="Donacija"?C.teal:C.blue):C.cardBorder}`, background:novaStvar.tip===t?(t==="Donacija"?C.tealLight:C.blueLight):C.bg, color:novaStvar.tip===t?(t==="Donacija"?C.teal:C.blue):C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, cursor:"pointer" }}>
                   {t==="Donacija"?"🎁 Donacija":"🔄 Razmjena"}
                 </button>
               ))}
@@ -1775,10 +1774,26 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
             <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase" }}>Kategorija</p>
             <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginBottom:14 }}>
               {["Knjige","Odjeća","Igračke","Hrana","Ostalo"].map(k=>(
-                <button key={k} onClick={()=>setNovaStvar(p=>({...p,kat:k}))} style={{ padding:"7px 14px", borderRadius:10, border:`2px solid ${novaStvar.kat===k?C.amber:C.cardBorder}`, background:novaStvar.kat===k?C.amberLight:C.bg, color:novaStvar.kat===k?C.amber:C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:12, cursor:"pointer" }}>{k}</button>
+                <button key={k} onClick={()=>{ setNovaStvar(p=>({...p,kat:k, ...(k==="Hrana"?{tip:"Donacija"}:{})})); setHranaPotvrda(false); }} style={{ padding:"7px 14px", borderRadius:10, border:`2px solid ${novaStvar.kat===k?C.amber:C.cardBorder}`, background:novaStvar.kat===k?C.amberLight:C.bg, color:novaStvar.kat===k?C.amber:C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:12, cursor:"pointer" }}>{k}</button>
               ))}
             </div>
-            <FInp label="Opis" value={novaStvar.opis} onChange={e=>setNovaStvar(p=>({...p,opis:e.target.value}))} placeholder="Kratki opis stanja i detalja..." />
+            {novaStvar.kat==="Hrana" && (
+              <div style={{ background:C.orangeLight, border:`1px solid ${C.orange}55`, borderRadius:10, padding:"12px 14px", marginBottom:14 }}>
+                <p style={{ margin:"0 0 6px", fontSize:13, fontWeight:700, color:C.ink }}>🍎 Pravila za hranu</p>
+                <ul style={{ margin:"0 0 10px", paddingLeft:18, listStyleType:"disc", fontSize:12.5, color:C.inkMid, lineHeight:1.55 }}>
+                  <li style={{ marginBottom:3 }}>Hrana mora biti <strong>svježa</strong>: zapakirana s valjanim rokom trajanja ili domaća, pripremljena danas.</li>
+                  <li>Samo hrana koja se ne kvari izvan hladnjaka (npr. keksi, kolači bez kreme, voće, zapakirane grickalice). Bez mesa, ribe, jogurta, sira i kolača s kremom.</li>
+                  <li>U opisu navedi <strong>sastojke i alergene</strong> (npr. orašasti plodovi, gluten, mlijeko, jaja).</li>
+                  <li>Hrana se samo <strong>poklanja</strong>, ne mijenja se za druge stvari.</li>
+                  <li>Oglas vrijedi <strong>najviše 2 dana</strong>, nakon toga automatski nestaje.</li>
+                </ul>
+                <label style={{ display:"flex", gap:8, alignItems:"flex-start", fontSize:12.5, color:C.ink, cursor:"pointer", lineHeight:1.45 }}>
+                  <input type="checkbox" checked={hranaPotvrda} onChange={e=>setHranaPotvrda(e.target.checked)} style={{ marginTop:2, width:16, height:16, accentColor:C.teal, flexShrink:0 }} />
+                  <span>Potvrđujem da je hrana svježa i da sam u opisu navela/naveo sastojke i alergene.</span>
+                </label>
+              </div>
+            )}
+            <FInp label={novaStvar.kat==="Hrana" ? "Opis, sastojci i alergeni" : "Opis"} value={novaStvar.opis} onChange={e=>setNovaStvar(p=>({...p,opis:e.target.value}))} placeholder={novaStvar.kat==="Hrana" ? "npr. Domaći keksi, pečeni danas. Sastojci: brašno, šećer, maslac. Alergeni: gluten, mlijeko." : "Kratki opis stanja i detalja..."} />
             <input ref={fileRef} type="file" accept="image/*" multiple style={{ display:"none" }} onChange={handleSlikeChange} />
             <button onClick={()=>fileRef.current?.click()} style={{ width:"100%", padding:12, borderRadius:10, border:`2px dashed ${slika_urls.length>0?C.teal:C.blue}`, background:slika_urls.length>0?C.tealLight:C.blueLight, color:slika_urls.length>0?C.teal:C.blue, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, cursor:"pointer", marginBottom:slika_urls.length>0?10:14 }}>
               {slika_urls.length>0 ? `📸 ${slika_urls.length} fotografija odabrano` : "📸 Dodaj fotografije"}
@@ -1788,7 +1803,7 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
                 {slika_urls.map((url,i)=><img key={i} src={url} alt="" style={{ width:"100%", aspectRatio:"1", objectFit:"cover", borderRadius:10, border:`2px solid ${C.teal}` }} />)}
               </div>
             )}
-            <Btn label={`✅ Potvrdi i objavi${plusBod(10)}`} color={C.teal} full onClick={potvrdiDonaciju} disabled={!novaStvar.predmet.trim()} />
+            <Btn label={`✅ Potvrdi i objavi${plusBod(10)}`} color={C.teal} full onClick={potvrdiDonaciju} disabled={!novaStvar.predmet.trim() || (novaStvar.kat==="Hrana" && (!hranaPotvrda || novaStvar.opis.trim().length < 10))} />
           </div>
         </div>
       )}
@@ -1876,8 +1891,10 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
                   </div>
                 </div>
               </div>
-              {r.svjezina && (
-                <div style={{ marginTop:6 }}><Pill label={`Svježe do: ${r.svjezina}`} color={C.orange} bg={C.orangeLight} /></div>
+              {r.istice ? (
+                <div style={{ marginTop:6 }}><Pill label={`🕒 Oglas vrijedi do ${new Date(r.istice).toLocaleDateString("hr-HR", { weekday:"short", day:"numeric", month:"numeric" })} u ${new Date(r.istice).toLocaleTimeString("hr-HR", { hour:"2-digit", minute:"2-digit" })}`} color={C.orange} bg={C.orangeLight} /></div>
+              ) : r.svjezina && (
+                <div style={{ marginTop:6 }}><Pill label={`Svježe još: ${r.svjezina}`} color={C.orange} bg={C.orangeLight} /></div>
               )}
               {r.rezerviran && (
                 <div style={{ marginTop:8, background:C.bgDeep, borderRadius:10, padding:"8px 12px", display:"flex", gap:8, alignItems:"center" }}>
