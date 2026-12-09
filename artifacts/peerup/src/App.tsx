@@ -2300,7 +2300,7 @@ function Bodovi({ korisnik, izazovi, setIzazovi, ljestvica, addBodovi, onNotifik
                 <button key={ik} onClick={()=>setNoviIzazov(p=>({...p,ikona:ik}))} style={{ padding:"8px 10px", borderRadius:10, border:`2px solid ${noviIzazov.ikona===ik?C.amber:C.cardBorder}`, background:noviIzazov.ikona===ik?C.amberLight:C.bg, fontSize:20, cursor:"pointer" }}>{ik}</button>
               ))}
             </div>
-            <Btn label="✅ Dodaj izazov" color={C.amber} textColor={C.ink} full disabled={!noviIzazov.naslov.trim()} onClick={dodajIzazov} />
+            <Btn label="✅ Dodaj izazov" color={C.teal} textColor={C.card} full disabled={!noviIzazov.naslov.trim()} onClick={dodajIzazov} />
           </div>
         </div>
       )}
@@ -2352,7 +2352,7 @@ function Bodovi({ korisnik, izazovi, setIzazovi, ljestvica, addBodovi, onNotifik
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
         <div style={{ fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1 }}>Tjedni izazovi</div>
         {korisnik.uloga === "ucitelj" && (
-          <Btn label="+ Dodaj" small color={C.amber} textColor={C.ink} onClick={()=>setNoviIzazovModal(true)} />
+          <Btn label="+ Dodaj" small color={C.teal} textColor={C.card} onClick={()=>setNoviIzazovModal(true)} />
         )}
       </div>
       <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:24 }}>
@@ -2368,7 +2368,7 @@ function Bodovi({ korisnik, izazovi, setIzazovi, ljestvica, addBodovi, onNotifik
             {iz.gotovo ? (
               <Pill label={`+${iz.bodovi} ✓`} color={C.green} bg={C.greenLight} />
             ) : (
-              <Btn label={`+${iz.bodovi} bod.`} small color={C.amber} textColor={C.ink} onClick={()=>oznaci(iz.id)} />
+              <Btn label={`+${iz.bodovi} bod.`} small color={C.teal} textColor={C.card} onClick={()=>oznaci(iz.id)} />
             )}
           </div>
         ))}
