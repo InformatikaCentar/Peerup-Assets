@@ -12,19 +12,21 @@ const C = {
   red:"#dc2626", redLight:"#fee2e2",
   green:"#16a34a", greenLight:"#dcfce7",
   orange:"#5f9478", orangeLight:"#e5f0e9",
+  gold:"#f4b740", goldLight:"#fdf0d2", goldInk:"#7a5608", goldDark:"#4a3200",
 };
 const C_INICIAL = { ...C };
 const C_TAMNO = {
-  bg:"#0f1117", bgDeep:"#161b27", card:"#1e2130", cardBorder:"#2e3348",
-  ink:"#e2e8f0", inkMid:"#94a3b8", inkLight:"#596880",
-  teal:"#2dd4bf", tealLight:"#0c3330",
-  amber:"#fbbf24", amberLight:"#2d1e00",
-  rose:"#fb7185", roseLight:"#2e0a14",
-  blue:"#60a5fa", blueLight:"#1a2d4e",
-  plum:"#a78bfa", plumLight:"#1e1040",
-  red:"#f87171", redLight:"#2d0e0e",
-  green:"#4ade80", greenLight:"#082e14",
-  orange:"#d9b25c", orangeLight:"#2d1500",
+  bg:"#161412", bgDeep:"#1f1c19", card:"#24211e", cardBorder:"#36312b",
+  ink:"#f1ece4", inkMid:"#b9ada0", inkLight:"#857a6e",
+  teal:"#3fb59b", tealLight:"#163a32",
+  amber:"#e0b45c", amberLight:"#3a2e14",
+  rose:"#f08a9a", roseLight:"#3a1c22",
+  blue:"#5fa595", blueLight:"#17302b",
+  plum:"#cfc4b6", plumLight:"#2c2824",
+  red:"#f08080", redLight:"#3a1a1a",
+  green:"#6fcf8f", greenLight:"#173322",
+  orange:"#86b89c", orangeLight:"#1d3127",
+  gold:"#e7b04a", goldLight:"#3a2e14", goldInk:"#f3d08a", goldDark:"#2a1e05",
 };
 
 // ---- API HELPER ----
@@ -685,7 +687,7 @@ function NovaPonudaModal({ korisnik, onClose, onDodaj }) {
           <>
             <div style={{ display:"flex", gap:8, marginBottom:16 }}>
               {["nudi","traži"].map(t=>(
-                <button key={t} onClick={()=>setTipPonude(t)} style={{ flex:1, padding:"10px 0", borderRadius:10, border:`2px solid ${tipPonude===t?(t==="nudi"?C.teal:"#f4b740"):C.cardBorder}`, background:tipPonude===t?(t==="nudi"?C.tealLight:"#fdf0d2"):C.bg, color:tipPonude===t?(t==="nudi"?C.teal:"#7a5608"):C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, cursor:"pointer" }}>
+                <button key={t} onClick={()=>setTipPonude(t)} style={{ flex:1, padding:"10px 0", borderRadius:10, border:`2px solid ${tipPonude===t?(t==="nudi"?C.teal:C.gold):C.cardBorder}`, background:tipPonude===t?(t==="nudi"?C.tealLight:C.goldLight):C.bg, color:tipPonude===t?(t==="nudi"?C.teal:C.goldInk):C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, cursor:"pointer" }}>
                   {t==="nudi"?"🙋 Nudim pomoć":"🤔 Tražim pomoć"}
                 </button>
               ))}
@@ -774,7 +776,7 @@ function DetaljiPonudeModal({ ponuda, korisnik, onClose, onRezervacija }) {
         <Card style={{ background:C.bgDeep, marginBottom:12 }}>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:8 }}>
             <Pill label={ponuda.predmet} color={C.blue} bg={C.blueLight} />
-            <Pill label={ponuda.tip==="nudi"?"Nudi pomoć":"Traži pomoć"} color={ponuda.tip==="nudi"?C.teal:"#7a5608"} bg={ponuda.tip==="nudi"?C.tealLight:"#fdf0d2"} />
+            <Pill label={ponuda.tip==="nudi"?"Nudi pomoć":"Traži pomoć"} color={ponuda.tip==="nudi"?C.teal:C.goldInk} bg={ponuda.tip==="nudi"?C.tealLight:C.goldLight} />
           </div>
           <div style={{ fontSize:15, fontWeight:600, color:C.ink }}>📖 {ponuda.lekcija}</div>
         </Card>
@@ -1267,7 +1269,7 @@ const LinIkona = ({ id, size = 18, sw = 1.8 }) => {
 };
 
 // Krug s inicijalima umjesto emoji avatara
-const BOJE_AVATARA = [["#d4f0e8","#14705d"],["#fdf0d2","#7a5608"],["#e2ecec","#2f5a5f"],["#efe9e0","#5c5146"],["#e5f0e9","#3f6b52"],["#f6e6de","#8a5039"]];
+const BOJE_AVATARA = [["#d4f0e8","#14705d"],[C.goldLight,C.goldInk],["#e2ecec","#2f5a5f"],["#efe9e0","#5c5146"],["#e5f0e9","#3f6b52"],["#f6e6de","#8a5039"]];
 function Avatar({ ime = "", velicina = 40 }) {
   const dijelovi = String(ime).replace(/[^\p{L}\s.]/gu, "").trim().split(/\s+/).filter(Boolean);
   const inicijali = ((dijelovi[0]?.[0] || "?") + (dijelovi[1]?.[0] || "")).toUpperCase();
@@ -1344,7 +1346,7 @@ function UcimoZajedno({ korisnik, ponude, setPonude, onNotifikacija, addBodovi }
     <div>
       {novaModal && <NovaPonudaModal korisnik={korisnik} onClose={()=>setNovaModal(false)} onDodaj={nova=>{setPonude(prev=>[nova,...prev]);addBodovi(8);onNotifikacija({tekst:"🎉 Objava je objavljena! +8 bodova",boja:C.teal});}} />}
       {detaljiModal && <DetaljiPonudeModal ponuda={detaljiModal} korisnik={korisnik} onClose={()=>setDetaljiModal(null)} onRezervacija={rezerviraj} />}
-      <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, margin:"0 16px 14px", color:C.card }}>
+      <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, margin:"0 16px 14px", color:"#fff" }}>
         <div style={{ marginBottom:8, display:"flex" }}><span style={{ width:44, height:44, borderRadius:10, background:"rgba(255,255,255,0.16)", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff" }}><NavIkona id="ucimo" /></span></div>
         <h2 style={{ margin:0, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:20, marginBottom:6 }}>Učimo zajedno</h2>
         <p style={{ margin:0, opacity:0.85, fontSize:13 }}>Ponudi pomoć iz predmeta koji ti ide ili potraži pomoć drugih učenika.</p>
@@ -1355,7 +1357,7 @@ function UcimoZajedno({ korisnik, ponude, setPonude, onNotifikacija, addBodovi }
         ) : (
           <>
             <Btn label="🙋 Nudim pomoć" color={C.teal} onClick={()=>setNovaModal(true)} />
-            <Btn label="🤔 Tražim pomoć" color="#f4b740" textColor="#4a3200" onClick={()=>setNovaModal(true)} />
+            <Btn label="🤔 Tražim pomoć" color={C.gold} textColor={C.goldDark} onClick={()=>setNovaModal(true)} />
           </>
         )}
       </div>
@@ -1376,7 +1378,7 @@ function UcimoZajedno({ korisnik, ponude, setPonude, onNotifikacija, addBodovi }
       <div style={{ padding:"0 16px" }}>
         {filtered.length===0 && <div style={{ textAlign:"center", color:C.inkLight, padding:32 }}>Nema rezultata za odabrane filtre.</div>}
         {filtered.map(p=>(
-          <Card key={p.id} accent={p.tip==="nudi"?C.teal:"#f4b740"} onClick={()=>setDetaljiModal(p)}>
+          <Card key={p.id} accent={p.tip==="nudi"?C.teal:C.gold} onClick={()=>setDetaljiModal(p)}>
             <div style={{ display:"flex", gap:10 }}>
               <Avatar ime={p.ime} velicina={42} />
               <div style={{ flex:1 }}>
@@ -1386,7 +1388,7 @@ function UcimoZajedno({ korisnik, ponude, setPonude, onNotifikacija, addBodovi }
                     <div style={{ color:C.inkMid, fontSize:12 }}>{p.razred} razred · {p.predmet}</div>
                   </div>
                   <div style={{ display:"flex", alignItems:"center", gap:2 }}>
-                    <Pill label={p.tip==="nudi"?"Nudi pomoć":"Traži pomoć"} color={p.tip==="nudi"?C.teal:"#7a5608"} bg={p.tip==="nudi"?C.tealLight:"#fdf0d2"} />
+                    <Pill label={p.tip==="nudi"?"Nudi pomoć":"Traži pomoć"} color={p.tip==="nudi"?C.teal:C.goldInk} bg={p.tip==="nudi"?C.tealLight:C.goldLight} />
                     <PrijaviGumb korisnik={korisnik} vrsta="ponude" stavkaId={p.id} opis={`${p.ime}: ${p.lekcija} – ${p.opis}`} />
                   </div>
                 </div>
@@ -1569,7 +1571,7 @@ function Biljeske({ korisnik, materijali, setMaterijali, addBodovi, onNotifikaci
           </div>
         </div>
       )}
-      <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, margin:"0 16px 14px", color:C.card }}>
+      <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, margin:"0 16px 14px", color:"#fff" }}>
         <div style={{ marginBottom:8, display:"flex" }}><span style={{ width:44, height:44, borderRadius:10, background:"rgba(255,255,255,0.16)", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff" }}><NavIkona id="biljeske" /></span></div>
         <h2 style={{ margin:0, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:20, marginBottom:6 }}>Bilješke i mape</h2>
         <p style={{ margin:0, opacity:0.85, fontSize:13 }}>Sažeci, umne mape i bilješke učenika i učitelja na jednom mjestu.</p>
@@ -1803,7 +1805,7 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
         </div>
       )}
 
-      <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, margin:"0 16px 14px", color:C.card }}>
+      <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, margin:"0 16px 14px", color:"#fff" }}>
         <div style={{ marginBottom:8, display:"flex" }}><span style={{ width:44, height:44, borderRadius:10, background:"rgba(255,255,255,0.16)", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff" }}><NavIkona id="buvljak" /></span></div>
         <h2 style={{ margin:0, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:20, marginBottom:6 }}>Školski buvljak</h2>
         <p style={{ margin:0, opacity:0.85, fontSize:13 }}>Pokloni ili zamijeni knjige, pribor, odjeću i druge stvari.</p>
@@ -1951,7 +1953,7 @@ function Price({ korisnik, price, setPrice, addBodovi }) {
           </div>
         </div>
       )}
-      <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, margin:"0 16px 14px", color:C.card }}>
+      <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, margin:"0 16px 14px", color:"#fff" }}>
         <div style={{ marginBottom:8, display:"flex" }}><span style={{ width:44, height:44, borderRadius:10, background:"rgba(255,255,255,0.16)", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff" }}><NavIkona id="price" /></span></div>
         <h2 style={{ margin:0, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:20, marginBottom:6 }}>Priče i uspjesi</h2>
         <p style={{ margin:0, opacity:0.85, fontSize:13 }}>Podijeli ono čime se ponosiš i razveseli druge.</p>
@@ -2087,7 +2089,7 @@ function Kvizovi({ korisnik, addBodovi, onNotifikacija }) {
 
   return (
     <div style={{ padding:"0 16px 20px" }}>
-      <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, marginBottom:20, color:C.card }}>
+      <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, marginBottom:20, color:"#fff" }}>
         <div style={{ marginBottom:8, display:"flex" }}><span style={{ width:44, height:44, borderRadius:10, background:"rgba(255,255,255,0.16)", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff" }}><LinIkona id="mozak" size={22} /></span></div>
         <h2 style={{ margin:0, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:20, marginBottom:6 }}>Kvizovi i vježbe</h2>
         <p style={{ margin:0, opacity:0.85, fontSize:13 }}>Provjeri znanje iz svih predmeta. Osvoji bodove!</p>
@@ -2297,7 +2299,7 @@ function Volontiranje({ korisnik, addBodovi, onNotifikacija, projekti = [], setP
         </div>
       )}
 
-      <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, marginBottom:20, color:C.card }}>
+      <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, marginBottom:20, color:"#fff" }}>
         <div style={{ marginBottom:8, display:"flex" }}><span style={{ width:44, height:44, borderRadius:10, background:"rgba(255,255,255,0.16)", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff" }}><NavIkona id="volontiranje" /></span></div>
         <h2 style={{ margin:0, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:20, marginBottom:6 }}>Volontiranje</h2>
         <p style={{ margin:0, opacity:0.85, fontSize:13 }}>Pomozi školi, zaradi bodove i postani pravi školski heroj!</p>
@@ -2357,7 +2359,7 @@ function Volontiranje({ korisnik, addBodovi, onNotifikacija, projekti = [], setP
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", gap:8 }}>
                   <div style={{ fontWeight:700, fontSize:15, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif", marginBottom:2, flex:1 }}>{p.naslov}</div>
                   <div style={{ display:"flex", gap:6, alignItems:"center", flexShrink:0 }}>
-                    <Pill label={`+${p.bodovi} bod.`} color="#7a5608" bg="#fdf0d2" />
+                    <Pill label={`+${p.bodovi} bod.`} color={C.goldInk} bg={C.goldLight} />
                     {jeMojProjekt && (
                       <button onClick={()=>ukloniProjekt(p.id)} style={{ background:C.roseLight, border:"none", borderRadius:8, padding:"3px 8px", color:C.rose, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:11, cursor:"pointer" }}>🗑</button>
                     )}
@@ -2445,7 +2447,7 @@ function Bodovi({ korisnik, izazovi, setIzazovi, ljestvica, addBodovi, onNotifik
       )}
 
       {/* Moja razina */}
-      <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, marginBottom:20, color:C.card }}>
+      <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, marginBottom:20, color:"#fff" }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
           <div>
             <div style={{ fontSize:11, opacity:0.8, fontWeight:600, textTransform:"uppercase", marginBottom:2 }}>Moja razina</div>
@@ -2507,7 +2509,7 @@ function Bodovi({ korisnik, izazovi, setIzazovi, ljestvica, addBodovi, onNotifik
             {jeGotov(iz) ? (
               <Pill label={`+${iz.bodovi} ✓`} color={C.green} bg={C.greenLight} />
             ) : (
-              <Btn label={`+${iz.bodovi} bod.`} small color="#f4b740" textColor="#4a3200" onClick={()=>oznaci(iz.id)} />
+              <Btn label={`+${iz.bodovi} bod.`} small color={C.gold} textColor={C.goldDark} onClick={()=>oznaci(iz.id)} />
             )}
           </div>
         ))}
@@ -2628,7 +2630,7 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
         </div>
         <div style={{ display:"flex", justifyContent:"center", gap:8, marginBottom:12 }}>
           <Pill label={`${razina.ikona} ${razina.naziv}`} color={razina.boja} bg={razina.boja+"22"} style={{ fontSize:13 }} />
-          <Pill label={`${korisnik.bodovi} bod.`} color="#7a5608" bg="#fdf0d2" style={{ fontSize:13 }} />
+          <Pill label={`${korisnik.bodovi} bod.`} color={C.goldInk} bg={C.goldLight} style={{ fontSize:13 }} />
         </div>
         {sljedeca && (
           <div style={{ textAlign:"left" }}>
