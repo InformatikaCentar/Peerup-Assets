@@ -3036,7 +3036,7 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
             <div style={{ background:C.card, border:`1px solid ${C.cardBorder}`, borderRadius:10, padding:14 }}>
               <div style={{ fontWeight:700, color:C.ink, marginBottom:8 }}>📊 Statistika škole</div>
               <div style={{ display:"flex", flexDirection:"column", gap:6 }}>
-                {[["Ukupno korisnika", aktivniClanovi.length,"👥"],["Aktivnih korisnika", aktivniClanovi.filter(c=>c.aktivan).length,"✅"],["Ukupno kodova u bazi", kodovi.length,"🗄️"],["Slobodnih kodova", slobodniKodovi,"🔓"]].map(([l,v,ic])=>(
+                {[["Ukupno korisnika", aktivniClanovi.length,"👥"],["Aktivnih korisnika", aktivniClanovi.filter(c=>c.aktivan).length,"✅"],["Ukupno kodova u bazi", (jeApiKorisnik ? (apiKodovi || []) : kodovi).length,"🗄️"],["Slobodnih kodova", slobodniKodovi,"🔓"]].map(([l,v,ic])=>(
                   <div key={l} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"6px 0", borderBottom:`1px solid ${C.bgDeep}` }}>
                     <span style={{ color:C.inkMid, fontSize:13 }}>{ic} {l}</span>
                     <span style={{ fontWeight:700, color:C.ink, fontSize:14 }}>{v}</span>
