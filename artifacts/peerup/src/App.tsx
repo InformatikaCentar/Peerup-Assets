@@ -3202,13 +3202,48 @@ function InstalirajAplikaciju() {
   );
 }
 
+// Ikone za početni zaslon (u bojama aplikacije: tirkizna + zlatna)
+const IkonaZnacajke = ({ vrsta }) => {
+  const T = "#1a8a72", Z = "#f4b740";
+  const p = { width:26, height:26, viewBox:"0 0 24 24", fill:"none", strokeWidth:1.9, strokeLinecap:"round", strokeLinejoin:"round", "aria-hidden":true };
+  if (vrsta === "ucenje") return (
+    <svg {...p}>
+      <path d="M3 6.5c2.6-1.2 5.6-1.2 9 .8v12c-3.4-2-6.4-2-9-.8z" stroke={T} />
+      <path d="M21 6.5c-2.6-1.2-5.6-1.2-9 .8v12c3.4-2 6.4-2 9-.8z" stroke={T} />
+      <circle cx="7.5" cy="3" r="1.4" fill={Z} /><circle cx="16.5" cy="3" r="1.4" fill={Z} />
+    </svg>
+  );
+  if (vrsta === "biljeske") return (
+    <svg {...p}>
+      <rect x="4" y="3" width="13" height="18" rx="2.5" stroke={T} />
+      <path d="M7.5 8h6M7.5 11.5h6M7.5 15h3.5" stroke={T} />
+      <path d="M19.5 9.5l1.6 1.6-6 6-2.3.7.7-2.3z" stroke={Z} fill={Z} fillOpacity="0.25" />
+    </svg>
+  );
+  if (vrsta === "buvljak") return (
+    <svg {...p}>
+      <rect x="4.5" y="8" width="15" height="13" rx="2.5" stroke={T} />
+      <path d="M9 8V6.5a3 3 0 0 1 6 0V8" stroke={T} />
+      <path d="M8.5 13h7l-2-2M15.5 16.5h-7l2 2" stroke={Z} />
+    </svg>
+  );
+  return (
+    <svg {...p}>
+      <path d="M7 3.5h10v5a5 5 0 0 1-10 0z" stroke={T} />
+      <path d="M7 5.5H4.5v1A3.5 3.5 0 0 0 8 10M17 5.5h2.5v1A3.5 3.5 0 0 1 16 10" stroke={T} />
+      <path d="M12 13.5V17M8.5 21h7M9.5 21l.6-4h3.8l.6 4" stroke={T} />
+      <path d="M12 5l.85 1.75 1.9.25-1.4 1.3.35 1.9L12 9.3l-1.7.9.35-1.9-1.4-1.3 1.9-.25z" fill={Z} stroke="none" />
+    </svg>
+  );
+};
+
 function EkranDobrodoslica({ onLogin, onRegister, onDemo, onRegistracijaSkole }) {
   const ZLATNA = "#f4b740";
   const znacajke = [
-    { ikona:"📖", naslov:"Učimo zajedno",     opis:"Pomoć iz predmeta od vršnjaka", boja:C.tealLight },
-    { ikona:"🗺️", naslov:"Bilješke i mape",   opis:"Sažeci i umne mape na jednom mjestu", boja:"#fdf3dc" },
-    { ikona:"🔄", naslov:"Školski buvljak",   opis:"Pokloni ili zamijeni knjige i pribor", boja:"#fdf3dc" },
-    { ikona:"🏆", naslov:"Bodovi i nagrade",  opis:"Bodovi za svaku pruženu pomoć", boja:C.tealLight },
+    { ikona:"ucenje",   naslov:"Učimo zajedno",     opis:"Pomoć iz predmeta od vršnjaka" },
+    { ikona:"biljeske", naslov:"Bilješke i mape",   opis:"Sažeci i umne mape na jednom mjestu" },
+    { ikona:"buvljak",  naslov:"Školski buvljak",   opis:"Pokloni ili zamijeni knjige i pribor" },
+    { ikona:"bodovi",   naslov:"Bodovi i nagrade",  opis:"Bodovi za svaku pruženu pomoć" },
   ];
   return (
     <div style={{ minHeight:"100vh", background:C.bg, display:"flex", flexDirection:"column", alignItems:"center", padding:"28px 20px 24px", fontFamily:"'Nunito', sans-serif" }}>
@@ -3234,7 +3269,7 @@ function EkranDobrodoslica({ onLogin, onRegister, onDemo, onRegistracijaSkole })
         <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:"18px 14px", marginTop:32 }}>
           {znacajke.map(z => (
             <div key={z.naslov} style={{ display:"flex", flexDirection:"column", gap:8 }}>
-              <div aria-hidden="true" style={{ width:40, height:40, borderRadius:12, background:z.boja, display:"flex", alignItems:"center", justifyContent:"center", fontSize:20 }}>{z.ikona}</div>
+              <div style={{ width:44, height:44, borderRadius:13, background:C.card, border:`1.5px solid ${C.cardBorder}`, display:"flex", alignItems:"center", justifyContent:"center" }}><IkonaZnacajke vrsta={z.ikona} /></div>
               <div>
                 <div style={{ fontWeight:800, fontSize:14, color:C.ink }}>{z.naslov}</div>
                 <div style={{ fontSize:12.5, color:C.inkLight, lineHeight:1.4, marginTop:2, fontWeight:600 }}>{z.opis}</div>
