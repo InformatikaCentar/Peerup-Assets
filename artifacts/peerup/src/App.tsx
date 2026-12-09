@@ -3240,7 +3240,7 @@ const IkonaZnacajke = ({ vrsta }) => {
 function EkranDobrodoslica({ onLogin, onRegister, onDemo, onRegistracijaSkole }) {
   const ZLATNA = "#f4b740";
   const znacajke = [
-    { ikona:"ucenje",   naslov:"Učimo zajedno",     opis:"Pomoć iz predmeta od vršnjaka" },
+    { ikona:"ucenje",   naslov:"Učimo zajedno",     opis:"Pomoć od drugih učenika" },
     { ikona:"biljeske", naslov:"Bilješke i mape",   opis:"Sažeci i umne mape na jednom mjestu" },
     { ikona:"buvljak",  naslov:"Školski buvljak",   opis:"Pokloni ili zamijeni knjige i pribor" },
     { ikona:"bodovi",   naslov:"Bodovi i nagrade",  opis:"Bodovi za svaku pruženu pomoć" },
