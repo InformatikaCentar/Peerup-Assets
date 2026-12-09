@@ -107,6 +107,15 @@ router.delete("/sadrzaj/:vrsta/:kljuc", prijavljeni, async (req: any, res) => {
       return res.status(403).json({ greska: "Ovu objavu može obrisati samo autor ili učitelj." });
     }
     await pool.query(`DELETE FROM sadrzaj WHERE school_id=$1 AND vrsta=$2 AND kljuc=$3`, [req.korisnik.schoolId, vrsta, kljuc]);
+    // Kad djelatnik ukloni tuđu objavu (npr. zbog kršenja pravila), učeniku se oduzimaju bodovi dobiveni za nju
+    const bodoviZaObjavu: Record<string, number> = { ponude: 8, materijali: 12, razmjena: 10, price: 5 };
+    const oduzmi = bodoviZaObjavu[vrsta];
+    if (oduzmi && rows[0].autor_id && rows[0].autor_id !== req.korisnik.id) {
+      await pool.query(
+        `UPDATE users SET bodovi = GREATEST(0, bodovi - $1) WHERE id = $2 AND school_id = $3 AND uloga = 'ucenik'`,
+        [oduzmi, rows[0].autor_id, req.korisnik.schoolId],
+      );
+    }
     await povecajVerziju(req.korisnik.schoolId);
     return res.json({ ok: true });
   } catch (err) {
