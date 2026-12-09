@@ -28,7 +28,8 @@ const C_TAMNO = {
 };
 
 // ---- API HELPER ----
-const API_BASE = (import.meta.env.VITE_API_URL ?? "") + "/api";
+// Backend radi na istoj adresi kao frontend (Vercel), pa je dovoljna relativna putanja
+const API_BASE = "/api";
 
 async function apiFetch(path, options = {}) {
   const res = await fetch(`${API_BASE}${path}`, {

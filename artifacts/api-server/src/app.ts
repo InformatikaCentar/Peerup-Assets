@@ -11,6 +11,9 @@ const app: Express = express();
 
 const PgSession = connectPg(session);
 
+// Vercel/Railway su ispred aplikacije kao proxy — potrebno za sigurne (secure) kolačiće
+app.set("trust proxy", 1);
+
 app.use(
   pinoHttp({
     logger,
@@ -43,6 +46,7 @@ app.use(
   cors({
     origin: (origin, callback) => {
       if (!origin) return callback(null, true);
+      if (process.env.PUBLIC_URL && origin === process.env.PUBLIC_URL) return callback(null, true);
       if (ALLOWED_ORIGINS.some((pattern) => pattern.test(origin))) {
         return callback(null, true);
       }
@@ -52,6 +56,27 @@ app.use(
     credentials: true,
   }),
 );
+
+// Tablica za prijave (sesije) stvara se automatski ako ne postoji
+let sesijeSpremne: Promise<unknown> | null = null;
+app.use((req, res, next) => {
+  if (!sesijeSpremne) {
+    sesijeSpremne = pool
+      .query(`
+        CREATE TABLE IF NOT EXISTS user_sessions (
+          sid varchar NOT NULL PRIMARY KEY,
+          sess json NOT NULL,
+          expire timestamp(6) NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS "IDX_user_sessions_expire" ON user_sessions (expire);
+      `)
+      .catch((err) => {
+        sesijeSpremne = null;
+        logger.error(err, "Greška pri stvaranju tablice sesija");
+      });
+  }
+  sesijeSpremne.then(() => next(), () => next());
+});
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
