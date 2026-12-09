@@ -1,0 +1,75 @@
+import crypto from "crypto";
+import { Router } from "express";
+import { db, pool, usersTable } from "@workspace/db";
+import { eq } from "drizzle-orm";
+import { logger } from "../lib/logger";
+
+// Pozivni kodovi za registraciju škola (pilot). Vidi ih i njima upravlja samo vlasnica aplikacije,
+// prepoznata po email adresi iz postavke VLASNIK_EMAIL na Vercelu. Ostali administratori ne vide ništa.
+const router = Router();
+
+export const vlasnikEmail = () =>
+  (process.env.VLASNIK_EMAIL || process.env.UPOZORENJE_EMAIL || "").trim().toLowerCase();
+export const pozivniKodObavezan = () => !!vlasnikEmail() && process.env.POZIVNI_KODOVI !== "ne";
+
+async function samoVlasnik(req: any, res: any, next: any) {
+  const email = vlasnikEmail();
+  if (!req.session?.userId || !email) return res.status(404).json({ greska: "Nije pronađeno." });
+  try {
+    const [k] = await db.select({ email: usersTable.email, aktivan: usersTable.aktivan, uloga: usersTable.uloga })
+      .from(usersTable).where(eq(usersTable.id, req.session.userId)).limit(1);
+    if (!k || !k.aktivan || (k.email || "").toLowerCase() !== email || (k.uloga !== "admin" && k.uloga !== "ravnatelj")) {
+      return res.status(404).json({ greska: "Nije pronađeno." });
+    }
+    next();
+  } catch (err) {
+    logger.error(err, "Greška pri provjeri vlasnika");
+    return res.status(500).json({ greska: "Interna greška servera." });
+  }
+}
+
+function noviKod() {
+  const znakovi = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  let s = "";
+  for (const b of crypto.randomBytes(6)) s += znakovi[b % znakovi.length];
+  return `PILOT-${s}`;
+}
+
+router.get("/vlasnik/status", samoVlasnik, (_req, res) => {
+  res.json({ vlasnik: true, pozivniKodObavezan: pozivniKodObavezan() });
+});
+
+router.get("/vlasnik/kodovi", samoVlasnik, async (_req, res) => {
+  const { rows } = await pool.query(
+    `SELECT p.kod, p.napomena, p.created_at, p.iskoristen_at, s.naziv AS skola,
+            (SELECT count(*) FROM users u WHERE u.school_id = s.id AND u.aktivan) AS korisnika
+       FROM pozivni_kodovi p LEFT JOIN schools s ON s.id = p.iskoristen_skola_id
+      ORDER BY p.created_at DESC`,
+  );
+  const { rows: z } = await pool.query(
+    `SELECT (SELECT count(*) FROM schools s WHERE EXISTS (SELECT 1 FROM users u WHERE u.school_id = s.id)) AS skole,
+            (SELECT count(*) FROM users WHERE aktivan) AS korisnici`,
+  );
+  res.json({ kodovi: rows, ukupno: { skole: Number(z[0].skole), korisnici: Number(z[0].korisnici) } });
+});
+
+router.post("/vlasnik/kodovi", samoVlasnik, async (req, res) => {
+  const napomena = String(req.body?.napomena || "").trim().slice(0, 120) || null;
+  for (let i = 0; i < 5; i++) {
+    const kod = noviKod();
+    const r = await pool.query(
+      `INSERT INTO pozivni_kodovi (kod, napomena) VALUES ($1, $2) ON CONFLICT DO NOTHING RETURNING kod`,
+      [kod, napomena],
+    );
+    if (r.rowCount) return res.status(201).json({ kod, napomena });
+  }
+  return res.status(500).json({ greska: "Kod nije moguće stvoriti. Pokušaj ponovno." });
+});
+
+router.delete("/vlasnik/kodovi/:kod", samoVlasnik, async (req, res) => {
+  const r = await pool.query(`DELETE FROM pozivni_kodovi WHERE kod = $1 AND iskoristen_at IS NULL`, [req.params.kod]);
+  if (!r.rowCount) return res.status(400).json({ greska: "Iskorišteni kod nije moguće obrisati." });
+  return res.json({ ok: true });
+});
+
+export default router;

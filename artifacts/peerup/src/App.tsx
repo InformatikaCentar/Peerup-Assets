@@ -2781,6 +2781,68 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
 }
 
 // ---- ADMIN DASHBOARD ----
+/* Pozivni kodovi za pilot — vidljivo samo vlasnici aplikacije (provjerava poslužitelj) */
+function PilotKodovi() {
+  const [podaci, setPodaci] = useState(null);
+  const [napomena, setNapomena] = useState("");
+  const [kopiran, setKopiran] = useState("");
+  const [radim, setRadim] = useState(false);
+  const ucitaj = async () => { const { ok, data } = await apiFetch("/vlasnik/kodovi"); if (ok) setPodaci(data); };
+  useEffect(() => { ucitaj(); }, []);
+  const stvori = async () => {
+    setRadim(true);
+    const { ok, data } = await apiFetch("/vlasnik/kodovi", { method:"POST", body:{ napomena } });
+    setRadim(false);
+    if (!ok) { alert(data.greska || "Kod nije stvoren."); return; }
+    setNapomena(""); ucitaj();
+  };
+  const obrisi = async (kod) => {
+    const { ok, data } = await apiFetch(`/vlasnik/kodovi/${kod}`, { method:"DELETE" });
+    if (!ok) { alert(data.greska || "Greška pri brisanju."); return; }
+    ucitaj();
+  };
+  const kopiraj = (kod) => { navigator.clipboard?.writeText(kod).catch(()=>{}); setKopiran(kod); setTimeout(()=>setKopiran(""), 2000); };
+  if (!podaci) return <p style={{ color:C.inkLight, fontSize:13 }}>Učitavam…</p>;
+  const slobodni = podaci.kodovi.filter(k=>!k.iskoristen_at).length;
+  return (
+    <>
+      <div style={{ background:C.tealLight, borderRadius:10, padding:"10px 12px", marginBottom:14 }}>
+        <p style={{ margin:0, fontSize:12.5, color:C.ink, lineHeight:1.5 }}>🔒 Ovu karticu vidiš samo ti. Svaki pozivni kod omogućuje registraciju <strong>jedne škole</strong>.</p>
+      </div>
+      <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:8, marginBottom:16 }}>
+        {[["Škola",podaci.ukupno.skole],["Korisnika",podaci.ukupno.korisnici],["Slobodnih kodova",slobodni]].map(([l,v])=>(
+          <div key={l} style={{ background:C.card, border:`1px solid ${C.cardBorder}`, borderRadius:10, padding:"10px 8px", textAlign:"center" }}>
+            <div style={{ fontSize:20, fontWeight:700, color:C.teal }}>{v}</div>
+            <div style={{ fontSize:11, color:C.inkLight, fontWeight:600 }}>{l}</div>
+          </div>
+        ))}
+      </div>
+      <Card>
+        <FInp label="Za koga je kod (neobavezno)" value={napomena} onChange={e=>setNapomena(e.target.value)} placeholder="npr. Ana K., OŠ Zamet" icon="📝" maxLength={120} />
+        <Btn label={radim ? "Stvaram…" : "+ Novi pozivni kod"} color={C.teal} full disabled={radim} onClick={stvori} />
+      </Card>
+      <div style={{ marginTop:14, display:"flex", flexDirection:"column", gap:8 }}>
+        {podaci.kodovi.length===0 && <p style={{ color:C.inkLight, fontSize:13, textAlign:"center" }}>Još nema pozivnih kodova.</p>}
+        {podaci.kodovi.map(k=>(
+          <div key={k.kod} style={{ background:C.card, border:`1px solid ${C.cardBorder}`, borderRadius:10, padding:"10px 12px", display:"flex", alignItems:"center", gap:10 }}>
+            <div style={{ flex:1, minWidth:0 }}>
+              <div style={{ fontFamily:"ui-monospace, monospace", fontWeight:700, fontSize:14, color:k.iskoristen_at?C.inkLight:C.ink }}>{k.kod}</div>
+              {k.napomena && <div style={{ fontSize:12, color:C.inkMid }}>{k.napomena}</div>}
+              <div style={{ fontSize:11.5, color:k.iskoristen_at?C.teal:C.inkLight, fontWeight:600, marginTop:2 }}>
+                {k.iskoristen_at ? `✓ ${k.skola || "Škola"} · ${k.korisnika || 0} korisnika` : "Slobodan"}
+              </div>
+            </div>
+            {!k.iskoristen_at && <>
+              <button title="Kopiraj kod" onClick={()=>kopiraj(k.kod)} style={{ background:C.bgDeep, border:`1px solid ${C.cardBorder}`, borderRadius:8, padding:"6px 10px", cursor:"pointer", fontSize:12, fontWeight:600, color:C.teal, fontFamily:"'Inter', system-ui, sans-serif" }}>{kopiran===k.kod?"✓ Kopirano":"Kopiraj"}</button>
+              <button title="Obriši kod" onClick={()=>obrisi(k.kod)} style={{ background:"none", border:"none", cursor:"pointer", fontSize:15, color:C.inkLight }}>🗑</button>
+            </>}
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
 function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, setKodovi, skola = { naziv: SKOLA_NAZIV, grad: SKOLA_GRAD }, onOdjava, ukloniSadrzaj }) {
   const [prijave, setPrijave] = useState([]);
   const ucitajPrijave = async () => {
@@ -2798,6 +2860,11 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
     setPrijave(prev => prev.filter(x => x.id !== pr.id));
   };
   const [tab, setTab] = useState("pregled");
+  const [jeVlasnik, setJeVlasnik] = useState(false);
+  useEffect(() => {
+    if (korisnik.sessionToken !== "api-session") return;
+    apiFetch("/vlasnik/status").then(({ ok }) => setJeVlasnik(ok));
+  }, []);
   const [noviModal, setNoviModal] = useState(false);
   const [noviKor, setNoviKor] = useState({ ime:"", prezime:"", uloga:"ucenik", razred:"5.", lozinka:"", avatar:"🧑‍🎓" });
   const [odblokovanLoz, setOdblokovanLoz] = useState({});
@@ -2942,7 +3009,7 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
 
       {/* Tabs */}
       <div style={{ display:"flex", borderBottom:`1px solid ${C.cardBorder}`, background:C.card, overflowX:"auto" }}>
-        {[["pregled","📊 Pregled"],["korisnici","👥 Korisnici"],["kodovi","🔑 Kodovi"],["generator","⚡ Generator"],["prijave",`⚑ Prijave${prijave.length?` (${prijave.length})`:""}`]].map(([k,l])=>(
+        {[["pregled","📊 Pregled"],["korisnici","👥 Korisnici"],["kodovi","🔑 Kodovi"],["generator","⚡ Generator"],["prijave",`⚑ Prijave${prijave.length?` (${prijave.length})`:""}`], ...(jeVlasnik?[["pilot","🎟️ Pilot"]]:[])].map(([k,l])=>(
           <button key={k} onClick={()=>setTab(k)} style={{ flex:"0 0 auto", padding:"12px 14px", background:"none", border:"none", borderBottom:`3px solid ${tab===k?C.plum:"transparent"}`, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:12, color:tab===k?C.plum:C.inkMid, cursor:"pointer", whiteSpace:"nowrap" }}>{l}</button>
         ))}
       </div>
@@ -3073,6 +3140,8 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
             </div>
           </>
         )}
+
+        {tab==="pilot" && jeVlasnik && <PilotKodovi />}
 
         {/* ── BAZA KODOVA ── */}
         {tab==="kodovi" && (
@@ -3208,6 +3277,9 @@ function EkranRegistracijaSkole({ setSkola, onUspjeh, onNatrag }) {
   const [mjesto, setMjesto]     = useState("");
   const [sifraSkole, setSifraSkole] = useState("");
   const [oib, setOib]           = useState("");
+  const [pozivniKod, setPozivniKod] = useState("");
+  const [trebaKod, setTrebaKod] = useState(false);
+  useEffect(() => { apiFetch("/auth/pilot").then(({ ok, data }) => { if (ok) setTrebaKod(!!data.pozivniKodObavezan); }); }, []);
   // Korak 2 — admin
   const [ime, setIme]           = useState("");
   const [prezime, setPrezime]   = useState("");
@@ -3229,6 +3301,7 @@ function EkranRegistracijaSkole({ setSkola, onUspjeh, onNatrag }) {
 
   const nastavi = () => {
     setGreska("");
+    if (trebaKod && !/PILOT-[A-Z0-9]{6}/i.test(pozivniKod)) { setGreska("Upiši pozivni kod (oblik PILOT-XXXXXX)."); return; }
     if (!nazivSkole.trim()) { setGreska("Upiši naziv škole."); return; }
     if (!mjesto.trim())     { setGreska("Upiši mjesto (grad) škole."); return; }
     if (!/^\d{2}-\d{3}-\d{3}$/.test(sifraSkole.trim())) { setGreska("Šifra škole mora biti u obliku 00-000-000."); return; }
@@ -3256,6 +3329,7 @@ function EkranRegistracijaSkole({ setSkola, onUspjeh, onNatrag }) {
         admin_ime: ime.trim(),
         admin_prezime: prezime.trim(),
         uloga_prikaz: ulogaPrikaz,
+        pozivni_kod: pozivniKod.trim().toUpperCase(),
       },
     });
     setUcitavam(false);
@@ -3306,12 +3380,18 @@ function EkranRegistracijaSkole({ setSkola, onUspjeh, onNatrag }) {
         {/* ── KORAK 1: podaci o školi ── */}
         {korak===1 && (
           <Card>
+            {trebaKod && (<>
+              <div style={{ background:C.tealLight, borderRadius:10, padding:"10px 12px", marginBottom:12 }}>
+                <p style={{ margin:0, fontSize:12.5, color:C.ink, lineHeight:1.5 }}>🌱 PeerUp je u <strong>pilot fazi</strong> pa je registracija škole moguća uz pozivni kod. Ako ga nemaš, javi se autorici aplikacije.</p>
+              </div>
+              <FInp label="Pozivni kod" value={pozivniKod} onChange={e=>setPozivniKod(e.target.value.toUpperCase().replace(/\s/g,""))} placeholder="PILOT-XXXXXX" icon="🎟️" maxLength={12} />
+            </>)}
             <FInp label="Naziv škole" value={nazivSkole} onChange={e=>setNazivSkole(e.target.value)} placeholder="npr. OŠ Centar" icon="🏫" />
             <FInp label="Mjesto (grad)" value={mjesto} onChange={e=>setMjesto(e.target.value)} placeholder="npr. Rijeka" icon="📍" />
             <FInp label="Šifra škole" value={sifraSkole} onChange={e=>setSifraSkole(formatSifraSkole(e.target.value))} placeholder="npr. 01-001-001" icon="🔢" maxLength={10} />
             <FInp label="OIB škole" value={oib} onChange={e=>setOib(e.target.value.replace(/\D/g,""))} placeholder="11 znamenki" icon="🪪" maxLength={11} />
             {greska && <p style={{ color:C.red, fontSize:13, fontWeight:600, marginBottom:10 }}>⚠ {greska}</p>}
-            <Btn label="Nastavi →" color={C.teal} full disabled={!nazivSkole||!mjesto||!sifraSkole||!oib} onClick={nastavi} />
+            <Btn label="Nastavi →" color={C.teal} full disabled={!nazivSkole||!mjesto||!sifraSkole||!oib||(trebaKod&&!pozivniKod)} onClick={nastavi} />
           </Card>
         )}
 

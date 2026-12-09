@@ -58,6 +58,13 @@ CREATE TABLE IF NOT EXISTS sadrzaj_verzija (
   school_id integer PRIMARY KEY REFERENCES schools(id) ON DELETE CASCADE,
   verzija bigint NOT NULL DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS pozivni_kodovi (
+  kod text PRIMARY KEY,
+  napomena text,
+  iskoristen_skola_id integer REFERENCES schools(id) ON DELETE SET NULL,
+  iskoristen_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
 CREATE TABLE IF NOT EXISTS potrosnja (
   mjesec text PRIMARY KEY,
   pozivi bigint NOT NULL DEFAULT 0,

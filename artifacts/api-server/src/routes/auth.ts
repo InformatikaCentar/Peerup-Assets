@@ -1,7 +1,8 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { schoolsTable, usersTable } from "@workspace/db";
-import { eq, and, or } from "drizzle-orm";
+import { eq, and, or, sql } from "drizzle-orm";
+import { pozivniKodObavezan, vlasnikEmail } from "./vlasnik";
 import bcrypt from "bcryptjs";
 import crypto from "crypto";
 import { pool } from "@workspace/db";
@@ -28,6 +29,11 @@ function ispravanOib(oib: string): boolean {
 function skolskiEmail(email: string): boolean {
   return /^[^\s@]+@skole\.hr$/i.test(email.trim());
 }
+
+// GET /api/auth/pilot — treba li pozivni kod za registraciju škole
+router.get("/pilot", (_req, res) => {
+  res.json({ pozivniKodObavezan: pozivniKodObavezan() });
+});
 
 // POST /api/auth/register-school
 // Registracija nove škole — provjerava format OIB-a i šifre škole, korisnik unosi naziv
@@ -59,6 +65,19 @@ router.post("/register-school", async (req, res) => {
 
     const cistiOib = oib.trim();
     const cistaSifra = sifra_skole.trim();
+
+    // Pilot: registracija škole samo uz pozivni kod koji daje vlasnica aplikacije
+    let pozivniKod: string | null = null;
+    // Vlasnica aplikacije svoju školu može registrirati i bez koda
+    if (pozivniKodObavezan() && admin_email.trim().toLowerCase() !== vlasnikEmail()) {
+      pozivniKod = String(req.body.pozivni_kod || "").toUpperCase().match(/PILOT-[A-Z0-9]{6}/)?.[0] || null;
+      if (!pozivniKod) {
+        return res.status(403).json({ greska: "Za registraciju škole potreban je pozivni kod. PeerUp je trenutačno u pilot fazi." });
+      }
+      const { rows } = await pool.query(`SELECT iskoristen_at FROM pozivni_kodovi WHERE kod = $1`, [pozivniKod]);
+      if (!rows.length) return res.status(403).json({ greska: "Pozivni kod nije ispravan. Provjeri je li točno prepisan." });
+      if (rows[0].iskoristen_at) return res.status(403).json({ greska: "Ovaj pozivni kod već je iskorišten." });
+    }
     const cistiEmail = admin_email.trim().toLowerCase();
 
     // Provjera je li email već u upotrebi
@@ -128,6 +147,10 @@ router.post("/register-school", async (req, res) => {
 
     // Škola i administrator spremaju se zajedno — ako jedno ne uspije, ne sprema se ništa
     const { novaSkola, adminKorisnik } = await db.transaction(async (tx) => {
+      if (pozivniKod) {
+        const r: any = await tx.execute(sql`UPDATE pozivni_kodovi SET iskoristen_at = now() WHERE kod = ${pozivniKod} AND iskoristen_at IS NULL RETURNING kod`);
+        if (!(r.rows ?? r).length) throw Object.assign(new Error("kod"), { kodIskoristen: true });
+      }
       let skola;
       if (napustenaSkolaId !== null) {
         [skola] = await tx
@@ -164,6 +187,9 @@ router.post("/register-school", async (req, res) => {
         })
         .returning();
 
+      if (pozivniKod) {
+        await tx.execute(sql`UPDATE pozivni_kodovi SET iskoristen_skola_id = ${skola.id} WHERE kod = ${pozivniKod}`);
+      }
       return { novaSkola: skola, adminKorisnik: admin };
     });
 
@@ -188,7 +214,8 @@ router.post("/register-school", async (req, res) => {
         prihvatioUvjete: true,
       },
     });
-  } catch (err) {
+  } catch (err: any) {
+    if (err?.kodIskoristen) return res.status(403).json({ greska: "Ovaj pozivni kod već je iskorišten." });
     logger.error(err, "Greška pri registraciji škole");
     return res.status(500).json({ greska: "Interna greška servera. Pokušajte ponovo." });
   }
