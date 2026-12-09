@@ -3302,7 +3302,7 @@ function EkranRegistracijaSkole({ setSkola, onUspjeh, onNatrag }) {
 
   const nastavi = () => {
     setGreska("");
-    if (trebaKod && !/PILOT-[A-Z0-9]{6}/i.test(pozivniKod)) { setGreska("Upiši pozivni kod (oblik PILOT-XXXXXX)."); return; }
+    if (trebaKod && pozivniKod && !/PILOT-[A-Z0-9]{6}/i.test(pozivniKod)) { setGreska("Pozivni kod mora biti u obliku PILOT-XXXXXX."); return; }
     if (!nazivSkole.trim()) { setGreska("Upiši naziv škole."); return; }
     if (!mjesto.trim())     { setGreska("Upiši mjesto (grad) škole."); return; }
     if (!/^\d{2}-\d{3}-\d{3}$/.test(sifraSkole.trim())) { setGreska("Šifra škole mora biti u obliku 00-000-000."); return; }
@@ -3315,6 +3315,7 @@ function EkranRegistracijaSkole({ setSkola, onUspjeh, onNatrag }) {
     setGreska("");
     if (!ime.trim() || !prezime.trim()) { setGreska("Upiši ime i prezime."); return; }
     if (!/^[^\s@]+@skole\.hr$/i.test(adminEmail.trim())) { setGreska("Školu je moguće registrirati samo sa službenom @skole.hr email adresom."); return; }
+    if (trebaKod && !pozivniKod && adminEmail.trim().toLowerCase() !== kontakt) { setKorak(1); setGreska("Za registraciju škole potreban je pozivni kod. Upiši ga ovdje."); return; }
     if (loz.length < 8) { setGreska("Lozinka mora imati najmanje 8 znakova."); return; }
     if (loz !== loz2) { setGreska("Lozinke se ne podudaraju."); return; }
     setUcitavam(true);
@@ -3392,7 +3393,7 @@ function EkranRegistracijaSkole({ setSkola, onUspjeh, onNatrag }) {
             <FInp label="Šifra škole" value={sifraSkole} onChange={e=>setSifraSkole(formatSifraSkole(e.target.value))} placeholder="npr. 01-001-001" icon="🔢" maxLength={10} />
             <FInp label="OIB škole" value={oib} onChange={e=>setOib(e.target.value.replace(/\D/g,""))} placeholder="11 znamenki" icon="🪪" maxLength={11} />
             {greska && <p style={{ color:C.red, fontSize:13, fontWeight:600, marginBottom:10 }}>⚠ {greska}</p>}
-            <Btn label="Nastavi →" color={C.teal} full disabled={!nazivSkole||!mjesto||!sifraSkole||!oib||(trebaKod&&!pozivniKod)} onClick={nastavi} />
+            <Btn label="Nastavi →" color={C.teal} full disabled={!nazivSkole||!mjesto||!sifraSkole||!oib} onClick={nastavi} />
           </Card>
         )}
 
