@@ -1926,7 +1926,7 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
               {jeVlasnik && r.rezerviran && (
                 <div style={{ marginTop:10, display:"flex", flexWrap:"wrap", gap:8, alignItems:"center" }}>
                   <Pill label={`📩 ${r.rezerviran.korisnik} · do ${r.rezerviran.do}`} color={C.teal} bg={C.tealLight} />
-                  <Btn label="✅ Označi kao uručeno (+15)" small color={C.teal} onClick={()=>uruceno(r)} />
+                  <Btn label={`✅ Označi kao uručeno${JE_UCENIK ? " (+15)" : ""}`} small color={C.teal} onClick={()=>uruceno(r)} />
                 </div>
               )}
             </Card>
@@ -2671,10 +2671,10 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
           {korisnik.uloga==="ucenik"?`${korisnik.razred} razred`:`${korisnik.uloga==="ucitelj"?"Učitelj/ica":korisnik.uloga==="ravnatelj"?"Ravnatelj/ica":"Administrator"}`}
         </div>
         <div style={{ display:"flex", justifyContent:"center", gap:8, marginBottom:12 }}>
-          <Pill label={`${razina.ikona} ${razina.naziv}`} color={razina.boja} bg={razina.boja+"22"} style={{ fontSize:13 }} />
+          {korisnik.uloga==="ucenik" && <Pill label={`${razina.ikona} ${razina.naziv}`} color={razina.boja} bg={razina.boja+"22"} style={{ fontSize:13 }} />}
           {korisnik.uloga==="ucenik" && <Pill label={`${korisnik.bodovi} bod.`} color={C.goldInk} bg={C.goldLight} style={{ fontSize:13 }} />}
         </div>
-        {sljedeca && (
+        {sljedeca && korisnik.uloga==="ucenik" && (
           <div style={{ textAlign:"left" }}>
             <div style={{ fontSize:11, color:C.inkLight, marginBottom:4 }}>Do razine {sljedeca.ikona} {sljedeca.naziv}: {sljedeca.min - korisnik.bodovi} bod.</div>
             <div style={{ height:8, background:C.bgDeep, borderRadius:6, overflow:"hidden" }}>
@@ -2787,10 +2787,12 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
       <div style={{ fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1, marginBottom:10 }}>Statistike</div>
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:20 }}>
         {[
-          { label:"Ukupno bodova", v:korisnik.bodovi, ikona:"⭐" },
-          { label:"Razina", v:razina.naziv, ikona:razina.ikona },
+          ...(korisnik.uloga==="ucenik" ? [
+            { label:"Ukupno bodova", v:korisnik.bodovi, ikona:"⭐" },
+            { label:"Razina", v:razina.naziv, ikona:razina.ikona },
+          ] : []),
           { label:"Predmeti", v:korisnik.predmeti?.length||"—", ikona:"📚" },
-          { label:korisnik.uloga==="ucenik"?"Razred":"Uloga", v:korisnik.razred||korisnik.uloga, ikona:"🏫" },
+          { label:korisnik.uloga==="ucenik"?"Razred":"Uloga", v:korisnik.uloga==="ucenik" ? korisnik.razred : ({ucitelj:"Učitelj/ica",admin:"Administrator",ravnatelj:"Ravnatelj/ica"}[korisnik.uloga]||korisnik.uloga), ikona:"🏫" },
         ].map((s,i)=>(
           <div key={i} style={{ background:C.card, border:`1px solid ${C.cardBorder}`, borderRadius:10, padding:14, textAlign:"center" }}>
             <div style={{ fontSize:28, marginBottom:4 }}>{s.ikona}</div>
