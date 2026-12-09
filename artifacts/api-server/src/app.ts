@@ -6,6 +6,7 @@ import connectPg from "connect-pg-simple";
 import { pool } from "@workspace/db";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { osigurajBazu } from "./lib/osiguraj-bazu";
 
 const app: Express = express();
 
@@ -57,25 +58,9 @@ app.use(
   }),
 );
 
-// Tablica za prijave (sesije) stvara se automatski ako ne postoji
-let sesijeSpremne: Promise<unknown> | null = null;
-app.use((req, res, next) => {
-  if (!sesijeSpremne) {
-    sesijeSpremne = pool
-      .query(`
-        CREATE TABLE IF NOT EXISTS user_sessions (
-          sid varchar NOT NULL PRIMARY KEY,
-          sess json NOT NULL,
-          expire timestamp(6) NOT NULL
-        );
-        CREATE INDEX IF NOT EXISTS "IDX_user_sessions_expire" ON user_sessions (expire);
-      `)
-      .catch((err) => {
-        sesijeSpremne = null;
-        logger.error(err, "Greška pri stvaranju tablice sesija");
-      });
-  }
-  sesijeSpremne.then(() => next(), () => next());
+// Sve potrebne tablice stvaraju se automatski ako ne postoje
+app.use((_req, _res, next) => {
+  osigurajBazu().then(() => next(), () => next());
 });
 
 app.use(express.json());
