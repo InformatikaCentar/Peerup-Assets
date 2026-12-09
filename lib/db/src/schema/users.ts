@@ -17,6 +17,7 @@ export const usersTable = pgTable("users", {
   aktivan: boolean("aktivan").notNull().default(true),
   bodovi: integer("bodovi").notNull().default(0),
   avatar: text("avatar").notNull().default("🧑‍🎓"),
+  prihvatioUvjete: timestamp("prihvatio_uvjete", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

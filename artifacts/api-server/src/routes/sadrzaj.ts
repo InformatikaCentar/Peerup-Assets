@@ -1,0 +1,153 @@
+// Zajednički sadržaj škole: ponude poduke, bilješke, buvljak, priče, volontiranje, izazovi, prijave.
+// Svaka stavka sprema se kao JSON, vidljiva samo korisnicima iste škole.
+import { Router } from "express";
+import { db, pool, usersTable } from "@workspace/db";
+import { and, eq, desc } from "drizzle-orm";
+import { logger } from "../lib/logger";
+
+const router = Router();
+
+const VRSTE = ["ponude", "materijali", "razmjena", "price", "izazovi", "projekti", "prijave"];
+const MAX_VELICINA = 3_500_000; // znakova po stavci (slike i datoteke uključene)
+
+async function prijavljeni(req: any, res: any, next: any) {
+  if (!req.session?.userId) return res.status(401).json({ greska: "Niste prijavljeni." });
+  try {
+    const [k] = await db.select().from(usersTable).where(eq(usersTable.id, req.session.userId)).limit(1);
+    if (!k || !k.aktivan) return res.status(403).json({ greska: "Vaš račun nije aktivan." });
+    req.korisnik = k;
+    next();
+  } catch (err) {
+    logger.error(err, "Greška pri provjeri prijave");
+    return res.status(500).json({ greska: "Interna greška servera." });
+  }
+}
+
+const jeDjelatnik = (k: any) => ["admin", "ravnatelj", "ucitelj"].includes(k.uloga);
+
+// GET /api/sadrzaj — sve vrste odjednom
+router.get("/sadrzaj", prijavljeni, async (req: any, res) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT vrsta, podaci FROM sadrzaj WHERE school_id = $1 ORDER BY created_at DESC`,
+      [req.korisnik.schoolId],
+    );
+    const odgovor: Record<string, unknown[]> = {};
+    for (const v of VRSTE) odgovor[v] = [];
+    for (const r of rows) if (odgovor[r.vrsta]) odgovor[r.vrsta].push(r.podaci);
+    return res.json(odgovor);
+  } catch (err) {
+    logger.error(err, "Greška pri dohvatu sadržaja");
+    return res.status(500).json({ greska: "Interna greška servera." });
+  }
+});
+
+// PUT /api/sadrzaj/:vrsta/:kljuc — spremi novu ili izmijenjenu stavku
+router.put("/sadrzaj/:vrsta/:kljuc", prijavljeni, async (req: any, res) => {
+  const { vrsta, kljuc } = req.params;
+  if (!VRSTE.includes(vrsta)) return res.status(400).json({ greska: "Nepoznata vrsta sadržaja." });
+  const podaci = req.body?.podaci;
+  if (!podaci || typeof podaci !== "object") return res.status(400).json({ greska: "Nedostaju podaci." });
+  const json = JSON.stringify(podaci);
+  if (json.length > MAX_VELICINA) return res.status(413).json({ greska: "Datoteka ili slike su prevelike." });
+  // Izazove smiju dodavati samo djelatnici; učenici ih samo označavaju završenima (izmjena postojećih)
+  try {
+    if (vrsta === "izazovi" && !jeDjelatnik(req.korisnik)) {
+      const { rows } = await pool.query(`SELECT 1 FROM sadrzaj WHERE school_id=$1 AND vrsta=$2 AND kljuc=$3`, [req.korisnik.schoolId, vrsta, kljuc]);
+      if (!rows.length) return res.status(403).json({ greska: "Izazove dodaju učitelji." });
+    }
+    await pool.query(
+      `INSERT INTO sadrzaj (school_id, vrsta, kljuc, podaci, autor_id)
+       VALUES ($1, $2, $3, $4::jsonb, $5)
+       ON CONFLICT (school_id, vrsta, kljuc) DO UPDATE SET podaci = EXCLUDED.podaci, updated_at = now()`,
+      [req.korisnik.schoolId, vrsta, String(kljuc).slice(0, 80), json, req.korisnik.id],
+    );
+    return res.json({ ok: true });
+  } catch (err) {
+    logger.error(err, "Greška pri spremanju sadržaja");
+    return res.status(500).json({ greska: "Interna greška servera." });
+  }
+});
+
+// DELETE /api/sadrzaj/:vrsta/:kljuc — briše autor ili djelatnik škole
+router.delete("/sadrzaj/:vrsta/:kljuc", prijavljeni, async (req: any, res) => {
+  const { vrsta, kljuc } = req.params;
+  if (!VRSTE.includes(vrsta)) return res.status(400).json({ greska: "Nepoznata vrsta sadržaja." });
+  try {
+    const { rows } = await pool.query(
+      `SELECT autor_id FROM sadrzaj WHERE school_id=$1 AND vrsta=$2 AND kljuc=$3`,
+      [req.korisnik.schoolId, vrsta, kljuc],
+    );
+    if (!rows.length) return res.json({ ok: true });
+    if (rows[0].autor_id !== req.korisnik.id && !jeDjelatnik(req.korisnik)) {
+      return res.status(403).json({ greska: "Ovu objavu može obrisati samo autor ili učitelj." });
+    }
+    await pool.query(`DELETE FROM sadrzaj WHERE school_id=$1 AND vrsta=$2 AND kljuc=$3`, [req.korisnik.schoolId, vrsta, kljuc]);
+    return res.json({ ok: true });
+  } catch (err) {
+    logger.error(err, "Greška pri brisanju sadržaja");
+    return res.status(500).json({ greska: "Interna greška servera." });
+  }
+});
+
+// POST /api/bodovi — dodaje bodove prijavljenom korisniku
+router.post("/bodovi", prijavljeni, async (req: any, res) => {
+  const n = Number(req.body?.bodovi);
+  if (!Number.isInteger(n) || n < 1 || n > 60) return res.status(400).json({ greska: "Neispravan broj bodova." });
+  try {
+    const { rows } = await pool.query(`UPDATE users SET bodovi = bodovi + $1 WHERE id = $2 RETURNING bodovi`, [n, req.korisnik.id]);
+    return res.json({ bodovi: rows[0]?.bodovi ?? req.korisnik.bodovi });
+  } catch (err) {
+    logger.error(err, "Greška pri dodavanju bodova");
+    return res.status(500).json({ greska: "Interna greška servera." });
+  }
+});
+
+// POST /api/bodovi/dodijeli — učitelj dodjeljuje bodove učeniku (npr. za volontiranje)
+router.post("/bodovi/dodijeli", prijavljeni, async (req: any, res) => {
+  if (!jeDjelatnik(req.korisnik)) return res.status(403).json({ greska: "Bodove dodjeljuju učitelji." });
+  const n = Number(req.body?.bodovi);
+  const ime = String(req.body?.ime || "").trim();
+  if (!Number.isInteger(n) || n < 1 || n > 100 || !ime) return res.status(400).json({ greska: "Neispravni podaci." });
+  try {
+    const { rows } = await pool.query(
+      `UPDATE users SET bodovi = bodovi + $1
+       WHERE school_id = $2 AND uloga = 'ucenik' AND (ime || ' ' || prezime) = $3
+       RETURNING id`,
+      [n, req.korisnik.schoolId, ime],
+    );
+    return res.json({ azurirano: rows.length });
+  } catch (err) {
+    logger.error(err, "Greška pri dodjeli bodova");
+    return res.status(500).json({ greska: "Interna greška servera." });
+  }
+});
+
+// GET /api/ljestvica — najboljih 50 u školi
+router.get("/ljestvica", prijavljeni, async (req: any, res) => {
+  try {
+    const lista = await db
+      .select({ id: usersTable.id, ime: usersTable.ime, prezime: usersTable.prezime, razred: usersTable.razred, bodovi: usersTable.bodovi, avatar: usersTable.avatar, uloga: usersTable.uloga })
+      .from(usersTable)
+      .where(and(eq(usersTable.schoolId, req.korisnik.schoolId), eq(usersTable.aktivan, true), eq(usersTable.uloga, "ucenik")))
+      .orderBy(desc(usersTable.bodovi))
+      .limit(50);
+    return res.json({ ljestvica: lista.filter(k => k.ime) });
+  } catch (err) {
+    logger.error(err, "Greška pri dohvatu ljestvice");
+    return res.status(500).json({ greska: "Interna greška servera." });
+  }
+});
+
+// POST /api/prihvati-uvjete — korisnik potvrđuje pravila i izjavu o privatnosti
+router.post("/prihvati-uvjete", prijavljeni, async (req: any, res) => {
+  try {
+    await pool.query(`UPDATE users SET prihvatio_uvjete = now() WHERE id = $1`, [req.korisnik.id]);
+    return res.json({ ok: true });
+  } catch (err) {
+    logger.error(err, "Greška pri prihvaćanju uvjeta");
+    return res.status(500).json({ greska: "Interna greška servera." });
+  }
+});
+
+export default router;

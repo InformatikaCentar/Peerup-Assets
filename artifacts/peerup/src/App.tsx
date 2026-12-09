@@ -62,6 +62,7 @@ function mapApiKorisnik(apiKorisnik) {
     opomene: 0,
     skolaNaziv: apiKorisnik.skolaNaziv || "",
     skolaId: apiKorisnik.skolaId || null,
+    prihvatioUvjete: !!apiKorisnik.prihvatioUvjete,
     sessionToken: "api-session",
     sessionYear: getSchoolYear(),
   };
@@ -900,6 +901,30 @@ function SadrzajRichPregled({ sadrzajRich, boja, bojaLight }) {
 }
 
 // ---- FILE PREVIEW MODAL ----
+// ── Datoteke i slike: spremaju se kao tekst (data URL) da ih vide svi u školi ──
+const MAX_DATOTEKA = 2.5 * 1024 * 1024;
+function procitajKaoDataUrl(file) {
+  return new Promise((ok, greska) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = greska; r.readAsDataURL(file); });
+}
+async function smanjiSliku(file, max = 1000, kvaliteta = 0.8) {
+  const izvor = await procitajKaoDataUrl(file);
+  const img = await new Promise((ok, greska) => { const i = new Image(); i.onload = () => ok(i); i.onerror = greska; i.src = izvor; });
+  const omjer = Math.min(1, max / Math.max(img.width, img.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(img.width * omjer); c.height = Math.round(img.height * omjer);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", kvaliteta);
+}
+async function pripremiDatoteku(file) {
+  if (file.type?.startsWith("image/")) {
+    const dataUrl = await smanjiSliku(file, 1400, 0.82);
+    return { name: file.name, type: "image/jpeg", size: Math.round(dataUrl.length * 0.75), dataUrl };
+  }
+  if (file.size > MAX_DATOTEKA) throw new Error("Datoteka je prevelika (najviše 2,5 MB).");
+  return { name: file.name, type: file.type, size: file.size, dataUrl: await procitajKaoDataUrl(file) };
+}
+const urlDatoteke = (d) => d?.dataUrl || (typeof Blob !== "undefined" && d instanceof Blob ? URL.createObjectURL(d) : "");
+
 function PregledDatotekeModal({ materijal, onClose }) {
   const [tekstSadrzaj, setTekstSadrzaj] = useState(null);
   const isImage = materijal.datoteka && materijal.datoteka.type && materijal.datoteka.type.startsWith("image/");
@@ -908,20 +933,22 @@ function PregledDatotekeModal({ materijal, onClose }) {
 
   useEffect(() => {
     if (isTekst) {
-      const reader = new FileReader();
-      reader.onload = e => setTekstSadrzaj(e.target.result);
-      reader.readAsText(materijal.datoteka);
+      if (materijal.datoteka?.dataUrl) {
+        fetch(materijal.datoteka.dataUrl).then(r => r.text()).then(setTekstSadrzaj).catch(() => {});
+      } else {
+        const reader = new FileReader();
+        reader.onload = e => setTekstSadrzaj(e.target.result);
+        reader.readAsText(materijal.datoteka);
+      }
     }
   }, [isTekst]);
 
   const handleDownload = () => {
     if (!materijal.datoteka) return;
-    const url = URL.createObjectURL(materijal.datoteka);
     const a = document.createElement("a");
-    a.href = url;
+    a.href = urlDatoteke(materijal.datoteka);
     a.download = materijal.datoteka.name;
     a.click();
-    URL.revokeObjectURL(url);
   };
 
   const boja = materijal.tip === "Umna mapa" ? C.plum : materijal.tip === "Sažetak" ? C.blue : C.teal;
@@ -959,14 +986,14 @@ function PregledDatotekeModal({ materijal, onClose }) {
             <div style={{ fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1, marginBottom:10 }}>👁 Pregled datoteke</div>
             {isImage && (
               <img
-                src={URL.createObjectURL(materijal.datoteka)}
+                src={urlDatoteke(materijal.datoteka)}
                 alt={materijal.datoteka.name}
                 style={{ width:"100%", borderRadius:10, marginBottom:12, maxHeight:320, objectFit:"contain", background:C.bgDeep }}
               />
             )}
             {isPdf && (
               <iframe
-                src={URL.createObjectURL(materijal.datoteka)}
+                src={urlDatoteke(materijal.datoteka)}
                 style={{ width:"100%", height:340, borderRadius:10, border:`1px solid ${C.cardBorder}`, marginBottom:12 }}
                 title="PDF pregled"
               />
@@ -1454,7 +1481,7 @@ function Biljeske({ korisnik, materijali, setMaterijali, addBodovi, onNotifikaci
                 : "Upiši bilješke, formule i primjere:\n\n1. Zakon inercije — ...\n\nFormule:\nF = m · a\n\nZadatak:\n..."}
               style={{ width:"100%", background:C.bgDeep, color:C.ink, border:`1px solid ${C.cardBorder}`, borderRadius:10, padding:"10px 12px", fontFamily:"'Inter', system-ui, sans-serif", fontSize:13, resize:"vertical", boxSizing:"border-box", marginBottom:12, outline:"none", lineHeight:1.6 }}
             />
-            <input ref={fileRef} type="file" accept="image/*,.pdf,.docx,.txt" style={{ display:"none" }} onChange={e=>{ if (e.target.files[0]) setNoviBiljezak(p=>({...p,datoteka:e.target.files[0]})); }} />
+            <input ref={fileRef} type="file" accept="image/*,.pdf,.docx,.txt" style={{ display:"none" }} onChange={async e=>{ const fl=e.target.files[0]; if(!fl) return; try { const d=await pripremiDatoteku(fl); setNoviBiljezak(p=>({...p,datoteka:d})); } catch(err) { alert(err.message || "Datoteku nije moguće učitati."); } }} />
             <button onClick={()=>fileRef.current?.click()} style={{ width:"100%", padding:14, borderRadius:10, border:`2px dashed ${noviBiljezak.datoteka?C.teal:C.cardBorder}`, background:noviBiljezak.datoteka?C.tealLight:C.bg, color:noviBiljezak.datoteka?C.teal:C.inkLight, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:13, cursor:"pointer", marginBottom:16 }}>
               {noviBiljezak.datoteka ? `📎 ${noviBiljezak.datoteka.name}` : "📎 Ili učitaj datoteku (slika, PDF...)"}
             </button>
@@ -1561,10 +1588,13 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
 
   const filtered = razmjena.filter(r=>filter==="Svi"||r.kat===filter);
 
-  const handleSlikeChange = (e) => {
-    const files = Array.from(e.target.files);
-    setNovaStvar(p=>({...p, slike:files}));
-    setSlika_urls(files.map(f => URL.createObjectURL(f)));
+  const handleSlikeChange = async (e) => {
+    const files = Array.from(e.target.files).slice(0, 4);
+    try {
+      const slike = await Promise.all(files.map(fl => smanjiSliku(fl, 900, 0.75)));
+      setNovaStvar(p=>({...p, slike}));
+      setSlika_urls(slike);
+    } catch { alert("Fotografije nije moguće učitati."); }
   };
 
   const potvrdiDonaciju = () => {
@@ -2286,8 +2316,9 @@ function Bodovi({ korisnik, izazovi, setIzazovi, ljestvica, addBodovi, onNotifik
   const sljedeca = getSljedecaRazina(korisnik.bodovi);
   const posto = sljedeca ? Math.round(((korisnik.bodovi - razina.min) / (sljedeca.min - razina.min)) * 100) : 100;
 
+  const jeGotov = (iz) => Array.isArray(iz.zavrsili) ? iz.zavrsili.includes(korisnik.id) : !!iz.gotovo;
   const oznaci = (id) => {
-    setIzazovi(prev=>prev.map(i=>i.id===id?{...i,gotovo:true}:i));
+    setIzazovi(prev=>prev.map(i=>i.id===id?{...i,gotovo:true,zavrsili:[...(i.zavrsili||[]).filter(x=>x!==korisnik.id), korisnik.id]}:i));
     const iz = izazovi.find(i=>i.id===id);
     if (iz) { addBodovi(iz.bodovi); onNotifikacija({ tekst:`⭐ Izazov završen! +${iz.bodovi} bodova`, boja:C.amber }); }
   };
@@ -2377,15 +2408,15 @@ function Bodovi({ korisnik, izazovi, setIzazovi, ljestvica, addBodovi, onNotifik
       </div>
       <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:24 }}>
         {izazovi.map(iz=>(
-          <div key={iz.id} style={{ background:iz.gotovo?C.greenLight:C.card, border:`1px solid ${iz.gotovo?C.green:C.cardBorder}`, borderRadius:10, padding:"12px 14px", display:"flex", alignItems:"center", gap:12 }}>
+          <div key={iz.id} style={{ background:jeGotov(iz)?C.greenLight:C.card, border:`1px solid ${jeGotov(iz)?C.green:C.cardBorder}`, borderRadius:10, padding:"12px 14px", display:"flex", alignItems:"center", gap:12 }}>
             <div style={{ fontSize:24 }}>{iz.ikona}</div>
             <div style={{ flex:1 }}>
-              <div style={{ fontWeight:600, fontSize:14, color:iz.gotovo?C.green:C.ink, fontFamily:"'Inter', system-ui, sans-serif" }}>{iz.naslov}</div>
+              <div style={{ fontWeight:600, fontSize:14, color:jeGotov(iz)?C.green:C.ink, fontFamily:"'Inter', system-ui, sans-serif" }}>{iz.naslov}</div>
               <div style={{ fontSize:11, color:C.inkLight, marginTop:2 }}>
                 {iz.kreirao && iz.kreirao!=="sustav" ? `Kreirao: ${iz.kreirao}` : "Tjedni izazov"}
               </div>
             </div>
-            {iz.gotovo ? (
+            {jeGotov(iz) ? (
               <Pill label={`+${iz.bodovi} ✓`} color={C.green} bg={C.greenLight} />
             ) : (
               <Btn label={`+${iz.bodovi} bod.`} small color="#f4b740" textColor="#4a3200" onClick={()=>oznaci(iz.id)} />
@@ -3617,26 +3648,32 @@ const NavIkona = ({ id, aktivna }) => {
 function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, setKodovi, skola = { naziv: SKOLA_NAZIV, grad: SKOLA_GRAD, mzoKod: "", oib: "" }, setSkola, onOdjava }) {
   const [aktTab, setAktTab] = useState("ucimo");
   const [ponude, setPonude] = useState(() => {
+    if (korisnik.sessionToken === "api-session") return [];
     try { const s = localStorage.getItem('peerup_ponude_v2'); return s ? JSON.parse(s) : DEMO_PONUDE; }
     catch { return DEMO_PONUDE; }
   });
   const [materijali, setMaterijali] = useState(() => {
+    if (korisnik.sessionToken === "api-session") return [];
     try { const s = localStorage.getItem('peerup_materijali'); return s ? JSON.parse(s) : DEMO_MATERIJALI; }
     catch { return DEMO_MATERIJALI; }
   });
   const [razmjena, setRazmjena] = useState(() => {
+    if (korisnik.sessionToken === "api-session") return [];
     try { const s = localStorage.getItem('peerup_razmjena'); return s ? JSON.parse(s) : DEMO_RAZMJENA; }
     catch { return DEMO_RAZMJENA; }
   });
   const [price, setPrice] = useState(() => {
+    if (korisnik.sessionToken === "api-session") return [];
     try { const s = localStorage.getItem('peerup_price'); return s ? JSON.parse(s) : DEMO_PRICE; }
     catch { return DEMO_PRICE; }
   });
   const [izazovi, setIzazovi] = useState(() => {
+    if (korisnik.sessionToken === "api-session") return [];
     try { const s = localStorage.getItem('peerup_izazovi'); return s ? JSON.parse(s) : INIT_IZAZOVI; }
     catch { return INIT_IZAZOVI; }
   });
   const [projekti, setProjekti] = useState(() => {
+    if (korisnik.sessionToken === "api-session") return [];
     try { const s = localStorage.getItem('peerup_projekti'); return s ? JSON.parse(s) : VOLONT_PROJEKTI; }
     catch { return VOLONT_PROJEKTI; }
   });
@@ -3702,12 +3739,12 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
       clearInterval(countdownRef.current);
     };
   }, []);
-  useEffect(() => { try { localStorage.setItem('peerup_ponude_v2',    JSON.stringify(ponude));    } catch {} }, [ponude]);
-  useEffect(() => { try { localStorage.setItem('peerup_materijali',JSON.stringify(materijali));} catch {} }, [materijali]);
-  useEffect(() => { try { localStorage.setItem('peerup_razmjena',  JSON.stringify(razmjena));  } catch {} }, [razmjena]);
-  useEffect(() => { try { localStorage.setItem('peerup_price',     JSON.stringify(price));     } catch {} }, [price]);
-  useEffect(() => { try { localStorage.setItem('peerup_izazovi',   JSON.stringify(izazovi));   } catch {} }, [izazovi]);
-  useEffect(() => { try { localStorage.setItem('peerup_projekti',  JSON.stringify(projekti));  } catch {} }, [projekti]);
+  useEffect(() => { if (korisnik.sessionToken === "api-session") return; try { localStorage.setItem('peerup_ponude_v2', JSON.stringify(ponude)); } catch {} }, [ponude]);
+  useEffect(() => { if (korisnik.sessionToken === "api-session") return; try { localStorage.setItem('peerup_materijali', JSON.stringify(materijali)); } catch {} }, [materijali]);
+  useEffect(() => { if (korisnik.sessionToken === "api-session") return; try { localStorage.setItem('peerup_razmjena', JSON.stringify(razmjena)); } catch {} }, [razmjena]);
+  useEffect(() => { if (korisnik.sessionToken === "api-session") return; try { localStorage.setItem('peerup_price', JSON.stringify(price)); } catch {} }, [price]);
+  useEffect(() => { if (korisnik.sessionToken === "api-session") return; try { localStorage.setItem('peerup_izazovi', JSON.stringify(izazovi)); } catch {} }, [izazovi]);
+  useEffect(() => { if (korisnik.sessionToken === "api-session") return; try { localStorage.setItem('peerup_projekti', JSON.stringify(projekti)); } catch {} }, [projekti]);
   const zmijeniPostavku = (key, val) => {
     const nove = { ...postavke, [key]: val };
     setPostavke(nove);
@@ -3739,11 +3776,88 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
     } catch { onOdjava(); }
   }, []);
 
+  /* ── Zajednički sadržaj škole: učitavanje i spremanje na poslužitelj (samo pravi korisnici) ── */
+  const jeApi = korisnik.sessionToken === "api-session";
+  const sinkPodaci = { ponude:[ponude,setPonude], materijali:[materijali,setMaterijali], razmjena:[razmjena,setRazmjena], price:[price,setPrice], izazovi:[izazovi,setIzazovi], projekti:[projekti,setProjekti] };
+  const zadnjeRef = useRef({});
+  const naCekanjuRef = useRef(0);
+  const [sadrzajUcitan, setSadrzajUcitan] = useState(!jeApi);
+  const [sinkGreska, setSinkGreska] = useState("");
+  const ucitajSadrzaj = async () => {
+    if (!jeApi || naCekanjuRef.current > 0) return;
+    const { ok, data } = await apiFetch("/sadrzaj");
+    if (!ok || naCekanjuRef.current > 0) return;
+    Object.entries(sinkPodaci).forEach(([vrsta, [, postavi]]) => {
+      const lista = Array.isArray(data?.[vrsta]) ? data[vrsta] : [];
+      const mapa = {};
+      lista.forEach(it => { mapa[String(it.id)] = JSON.stringify(it); });
+      zadnjeRef.current[vrsta] = mapa;
+      postavi(lista);
+    });
+    setSadrzajUcitan(true);
+  };
+  useEffect(() => {
+    if (!jeApi) return;
+    ucitajSadrzaj();
+    const iv = setInterval(ucitajSadrzaj, 20000);
+    const vidljivo = () => { if (!document.hidden) ucitajSadrzaj(); };
+    document.addEventListener("visibilitychange", vidljivo);
+    return () => { clearInterval(iv); document.removeEventListener("visibilitychange", vidljivo); };
+  }, []);
+  const posaljiPromjene = (vrsta, lista) => {
+    if (!jeApi || !sadrzajUcitan) return;
+    const stari = zadnjeRef.current[vrsta] || {};
+    const novi = {};
+    const zahtjevi = [];
+    lista.forEach(it => {
+      if (it == null || it.id == null) return;
+      const k = String(it.id), j = JSON.stringify(it);
+      novi[k] = j;
+      if (stari[k] !== j) zahtjevi.push(apiFetch(`/sadrzaj/${vrsta}/${encodeURIComponent(k)}`, { method:"PUT", body:{ podaci: JSON.parse(j) } }));
+    });
+    Object.keys(stari).forEach(k => { if (!(k in novi)) zahtjevi.push(apiFetch(`/sadrzaj/${vrsta}/${encodeURIComponent(k)}`, { method:"DELETE" })); });
+    zadnjeRef.current[vrsta] = novi;
+    if (!zahtjevi.length) return;
+    naCekanjuRef.current += 1;
+    Promise.all(zahtjevi).then(odg => {
+      const los = odg.find(o => !o.ok);
+      setSinkGreska(los ? (los.data?.greska || "Promjena nije spremljena. Provjeri internetsku vezu.") : "");
+    }).finally(() => { naCekanjuRef.current -= 1; });
+  };
+  useEffect(() => { posaljiPromjene("ponude", ponude); }, [ponude, sadrzajUcitan]);
+  useEffect(() => { posaljiPromjene("materijali", materijali); }, [materijali, sadrzajUcitan]);
+  useEffect(() => { posaljiPromjene("razmjena", razmjena); }, [razmjena, sadrzajUcitan]);
+  useEffect(() => { posaljiPromjene("price", price); }, [price, sadrzajUcitan]);
+  useEffect(() => { posaljiPromjene("izazovi", izazovi); }, [izazovi, sadrzajUcitan]);
+  useEffect(() => { posaljiPromjene("projekti", projekti); }, [projekti, sadrzajUcitan]);
+
+  /* Ljestvica škole s poslužitelja */
+  const [apiLjestvica, setApiLjestvica] = useState([]);
+  useEffect(() => {
+    if (!jeApi || aktTab !== "bodovi") return;
+    apiFetch("/ljestvica").then(({ ok, data }) => { if (ok) setApiLjestvica(data.ljestvica || []); });
+  }, [aktTab, korisnik.bodovi]);
+
   const addBodovi = (n) => {
+    if (jeApi) {
+      setKorisnik(prev => ({ ...prev, bodovi: prev.bodovi + n }));
+      apiFetch("/bodovi", { method:"POST", body:{ bodovi:n } }).then(({ ok, data }) => {
+        if (ok && typeof data.bodovi === "number") setKorisnik(prev => ({ ...prev, bodovi: data.bodovi }));
+      });
+      return;
+    }
     setKorisnik(prev => ({ ...prev, bodovi: prev.bodovi + n }));
     setClanovi(prev => prev.map(c => c.id === korisnik.id ? { ...c, bodovi: c.bodovi + n } : c));
   };
-  const ljestvica = useMemo(() => [...clanovi]
+  const ljestvica = useMemo(() => jeApi ? apiLjestvica.map((c, i) => ({
+      r: i+1, id: c.id,
+      ime: `${c.ime} ${(c.prezime || " ")[0]}.`,
+      razred: c.razred ? `${c.razred} r.` : '—',
+      bodovi: c.bodovi, avatar: c.avatar,
+      bed: i===0?'🥇':i===1?'🥈':i===2?'🥉':null,
+      sati: Math.max(0, Math.floor(c.bodovi/12)),
+      donacije: Math.max(0, Math.floor(c.bodovi/30)),
+    })) : [...clanovi]
     .filter(c => c.aktivan && !c.banan && c.uloga !== 'admin')
     .sort((a, b) => b.bodovi - a.bodovi)
     .map((c, i) => ({
@@ -3754,7 +3868,7 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
       bed: i===0?'🥇':i===1?'🥈':i===2?'🥉':null,
       sati: Math.max(0, Math.floor(c.bodovi/12)),
       donacije: Math.max(0, Math.floor(c.bodovi/30)),
-    })), [clanovi]);
+    })), [clanovi, apiLjestvica]);
   const onNotifikacija = (n) => setNotifikacije(prev => [...prev, {...n, procitana:false, id:Date.now()+Math.random()}]);
   const onProcitaj = (id) => setNotifikacije(prev => prev.map(n => n.id===id ? {...n, procitana:true} : n));
 
@@ -3837,6 +3951,15 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
 
       {/* Content */}
       <div style={{ flex:1, overflowY:"auto", paddingBottom:72, paddingTop:4, zoom:fontZoom }}>
+        {sinkGreska && (
+          <div role="alert" style={{ margin:"10px 16px 4px", background:C.roseLight, border:`1px solid ${C.rose}55`, color:C.ink, borderRadius:10, padding:"10px 12px", fontSize:13, display:"flex", gap:8, alignItems:"center" }}>
+            <span style={{ flex:1 }}>⚠ {sinkGreska}</span>
+            <button onClick={()=>setSinkGreska("")} aria-label="Zatvori" style={{ background:"none", border:"none", cursor:"pointer", color:C.inkMid, fontSize:14 }}>✕</button>
+          </div>
+        )}
+        {jeApi && !sadrzajUcitan && (
+          <div style={{ textAlign:"center", color:C.inkLight, fontSize:13, padding:"24px 0" }}>Učitavam objave škole…</div>
+        )}
         {aktTab==="ucimo"        && <UcimoZajedno korisnik={korisnik} ponude={ponude} setPonude={setPonude} onNotifikacija={onNotifikacija} addBodovi={addBodovi} />}
         {aktTab==="biljeske"     && <Biljeske korisnik={korisnik} materijali={materijali} setMaterijali={setMaterijali} addBodovi={addBodovi} onNotifikacija={onNotifikacija} />}
         {aktTab==="buvljak"      && <SkolskiBuvljak korisnik={korisnik} razmjena={razmjena} setRazmjena={setRazmjena} addBodovi={addBodovi} onNotifikacija={onNotifikacija} />}
@@ -3981,6 +4104,15 @@ export default function App() {
     try { localStorage.setItem('peerup_kodovi_v2', JSON.stringify(kodovi)); } catch {}
   }, [kodovi]);
 
+  // Prijava ostaje i nakon osvježavanja stranice (sesija je na poslužitelju)
+  const [provjeravamSesiju, setProvjeravamSesiju] = useState(!korisnik);
+  useEffect(() => {
+    if (korisnik) { setProvjeravamSesiju(false); return; }
+    apiFetch("/auth/me").then(({ ok, data }) => {
+      if (ok && data?.korisnik) setKorisnik(mapApiKorisnik(data.korisnik));
+    }).catch(() => {}).finally(() => setProvjeravamSesiju(false));
+  }, []);
+
   const odjava = async () => {
     try { localStorage.removeItem('peerup_session'); } catch {}
     await apiFetch("/auth/logout", { method: "POST" }).catch(() => {});
@@ -3991,6 +4123,7 @@ export default function App() {
   const resetToken = new URLSearchParams(window.location.search).get("reset");
   if (resetToken) return <EkranResetLozinke token={resetToken} onUspjeh={() => { window.history.replaceState({}, "", "/"); }} />;
 
+  if (!korisnik && provjeravamSesiju) return <div style={{ minHeight:"100vh", background:C.bg }} />;
   if (!korisnik) return <PrijavaSustav clanovi={clanovi} onPrijava={setKorisnik} skola={skola} setSkola={setSkola} />;
   return <GlavnaAplikacija korisnik={korisnik} setKorisnik={setKorisnik} clanovi={clanovi} setClanovi={setClanovi} kodovi={kodovi} setKodovi={setKodovi} skola={skola} setSkola={setSkola} onOdjava={odjava} />;
 }

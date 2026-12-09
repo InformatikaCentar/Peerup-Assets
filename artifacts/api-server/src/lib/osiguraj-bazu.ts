@@ -33,6 +33,19 @@ CREATE TABLE IF NOT EXISTS user_sessions (
   expire timestamp(6) NOT NULL
 );
 CREATE INDEX IF NOT EXISTS "IDX_user_sessions_expire" ON user_sessions (expire);
+CREATE TABLE IF NOT EXISTS sadrzaj (
+  id SERIAL PRIMARY KEY,
+  school_id integer NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  vrsta text NOT NULL,
+  kljuc text NOT NULL,
+  podaci jsonb NOT NULL,
+  autor_id integer REFERENCES users(id) ON DELETE SET NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (school_id, vrsta, kljuc)
+);
+CREATE INDEX IF NOT EXISTS "IDX_sadrzaj_skola_vrsta" ON sadrzaj (school_id, vrsta);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS prihvatio_uvjete timestamptz;
 CREATE TABLE IF NOT EXISTS password_reset_tokens (
   id SERIAL PRIMARY KEY,
   user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,

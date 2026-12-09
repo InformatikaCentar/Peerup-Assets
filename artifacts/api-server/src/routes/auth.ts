@@ -160,6 +160,7 @@ router.post("/register-school", async (req, res) => {
           firstLogin: false,
           aktivan: true,
           avatar: dbUloga === "ravnatelj" ? "🏛️" : "🛡️",
+          prihvatioUvjete: new Date(),
         })
         .returning();
 
@@ -184,6 +185,7 @@ router.post("/register-school", async (req, res) => {
         firstLogin: adminKorisnik.firstLogin,
         skolaNaziv: novaSkola.naziv,
         skolaId: novaSkola.id,
+        prihvatioUvjete: true,
       },
     });
   } catch (err) {
@@ -245,6 +247,7 @@ router.post("/login", async (req, res) => {
         firstLogin: korisnik.firstLogin,
         skolaNaziv: skola?.naziv ?? "",
         skolaId: korisnik.schoolId,
+        prihvatioUvjete: !!korisnik.prihvatioUvjete,
       },
     });
   } catch (err) {
@@ -319,6 +322,7 @@ router.post("/login-code", async (req, res) => {
           firstLogin: false,
           skolaNaziv: skola?.naziv ?? "",
           skolaId: azuriran.schoolId,
+          prihvatioUvjete: !!azuriran.prihvatioUvjete,
         },
       });
     }
@@ -346,6 +350,7 @@ router.post("/login-code", async (req, res) => {
         firstLogin: false,
         skolaNaziv: skola?.naziv ?? "",
         skolaId: korisnik.schoolId,
+        prihvatioUvjete: !!korisnik.prihvatioUvjete,
       },
     });
   } catch (err) {
@@ -399,6 +404,7 @@ router.get("/me", async (req, res) => {
         firstLogin: korisnik.firstLogin,
         skolaNaziv: skola?.naziv ?? "",
         skolaId: korisnik.schoolId,
+        prihvatioUvjete: !!korisnik.prihvatioUvjete,
       },
     });
   } catch (err) {

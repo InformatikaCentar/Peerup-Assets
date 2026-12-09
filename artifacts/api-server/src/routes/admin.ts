@@ -8,11 +8,22 @@ import { logger } from "../lib/logger";
 const router = Router();
 
 // Middleware: samo admin može pristupiti ovim rutama
-function requireAdmin(req: any, res: any, next: any) {
+// Samo prijavljeni administrator ili ravnatelj/ica ove škole
+async function requireAdmin(req: any, res: any, next: any) {
   if (!req.session?.userId) {
     return res.status(401).json({ greska: "Niste prijavljeni." });
   }
-  next();
+  try {
+    const [k] = await db.select({ uloga: usersTable.uloga, aktivan: usersTable.aktivan, schoolId: usersTable.schoolId })
+      .from(usersTable).where(eq(usersTable.id, req.session.userId)).limit(1);
+    if (!k || !k.aktivan || (k.uloga !== "admin" && k.uloga !== "ravnatelj") || k.schoolId !== req.session.schoolId) {
+      return res.status(403).json({ greska: "Nemate ovlasti za ovu akciju." });
+    }
+    next();
+  } catch (err) {
+    logger.error(err, "Greška pri provjeri ovlasti");
+    return res.status(500).json({ greska: "Interna greška servera." });
+  }
 }
 
 // Generira jedinstveni pristupni kod

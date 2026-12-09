@@ -63,7 +63,7 @@ app.use((_req, _res, next) => {
   osigurajBazu().then(() => next(), () => next());
 });
 
-app.use(express.json());
+app.use(express.json({ limit: "4mb" }));
 app.use(express.urlencoded({ extended: true }));
 
 app.use(
