@@ -59,6 +59,13 @@ CREATE TABLE IF NOT EXISTS sadrzaj_verzija (
   verzija bigint NOT NULL DEFAULT 0
 );
 UPDATE users SET bodovi = 0 WHERE uloga <> 'ucenik' AND bodovi <> 0;
+CREATE TABLE IF NOT EXISTS obavijesti (
+  id SERIAL PRIMARY KEY,
+  user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  tekst text NOT NULL,
+  procitana boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
 CREATE TABLE IF NOT EXISTS pozivni_kodovi (
   kod text PRIMARY KEY,
   napomena text,

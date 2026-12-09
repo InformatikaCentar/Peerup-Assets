@@ -38,9 +38,13 @@ const jeDjelatnik = (k: any) => ["admin", "ravnatelj", "ucitelj"].includes(k.ulo
 // GET /api/sadrzaj/verzija — samo broj verzije (vrlo brzo)
 router.get("/sadrzaj/verzija", prijavljeni, async (req: any, res) => {
   try {
-    const { rows } = await pool.query(`SELECT verzija FROM sadrzaj_verzija WHERE school_id = $1`, [req.korisnik.schoolId]);
+    const { rows } = await pool.query(
+      `SELECT (SELECT verzija FROM sadrzaj_verzija WHERE school_id = $1) AS verzija,
+              (SELECT count(*) FROM obavijesti WHERE user_id = $2 AND NOT procitana) AS obavijesti`,
+      [req.korisnik.schoolId, req.korisnik.id],
+    );
     res.setHeader("Cache-Control", "no-store");
-    return res.json({ verzija: Number(rows[0]?.verzija ?? 0) });
+    return res.json({ verzija: Number(rows[0]?.verzija ?? 0), obavijesti: Number(rows[0]?.obavijesti ?? 0) });
   } catch (err) {
     logger.error(err, "Greška pri provjeri verzije");
     return res.status(500).json({ greska: "Interna greška servera." });
@@ -99,7 +103,7 @@ router.delete("/sadrzaj/:vrsta/:kljuc", prijavljeni, async (req: any, res) => {
   if (!VRSTE.includes(vrsta)) return res.status(400).json({ greska: "Nepoznata vrsta sadržaja." });
   try {
     const { rows } = await pool.query(
-      `SELECT autor_id FROM sadrzaj WHERE school_id=$1 AND vrsta=$2 AND kljuc=$3`,
+      `SELECT autor_id, podaci FROM sadrzaj WHERE school_id=$1 AND vrsta=$2 AND kljuc=$3`,
       [req.korisnik.schoolId, vrsta, kljuc],
     );
     if (!rows.length) return res.json({ ok: true });
@@ -111,10 +115,19 @@ router.delete("/sadrzaj/:vrsta/:kljuc", prijavljeni, async (req: any, res) => {
     const bodoviZaObjavu: Record<string, number> = { ponude: 8, materijali: 12, razmjena: 10, price: 5 };
     const oduzmi = bodoviZaObjavu[vrsta];
     if (oduzmi && rows[0].autor_id && rows[0].autor_id !== req.korisnik.id) {
-      await pool.query(
-        `UPDATE users SET bodovi = GREATEST(0, bodovi - $1) WHERE id = $2 AND school_id = $3 AND uloga = 'ucenik'`,
+      const r = await pool.query(
+        `UPDATE users SET bodovi = GREATEST(0, bodovi - $1) WHERE id = $2 AND school_id = $3 AND uloga = 'ucenik' RETURNING id`,
         [oduzmi, rows[0].autor_id, req.korisnik.schoolId],
       );
+      if (r.rowCount) {
+        const p = rows[0].podaci || {};
+        const naziv = String((vrsta === "razmjena" ? p.predmet : vrsta === "price" ? p.naslov : (p.lekcija || p.predmet)) || "").slice(0, 60);
+        const gdje: Record<string, string> = { ponude: "Učimo zajedno", materijali: "Bilješke", razmjena: "Buvljak", price: "Priče" };
+        await pool.query(
+          `INSERT INTO obavijesti (user_id, tekst) VALUES ($1, $2)`,
+          [rows[0].autor_id, `Tvoja objava${naziv ? ` „${naziv}”` : ""} (${gdje[vrsta]}) uklonjena je zbog kršenja pravila. Oduzeto je ${oduzmi} bodova.`],
+        );
+      }
     }
     await povecajVerziju(req.korisnik.schoolId);
     return res.json({ ok: true });
@@ -224,6 +237,20 @@ router.put("/avatar", prijavljeni, async (req: any, res) => {
     return res.json({ avatar });
   } catch (err) {
     logger.error(err, "Greška pri spremanju avatara");
+    return res.status(500).json({ greska: "Interna greška servera." });
+  }
+});
+
+// GET /api/obavijesti — nepročitane obavijesti prijavljenog korisnika (nakon dohvaćanja označavaju se pročitanima)
+router.get("/obavijesti", prijavljeni, async (req: any, res) => {
+  try {
+    const { rows } = await pool.query(
+      `UPDATE obavijesti SET procitana = true WHERE user_id = $1 AND NOT procitana RETURNING id, tekst, created_at`,
+      [req.korisnik.id],
+    );
+    return res.json({ obavijesti: rows });
+  } catch (err) {
+    logger.error(err, "Greška pri dohvatu obavijesti");
     return res.status(500).json({ greska: "Interna greška servera." });
   }
 });

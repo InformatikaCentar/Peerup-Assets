@@ -4366,6 +4366,16 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
   const sadrzajUcitanRef = useRef(false);
   const [sinkGreska, setSinkGreska] = useState("");
   const verzijaRef = useRef(-1);
+  /* Obavijesti s poslužitelja (npr. uklonjena objava) */
+  const [serverObavijesti, setServerObavijesti] = useState([]);
+  const dohvatiObavijesti = async () => {
+    const { ok, data } = await apiFetch("/obavijesti");
+    if (!ok || !data?.obavijesti?.length) return;
+    setServerObavijesti(prev => [...prev, ...data.obavijesti]);
+    data.obavijesti.forEach(o => onNotifikacija({ tekst:`⚠️ ${o.tekst}`, boja:C.rose }));
+    apiFetch("/auth/me").then(({ ok, data:d }) => { if (ok && d?.korisnik) setKorisnik(prev => ({ ...prev, bodovi: d.korisnik.bodovi })); });
+  };
+  useEffect(() => { if (jeApi) dohvatiObavijesti(); }, []);
   const [osvjezavam, setOsvjezavam] = useState(false);
   const [zadnjeOsvjezeno, setZadnjeOsvjezeno] = useState(null);
   const ucitajSadrzaj = async (prisilno = false) => {
@@ -4373,6 +4383,7 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
     if (!prisilno && sadrzajUcitanRef.current && typeof document !== "undefined" && document.hidden) return; // ne osvježava dok je aplikacija u pozadini
     if (!prisilno && sadrzajUcitanRef.current) {
       const v = await apiFetch("/sadrzaj/verzija");
+      if (v.ok && v.data?.obavijesti > 0) dohvatiObavijesti();
       if (v.ok && v.data?.verzija === verzijaRef.current) { setZadnjeOsvjezeno(new Date()); return; }
     }
     const { ok, data } = await apiFetch("/sadrzaj");
@@ -4523,6 +4534,19 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
   if (jeApi && !korisnik.prihvatioUvjete) return <PrihvatiUvjete korisnik={korisnik} onPrihvaceno={()=>setKorisnik(prev=>({ ...prev, prihvatioUvjete:true }))} />;
   return (
     <div style={{ minHeight:"100vh", background:C.bg, fontFamily:"'Inter', system-ui, sans-serif", maxWidth:maxSirina, margin:"0 auto", display:"flex", flexDirection:"column", transition:"max-width 0.3s ease" }}>
+      {serverObavijesti.length > 0 && (
+        <div style={{ position:"fixed", inset:0, background:"#1a161288", zIndex:4500, display:"flex", alignItems:"center", justifyContent:"center", padding:20 }}>
+          <div style={{ background:C.card, borderRadius:14, padding:20, width:"100%", maxWidth:380, border:`1px solid ${C.cardBorder}` }}>
+            <div style={{ fontSize:30, textAlign:"center", marginBottom:6 }}>⚠️</div>
+            <h3 style={{ margin:"0 0 12px", textAlign:"center", color:C.ink, fontSize:18, fontWeight:700 }}>Obavijest</h3>
+            {serverObavijesti.map(o => (
+              <p key={o.id} style={{ margin:"0 0 10px", fontSize:14, color:C.inkMid, lineHeight:1.55 }}>{o.tekst}</p>
+            ))}
+            <p style={{ margin:"0 0 14px", fontSize:12.5, color:C.inkLight, lineHeight:1.5 }}>Pravila korištenja možeš pročitati u Postavkama. Ako misliš da je došlo do pogreške, javi se svom učitelju ili administratoru škole.</p>
+            <Btn label="U redu" color={C.teal} full onClick={()=>setServerObavijesti([])} />
+          </div>
+        </div>
+      )}
       {povlacenje > 0 && (
         <div style={{ position:"fixed", top: povlacenje - 40, left:0, right:0, display:"flex", justifyContent:"center", zIndex:3000, pointerEvents:"none" }}>
           <div style={{ width:36, height:36, borderRadius:"50%", background:C.card, boxShadow:"0 2px 10px #0002", display:"flex", alignItems:"center", justifyContent:"center", color:C.teal, fontSize:18, fontWeight:700, transform:`rotate(${povlacenje * 4}deg)`, animation: povlacenje >= 60 ? "peerupVrti 0.8s linear infinite" : "none" }}>↻</div>
