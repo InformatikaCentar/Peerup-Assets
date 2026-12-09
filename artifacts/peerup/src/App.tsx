@@ -3182,7 +3182,7 @@ function EkranPrijava({ onUspjeh, onNatrag }) {
           {/* ── S kodom: unos koda (korak 1) ── */}
           {tab==="kod" && !prviLogin && (
             <>
-              <FInp label="Pristupni kod" value={kod} onChange={e=>setKod(e.target.value)} placeholder="npr. UCE-7-01" icon="🪪" onKeyDown={e=>e.key==="Enter"&&kod&&prijavaKodom()} />
+              <FInp label="Pristupni kod" value={kod} onChange={e=>setKod(e.target.value)} placeholder="npr. UCE-7-K7M2QX" icon="🪪" onKeyDown={e=>e.key==="Enter"&&kod&&prijavaKodom()} />
               <p style={{ margin:"0 0 14px", fontSize:12, color:C.inkLight }}>Kod dobivaš od administratora škole. Upiši ga i prijavi se.</p>
               {greska && <div style={{ background:C.redLight, border:`1.5px solid ${C.red}44`, borderRadius:10, padding:"10px 12px", marginBottom:14 }}><p style={{ margin:0, color:C.red, fontSize:13, fontWeight:700 }}>⚠ {greska}</p></div>}
               <Btn label={ucitavam ? "Provjeravam..." : "Prijavi se →"} color={C.teal} full disabled={!kod||ucitavam} onClick={prijavaKodom} />
@@ -3282,7 +3282,7 @@ function EkranRegistracija({ onUspjeh, onNatrag }) {
         <Card>
           {korak===1 && (
             <>
-              <FInp label="Pristupni kod" value={kod} onChange={e=>setKod(e.target.value)} placeholder="npr. UCE-5-01" icon="🪪" onKeyDown={e=>e.key==="Enter"&&kod&&provjeriKod()} />
+              <FInp label="Pristupni kod" value={kod} onChange={e=>setKod(e.target.value)} placeholder="npr. UCE-5-K7M2QX" icon="🪪" onKeyDown={e=>e.key==="Enter"&&kod&&provjeriKod()} />
               <div style={{ background:C.amberLight, border:`1.5px solid ${C.amber}44`, borderRadius:10, padding:"10px 12px", marginBottom:14 }}>
                 <p style={{ margin:0, fontSize:12, color:C.amber, fontWeight:700 }}>💡 Kod dobivaš od administratora škole. Svaki kod se koristi samo jednom za postavljanje profila.</p>
               </div>
