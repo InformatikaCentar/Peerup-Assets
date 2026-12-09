@@ -3292,6 +3292,8 @@ function EkranRegistracijaSkole({ setSkola, onUspjeh, onNatrag }) {
   const [greska, setGreska]     = useState("");
   const [ucitavam, setUcitavam] = useState(false);
   const [gotovo, setGotovo]     = useState(false);
+  const [prihvaceno, setPrihvaceno] = useState(false);
+  const [pokaziPravila, setPokaziPravila] = useState(false);
 
   const formatSifraSkole = (raw) => {
     const d = raw.replace(/\D/g, "").slice(0, 8);
@@ -3418,9 +3420,13 @@ function EkranRegistracijaSkole({ setSkola, onUspjeh, onNatrag }) {
             <FInp label="Lozinka" type="password" value={loz} onChange={e=>setLoz(e.target.value)} placeholder="Min. 8 znakova" icon="🔒" />
             <FInp label="Potvrda lozinke" type="password" value={loz2} onChange={e=>setLoz2(e.target.value)} placeholder="Ponovi lozinku" icon="🔒" error={loz2&&loz!==loz2?"Lozinke se ne podudaraju":""} />
 
-            <p style={{ fontSize:12, color:C.inkLight, lineHeight:1.5, margin:"0 0 10px" }}>Registracijom škola prihvaća pravila korištenja i izjavu o privatnosti te potvrđuje da će o korištenju PeerUp-a obavijestiti učenike i roditelje.</p>
+            <label style={{ display:"flex", gap:10, alignItems:"flex-start", fontSize:12.5, color:C.inkMid, lineHeight:1.5, margin:"0 0 12px", cursor:"pointer" }}>
+              <input type="checkbox" checked={prihvaceno} onChange={e=>setPrihvaceno(e.target.checked)} style={{ marginTop:3, width:16, height:16, accentColor:C.teal, flexShrink:0 }} />
+              <span>U ime škole prihvaćam <button type="button" onClick={e=>{ e.preventDefault(); setPokaziPravila(true); }} style={{ background:"none", border:"none", padding:0, color:C.teal, fontWeight:700, cursor:"pointer", fontSize:"inherit", fontFamily:"inherit", textDecoration:"underline" }}>pravila korištenja i izjavu o privatnosti</button> te potvrđujem da će škola o korištenju PeerUp-a obavijestiti učenike i roditelje.</span>
+            </label>
+            {pokaziPravila && <PrivatnostModal onClose={()=>setPokaziPravila(false)} />}
             {greska && <p style={{ color:C.red, fontSize:13, fontWeight:600, marginBottom:10 }}>⚠ {greska}</p>}
-            <Btn label={ucitavam ? "Registriram..." : "Registriraj →"} color={C.teal} full disabled={!ime||!prezime||!adminEmail||!loz||!loz2||ucitavam} onClick={registriraj} />
+            <Btn label={ucitavam ? "Registriram..." : "Registriraj →"} color={C.teal} full disabled={!ime||!prezime||!adminEmail||!loz||!loz2||!prihvaceno||ucitavam} onClick={registriraj} />
           </Card>
         )}
       </div>
