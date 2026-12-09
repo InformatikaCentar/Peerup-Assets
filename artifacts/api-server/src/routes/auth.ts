@@ -32,49 +32,97 @@ router.post("/register-school", async (req, res) => {
       return res.status(400).json({ greska: "Lozinka mora imati najmanje 8 znakova." });
     }
 
+    const cistiOib = oib.trim();
+    const cistaSifra = sifra_skole.trim();
+    const cistiEmail = admin_email.trim().toLowerCase();
+
+    // Provjera je li email već u upotrebi
+    const [postojeciEmail] = await db
+      .select({ id: usersTable.id })
+      .from(usersTable)
+      .where(eq(usersTable.email, cistiEmail))
+      .limit(1);
+    if (postojeciEmail) {
+      return res.status(409).json({ greska: "Ova email adresa već je u upotrebi. Prijavite se ili upotrijebite drugu adresu." });
+    }
+
     // Provjera je li škola već registrirana
     const [postojecaSkola] = await db
       .select()
       .from(schoolsTable)
-      .where(eq(schoolsTable.oib, oib.trim()))
+      .where(eq(schoolsTable.oib, cistiOib))
       .limit(1);
 
+    let napustenaSkolaId: number | null = null;
     if (postojecaSkola) {
-      return res.status(409).json({ greska: "Ova škola je već registrirana u sustavu." });
+      // Ako je škola ostala bez ijednog korisnika (prekinuta ranija registracija), dopusti ponovnu registraciju
+      const [nekiKorisnik] = await db
+        .select({ id: usersTable.id })
+        .from(usersTable)
+        .where(eq(usersTable.schoolId, postojecaSkola.id))
+        .limit(1);
+      if (nekiKorisnik) {
+        return res.status(409).json({ greska: "Ova škola je već registrirana. Prijavite se kao administrator." });
+      }
+      napustenaSkolaId = postojecaSkola.id;
     }
-
-    // Kreiranje škole s korisničkim podatcima
-    const [novaSkola] = await db
-      .insert(schoolsTable)
-      .values({
-        oib: oib.trim(),
-        sifraSkole: sifra_skole.trim(),
-        naziv: naziv_skole.trim(),
-        verified: true,
-      })
-      .returning();
 
     // Hash lozinke
     const passwordHash = await bcrypt.hash(admin_password, 12);
-
-    // Kreiranje admin korisnika
-    const adminKod = `ADM-${sifra_skole.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6)}`;
     const dbUloga = (uloga_prikaz === "ravnatelj") ? "ravnatelj" : "admin";
-    const [adminKorisnik] = await db
-      .insert(usersTable)
-      .values({
-        schoolId: novaSkola.id,
-        uloga: dbUloga,
-        email: admin_email.trim().toLowerCase(),
-        passwordHash,
-        kod: adminKod,
-        ime: admin_ime.trim(),
-        prezime: admin_prezime.trim(),
-        firstLogin: false,
-        aktivan: true,
-        avatar: dbUloga === "ravnatelj" ? "🏛️" : "🛡️",
-      })
-      .returning();
+
+    // Jedinstveni administratorski kod (cijela šifra škole + po potrebi nastavak)
+    const kodBaza = `ADM-${cistaSifra.replace(/[^0-9]/g, "")}`;
+    let adminKod = kodBaza;
+    for (let i = 2; i < 100; i++) {
+      const [zauzet] = await db
+        .select({ id: usersTable.id })
+        .from(usersTable)
+        .where(eq(usersTable.kod, adminKod))
+        .limit(1);
+      if (!zauzet) break;
+      adminKod = `${kodBaza}-${i}`;
+    }
+
+    // Škola i administrator spremaju se zajedno — ako jedno ne uspije, ne sprema se ništa
+    const { novaSkola, adminKorisnik } = await db.transaction(async (tx) => {
+      let skola;
+      if (napustenaSkolaId !== null) {
+        [skola] = await tx
+          .update(schoolsTable)
+          .set({ sifraSkole: cistaSifra, naziv: naziv_skole.trim(), verified: true })
+          .where(eq(schoolsTable.id, napustenaSkolaId))
+          .returning();
+      } else {
+        [skola] = await tx
+          .insert(schoolsTable)
+          .values({
+            oib: cistiOib,
+            sifraSkole: cistaSifra,
+            naziv: naziv_skole.trim(),
+            verified: true,
+          })
+          .returning();
+      }
+
+      const [admin] = await tx
+        .insert(usersTable)
+        .values({
+          schoolId: skola.id,
+          uloga: dbUloga,
+          email: cistiEmail,
+          passwordHash,
+          kod: adminKod,
+          ime: admin_ime.trim(),
+          prezime: admin_prezime.trim(),
+          firstLogin: false,
+          aktivan: true,
+          avatar: dbUloga === "ravnatelj" ? "🏛️" : "🛡️",
+        })
+        .returning();
+
+      return { novaSkola: skola, adminKorisnik: admin };
+    });
 
     req.session.userId = adminKorisnik.id;
     req.session.schoolId = novaSkola.id;
