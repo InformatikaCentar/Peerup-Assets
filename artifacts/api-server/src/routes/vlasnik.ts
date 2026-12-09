@@ -53,6 +53,19 @@ router.get("/vlasnik/kodovi", samoVlasnik, async (_req, res) => {
   res.json({ kodovi: rows, ukupno: { skole: Number(z[0].skole), korisnici: Number(z[0].korisnici) } });
 });
 
+router.get("/vlasnik/skole", samoVlasnik, async (_req, res) => {
+  const { rows } = await pool.query(
+    `SELECT s.id, s.naziv, s.sifra_skole, s.created_at,
+            (SELECT count(*) FROM users u WHERE u.school_id = s.id AND u.aktivan) AS korisnika,
+            (SELECT string_agg(u.email, ', ') FROM users u WHERE u.school_id = s.id AND u.uloga IN ('admin','ravnatelj')) AS administratori,
+            (SELECT p.kod FROM pozivni_kodovi p WHERE p.iskoristen_skola_id = s.id LIMIT 1) AS pozivni_kod
+       FROM schools s
+      WHERE EXISTS (SELECT 1 FROM users u WHERE u.school_id = s.id)
+      ORDER BY s.created_at`,
+  );
+  res.json({ skole: rows });
+});
+
 router.post("/vlasnik/kodovi", samoVlasnik, async (req, res) => {
   const napomena = String(req.body?.napomena || "").trim().slice(0, 120) || null;
   for (let i = 0; i < 5; i++) {

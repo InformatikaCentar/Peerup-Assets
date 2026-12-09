@@ -2787,7 +2787,11 @@ function PilotKodovi() {
   const [napomena, setNapomena] = useState("");
   const [kopiran, setKopiran] = useState("");
   const [radim, setRadim] = useState(false);
-  const ucitaj = async () => { const { ok, data } = await apiFetch("/vlasnik/kodovi"); if (ok) setPodaci(data); };
+  const [skole, setSkole] = useState([]);
+  const ucitaj = async () => {
+    const { ok, data } = await apiFetch("/vlasnik/kodovi"); if (ok) setPodaci(data);
+    const s = await apiFetch("/vlasnik/skole"); if (s.ok) setSkole(s.data.skole || []);
+  };
   useEffect(() => { ucitaj(); }, []);
   const stvori = async () => {
     setRadim(true);
@@ -2814,6 +2818,16 @@ function PilotKodovi() {
           <div key={l} style={{ background:C.card, border:`1px solid ${C.cardBorder}`, borderRadius:10, padding:"10px 8px", textAlign:"center" }}>
             <div style={{ fontSize:20, fontWeight:700, color:C.teal }}>{v}</div>
             <div style={{ fontSize:11, color:C.inkLight, fontWeight:600 }}>{l}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{ fontSize:12, fontWeight:700, color:C.inkMid, letterSpacing:0.6, margin:"0 0 8px" }}>REGISTRIRANE ŠKOLE</div>
+      <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:18 }}>
+        {skole.map(s=>(
+          <div key={s.id} style={{ background:C.card, border:`1px solid ${C.cardBorder}`, borderRadius:10, padding:"10px 12px" }}>
+            <div style={{ fontWeight:700, fontSize:14, color:C.ink }}>🏫 {s.naziv}</div>
+            <div style={{ fontSize:12, color:C.inkMid, marginTop:2 }}>Šifra {s.sifra_skole} · registrirana {new Date(s.created_at).toLocaleDateString("hr-HR")} · {s.korisnika} korisnika</div>
+            <div style={{ fontSize:12, color:C.inkLight, marginTop:2, wordBreak:"break-all" }}>Administrator: {s.administratori || "—"}{s.pozivni_kod ? ` · kod ${s.pozivni_kod}` : ""}</div>
           </div>
         ))}
       </div>
