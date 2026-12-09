@@ -3384,7 +3384,7 @@ function EkranRegistracijaSkole({ setSkola, onUspjeh, onNatrag }) {
           <Card>
             {trebaKod && (<>
               <div style={{ background:C.tealLight, borderRadius:10, padding:"10px 12px", marginBottom:12 }}>
-                <p style={{ margin:0, fontSize:12.5, color:C.ink, lineHeight:1.5 }}>🌱 PeerUp je u <strong>pilot fazi</strong> pa je registracija škole moguća uz pozivni kod. Ako ga nemaš, javi se autorici aplikacije{kontakt ? <>: <a href={`mailto:${kontakt}?subject=${encodeURIComponent("PeerUp – pozivni kod")}`} style={{ color:C.teal, fontWeight:700, wordBreak:"break-all" }}>{kontakt}</a></> : "."}</p>
+                <p style={{ margin:0, fontSize:12.5, color:C.ink, lineHeight:1.5 }}>🌱 PeerUp je u <strong>pilot fazi</strong> pa je registracija škole moguća uz pozivni kod. Ako ga nemaš, javi se autorici aplikacije{kontakt ? <>:<br /><a href={`mailto:${kontakt}?subject=${encodeURIComponent("PeerUp – pozivni kod")}`} style={{ color:C.teal, fontWeight:700, whiteSpace:"nowrap" }}>{kontakt}</a></> : "."}</p>
               </div>
               <FInp label="Pozivni kod" value={pozivniKod} onChange={e=>setPozivniKod(e.target.value.toUpperCase().replace(/\s/g,""))} placeholder="PILOT-XXXXXX" icon="🎟️" maxLength={12} />
             </>)}
