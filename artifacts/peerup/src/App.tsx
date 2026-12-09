@@ -480,12 +480,14 @@ const INIT_IZAZOVI = [
   { id:5, naslov:"Rezerviraj termin instrukcija",   bodovi:5,  ikona:"📅", gotovo:false, kreirao:"sustav" },
 ];
 
+// Demo aktivnosti uvijek su nekoliko radnih dana unaprijed
+const demoDatum = (dana) => { const d = new Date(); let n = 0; while (n < dana) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) n++; } return d.toISOString().slice(0, 10); };
 const VOLONT_PROJEKTI = [
-  { id:1, naslov:"Pomoć u čitanju – 1. razred",   opis:"Pomaži prvašićima da vježbaju čitanje 2x tjedno po 30 min.", ikona:"📖", mjesta:3, prijavljeni:["Luka M.","Ana K."], bodovi:25, organizator:"Učiteljica Petra", datum:"2026-06-10", vrijemeOd:"09:00", vrijemeDo:"10:00", dolaznost:{"Luka M.":true,"Ana K.":false}, nagrade:{} },
-  { id:2, naslov:"Školski vrt – sadnja i njega",  opis:"Zalijevaj i brini za školski vrt. Upiši se za jedan dan tjedno.", ikona:"🌱", mjesta:5, prijavljeni:["Tin B."], bodovi:20, organizator:"Ravnateljica Tina Bošković Sertić", datum:"2026-06-12", vrijemeOd:"11:00", vrijemeDo:"12:30", dolaznost:{"Tin B.":false}, nagrade:{} },
-  { id:3, naslov:"IT pomoć starijim učiteljima",  opis:"Pomozi učiteljima oko računala, tableta i e-dnevnika.", ikona:"💻", mjesta:2, prijavljeni:[], bodovi:20, organizator:"Učiteljica Ivana", datum:"2026-06-15", vrijemeOd:"13:00", vrijemeDo:"14:00", dolaznost:{}, nagrade:{} },
-  { id:4, naslov:"Zidne novine – uređivanje",     opis:"Svaki tjedan obnoviti oglasnu ploču i zidne novine škole.", ikona:"📰", mjesta:4, prijavljeni:["Sara P."], bodovi:15, organizator:"Učiteljica Petra", datum:"2026-06-11", vrijemeOd:"12:00", vrijemeDo:"13:00", dolaznost:{"Sara P.":false}, nagrade:{} },
-  { id:5, naslov:"Prikupljanje igračaka za bolnicu", opis:"Organiziraj prikupljanje igračaka za djecu u bolnici.", ikona:"🧸", mjesta:6, prijavljeni:["Mia L.","Filip G.","Ana K."], bodovi:30, organizator:"Ravnateljica Tina Bošković Sertić", datum:"2026-06-20", vrijemeOd:"10:00", vrijemeDo:"12:00", dolaznost:{"Mia L.":false,"Filip G.":false,"Ana K.":false}, nagrade:{} },
+  { id:1, naslov:"Pomoć u čitanju – 1. razred",   opis:"Pomaži prvašićima da vježbaju čitanje 2x tjedno po 30 min.", ikona:"📖", mjesta:3, prijavljeni:["Luka M.","Ana K."], bodovi:25, organizator:"Učiteljica Petra", datum:demoDatum(3), vrijemeOd:"09:00", vrijemeDo:"10:00", dolaznost:{"Luka M.":true,"Ana K.":false}, nagrade:{} },
+  { id:2, naslov:"Školski vrt – sadnja i njega",  opis:"Zalijevaj i brini za školski vrt. Upiši se za jedan dan tjedno.", ikona:"🌱", mjesta:5, prijavljeni:["Tin B."], bodovi:20, organizator:"Ravnateljica Tina Bošković Sertić", datum:demoDatum(5), vrijemeOd:"11:00", vrijemeDo:"12:30", dolaznost:{"Tin B.":false}, nagrade:{} },
+  { id:3, naslov:"IT pomoć starijim učiteljima",  opis:"Pomozi učiteljima oko računala, tableta i e-dnevnika.", ikona:"💻", mjesta:2, prijavljeni:[], bodovi:20, organizator:"Učiteljica Ivana", datum:demoDatum(9), vrijemeOd:"13:00", vrijemeDo:"14:00", dolaznost:{}, nagrade:{} },
+  { id:4, naslov:"Zidne novine – uređivanje",     opis:"Svaki tjedan obnoviti oglasnu ploču i zidne novine škole.", ikona:"📰", mjesta:4, prijavljeni:["Sara P."], bodovi:15, organizator:"Učiteljica Petra", datum:demoDatum(4), vrijemeOd:"12:00", vrijemeDo:"13:00", dolaznost:{"Sara P.":false}, nagrade:{} },
+  { id:5, naslov:"Prikupljanje igračaka za bolnicu", opis:"Organiziraj prikupljanje igračaka za djecu u bolnici.", ikona:"🧸", mjesta:6, prijavljeni:["Mia L.","Filip G.","Ana K."], bodovi:30, organizator:"Ravnateljica Tina Bošković Sertić", datum:demoDatum(12), vrijemeOd:"10:00", vrijemeDo:"12:00", dolaznost:{"Mia L.":false,"Filip G.":false,"Ana K.":false}, nagrade:{} },
 ];
 
 // ---- REUSABLE COMPONENTS ----
@@ -2218,6 +2220,7 @@ function Volontiranje({ korisnik, addBodovi, onNotifikacija, projekti = [], setP
   const odjaviSe = (id) => {
     const p = projekti.find(pp=>pp.id===id);
     if (!p) return;
+    if (!window.confirm(`Odjaviti se s aktivnosti "${p.naslov}"? Mjesto će se osloboditi za druge.`)) return;
     setProjekti(prev=>prev.map(pp=>pp.id===id?{
       ...pp,
       prijavljeni:pp.prijavljeni.filter(ime=>ime!==mojeIme),
@@ -2435,7 +2438,12 @@ function Volontiranje({ korisnik, addBodovi, onNotifikacija, projekti = [], setP
                   {jeUcitelj ? (
                     <Btn label={`📋 Evidencija (${p.prijavljeni.length})`} small color={p.prijavljeni.length>0?C.teal:C.inkLight} onClick={()=>setEvidencijaId(p.id)} />
                   ) : vecPrijavljen ? (
-                    <Pill label="✅ Prijavljen/a" color={C.green} bg={C.greenLight} />
+                    <div style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:4 }}>
+                      <Pill label="✅ Prijavljen/a" color={C.green} bg={C.greenLight} />
+                      {!p.dolaznost?.[mojeIme] && !p.nagrade?.[mojeIme] && mozeSeoOdjaviti(p) && (
+                        <button onClick={()=>odjaviSe(p.id)} style={{ background:"none", border:"none", padding:0, color:C.rose, fontSize:12, fontWeight:600, cursor:"pointer", textDecoration:"underline", fontFamily:"'Inter', system-ui, sans-serif" }}>Odjavi se</button>
+                      )}
+                    </div>
                   ) : slobodnoMjesta > 0 ? (
                     <Btn label="Prijavi se" small color={C.teal} textColor={C.card} onClick={()=>prijavi(p.id)} />
                   ) : (
