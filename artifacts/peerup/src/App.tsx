@@ -235,20 +235,24 @@ const KVIZ_BANKA = {
 };
 
 const INIT_CLANOVI = [
-  { id:1,  ime:"Marko",   prezime:"Horvat",   uloga:"admin",   razred:null, predmeti:[],                     aktivan:true,  kod:"ADMIN001", lozinka:"admin123", avatar:"👨‍💼", bodovi:0,   pokusaji:0, zakljucan:false, banan:false, opomene:0 },
-  { id:2,  ime:"Ivana",   prezime:"Kovač",    uloga:"ucitelj", razred:null, predmeti:["Matematika","Fizika"], aktivan:true,  kod:"UCT-MAT1", lozinka:"ucit123",  avatar:"👩‍🏫", bodovi:0,   pokusaji:0, zakljucan:false, banan:false, opomene:0 },
-  { id:3,  ime:"Petra",   prezime:"Novak",    uloga:"ucitelj", razred:null, predmeti:["Hrvatski","Likovna"],  aktivan:true,  kod:"UCT-HRV1", lozinka:"ucit456",  avatar:"👩‍🏫", bodovi:0,   pokusaji:0, zakljucan:false, banan:false, opomene:0 },
-  { id:5,  ime:"Luka",    prezime:"Marić",    uloga:"ucenik",  razred:"7.", predmeti:[],                     aktivan:true,  kod:"UCE-7-01", lozinka:"luka2024", avatar:"🧑‍🎓", bodovi:142, pokusaji:0, zakljucan:false, banan:false, opomene:0 },
-  { id:6,  ime:"Ana",     prezime:"Kolar",    uloga:"ucenik",  razred:"5.", predmeti:[],                     aktivan:true,  kod:"UCE-5-01", lozinka:"ana2024",  avatar:"👩‍🎓", bodovi:98,  pokusaji:0, zakljucan:false, banan:false, opomene:0 },
-  { id:7,  ime:"Tin",     prezime:"Babić",    uloga:"ucenik",  razred:"8.", predmeti:[],                     aktivan:true,  kod:"UCE-8-01", lozinka:"tin2024",  avatar:"🧑",   bodovi:210, pokusaji:0, zakljucan:false, banan:false, opomene:0 },
-  { id:8,  ime:"Sara",    prezime:"Petrić",   uloga:"ucenik",  razred:"3.", predmeti:[],                     aktivan:true,  kod:"UCE-3-01", lozinka:"sara2024", avatar:"👧",   bodovi:55,  pokusaji:0, zakljucan:false, banan:false, opomene:0 },
-  { id:9,  ime:"Mia",     prezime:"Lučić",    uloga:"ucenik",  razred:"6.", predmeti:[],                     aktivan:false, kod:"UCE-6-01", lozinka:"mia2024",  avatar:"👩",   bodovi:74,  pokusaji:0, zakljucan:false, banan:false, opomene:0 },
+  { id:1,  ime:"Marko",   prezime:"Horvat",   uloga:"admin",   razred:null, predmeti:[],                     aktivan:true,  kod:"ADM-08001501", lozinka:"admin123", avatar:"👨‍💼", bodovi:0,   pokusaji:0, zakljucan:false, banan:false, opomene:0 },
+  { id:2,  ime:"Ivana",   prezime:"Kovač",    uloga:"ucitelj", razred:null, predmeti:["Matematika","Fizika"], aktivan:true,  kod:"UCT-R7KM4P", lozinka:"ucit123",  avatar:"👩‍🏫", bodovi:0,   pokusaji:0, zakljucan:false, banan:false, opomene:0 },
+  { id:3,  ime:"Petra",   prezime:"Novak",    uloga:"ucitelj", razred:null, predmeti:["Hrvatski","Likovna"],  aktivan:true,  kod:"UCT-W3QX8N", lozinka:"ucit456",  avatar:"👩‍🏫", bodovi:0,   pokusaji:0, zakljucan:false, banan:false, opomene:0 },
+  { id:5,  ime:"Luka",    prezime:"Marić",    uloga:"ucenik",  razred:"7.", predmeti:[],                     aktivan:true,  kod:"UCE-7-H4TZ2M", lozinka:"luka2024", avatar:"🧑‍🎓", bodovi:142, pokusaji:0, zakljucan:false, banan:false, opomene:0 },
+  { id:6,  ime:"Ana",     prezime:"Kolar",    uloga:"ucenik",  razred:"5.", predmeti:[],                     aktivan:true,  kod:"UCE-5-B8NQ3V", lozinka:"ana2024",  avatar:"👩‍🎓", bodovi:98,  pokusaji:0, zakljucan:false, banan:false, opomene:0 },
+  { id:7,  ime:"Tin",     prezime:"Babić",    uloga:"ucenik",  razred:"8.", predmeti:[],                     aktivan:true,  kod:"UCE-8-K2PX7D", lozinka:"tin2024",  avatar:"🧑",   bodovi:210, pokusaji:0, zakljucan:false, banan:false, opomene:0 },
+  { id:8,  ime:"Sara",    prezime:"Petrić",   uloga:"ucenik",  razred:"3.", predmeti:[],                     aktivan:true,  kod:"UCE-3-M6RW9C", lozinka:"sara2024", avatar:"👧",   bodovi:55,  pokusaji:0, zakljucan:false, banan:false, opomene:0 },
+  { id:9,  ime:"Mia",     prezime:"Lučić",    uloga:"ucenik",  razred:"6.", predmeti:[],                     aktivan:false, kod:"UCE-6-Z5JT4G", lozinka:"mia2024",  avatar:"👩",   bodovi:74,  pokusaji:0, zakljucan:false, banan:false, opomene:0 },
 ];
 // ---- POČETNI SKUP PRISTUPNIH KODOVA ----
+// Demo kodovi u istom obliku kao pravi (npr. UCE-5-B8NQ3V); uvijek isti za isti broj
 function genKod(uloga, razred, n) {
-  if (uloga === "ucenik") return `UCE-${razred.replace(".","")}-${String(n).padStart(2,"0")}`;
-  const predTag = ["MAT","HRV","ENG","FIZ","KEM","BIO","INF","GEO","POV","GLB","LIK","TZK","PRI"][n % 13];
-  return `UCT-${predTag}${n}`;
+  const znakovi = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  let x = (n + 1) * 2654435761 % 4294967296;
+  let dio = "";
+  for (let i = 0; i < 6; i++) { x = (x * 1103515245 + 12345) % 2147483648; dio += znakovi[x % znakovi.length]; }
+  if (uloga === "ucenik") return `UCE-${razred.replace(".","")}-${dio}`;
+  return `UCT-${dio}`;
 }
 const LOZINKE_DEMO = ["znanje24","ucenje1","skolica2","pametan3","peerup5","hrvatska6","marko77","ivana88","split99","zagreb00","kljuc12","biljeska3","razred55","kviz777","tablica8"];
 const genLozinku = () => {
@@ -3725,11 +3729,11 @@ function EkranResetLozinke({ token, onUspjeh }) {
 
 export default function App() {
   const [clanovi, setClanovi] = useState(() => {
-    try { const s = localStorage.getItem('peerup_clanovi'); return s ? JSON.parse(s) : INIT_CLANOVI; }
+    try { const s = localStorage.getItem('peerup_clanovi_v2'); return s ? JSON.parse(s) : INIT_CLANOVI; }
     catch { return INIT_CLANOVI; }
   });
   const [kodovi, setKodovi] = useState(() => {
-    try { const s = localStorage.getItem('peerup_kodovi'); return s ? JSON.parse(s) : INIT_KODOVI; }
+    try { const s = localStorage.getItem('peerup_kodovi_v2'); return s ? JSON.parse(s) : INIT_KODOVI; }
     catch { return INIT_KODOVI; }
   });
   const [korisnik, setKorisnik] = useState(() => {
@@ -3738,7 +3742,7 @@ export default function App() {
       if (!sess) return null;
       const { userId, token, schoolYear } = JSON.parse(sess);
       if (schoolYear !== getSchoolYear()) { localStorage.removeItem('peerup_session'); return null; }
-      const clanoviSaved = localStorage.getItem('peerup_clanovi');
+      const clanoviSaved = localStorage.getItem('peerup_clanovi_v2');
       const clArr = clanoviSaved ? JSON.parse(clanoviSaved) : INIT_CLANOVI;
       const clan = clArr.find(c => c.id === userId);
       if (!clan || !clan.aktivan || clan.banan) { localStorage.removeItem('peerup_session'); return null; }
@@ -3748,10 +3752,10 @@ export default function App() {
   const [skola, setSkola] = useState({ naziv: SKOLA_NAZIV, grad: SKOLA_GRAD, mzoKod: "", oib: "" });
 
   useEffect(() => {
-    try { localStorage.setItem('peerup_clanovi', JSON.stringify(clanovi)); } catch {}
+    try { localStorage.setItem('peerup_clanovi_v2', JSON.stringify(clanovi)); } catch {}
   }, [clanovi]);
   useEffect(() => {
-    try { localStorage.setItem('peerup_kodovi', JSON.stringify(kodovi)); } catch {}
+    try { localStorage.setItem('peerup_kodovi_v2', JSON.stringify(kodovi)); } catch {}
   }, [kodovi]);
 
   const odjava = async () => {
