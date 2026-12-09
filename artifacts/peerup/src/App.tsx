@@ -764,7 +764,7 @@ function DetaljiPonudeModal({ ponuda, korisnik, onClose, onRezervacija }) {
           <button onClick={onClose} style={{ background:"none", border:"none", fontSize:20, cursor:"pointer", color:C.inkLight }}>✕</button>
         </div>
         <div style={{ display:"flex", gap:12, alignItems:"center", marginBottom:16 }}>
-          <div style={{ fontSize:48 }}>{ponuda.avatar}</div>
+          <Avatar ime={ponuda.ime} velicina={52} />
           <div>
             <div style={{ fontWeight:700, fontSize:18, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif" }}>{ponuda.ime}</div>
             <div style={{ color:C.inkMid, fontSize:13 }}>{ponuda.razred} razred</div>
@@ -1250,6 +1250,34 @@ function KvizIgra({ predmet, nacin, onZavrsi, pitanjaOverride }) {
 }
 
 // ---- TABS ----
+// ── Linijske ikone za gornju traku i zaglavlja ──
+const LinIkona = ({ id, size = 18, sw = 1.8 }) => {
+  const p = { width:size, height:size, viewBox:"0 0 24 24", fill:"none", stroke:"currentColor", strokeWidth:sw, strokeLinecap:"round", strokeLinejoin:"round", "aria-hidden":true };
+  switch (id) {
+    case "kuca": return (<svg {...p}><path d="M4 11l8-6.5 8 6.5" /><path d="M6 9.5V19a1 1 0 0 0 1 1h3.5v-5h3v5H17a1 1 0 0 0 1-1V9.5" /></svg>);
+    case "zvono": return (<svg {...p}><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z" /><path d="M10 20.5a2 2 0 0 0 4 0" /></svg>);
+    case "osoba": return (<svg {...p}><circle cx="12" cy="8.5" r="3.5" /><path d="M5 20c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5" /></svg>);
+    case "postavke": return (<svg {...p}><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>);
+    case "stit": return (<svg {...p}><path d="M12 3.5l7 2.5v5.5c0 4.3-3 7.6-7 9-4-1.4-7-4.7-7-9V6z" /><path d="M9 12l2 2 4-4" /></svg>);
+    case "zvijezda": return (<svg {...p}><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" /></svg>);
+    case "mozak": return (<svg {...p}><path d="M9 4.5a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 2.5h1V4.5z" /><path d="M15 4.5a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 2.5h-1V4.5z" /></svg>);
+    case "skola": return (<svg {...p}><path d="M3 10l9-5 9 5-9 5z" /><path d="M7 12.5V17c1.5 1.3 3.2 2 5 2s3.5-.7 5-2v-4.5" /></svg>);
+    default: return null;
+  }
+};
+
+// Krug s inicijalima umjesto emoji avatara
+const BOJE_AVATARA = [["#d4f0e8","#14705d"],["#fdf0d2","#7a5608"],["#e2ecec","#2f5a5f"],["#efe9e0","#5c5146"],["#e5f0e9","#3f6b52"],["#f6e6de","#8a5039"]];
+function Avatar({ ime = "", velicina = 40 }) {
+  const dijelovi = String(ime).replace(/[^\p{L}\s.]/gu, "").trim().split(/\s+/).filter(Boolean);
+  const inicijali = ((dijelovi[0]?.[0] || "?") + (dijelovi[1]?.[0] || "")).toUpperCase();
+  let h = 0; for (const z of String(ime)) h = (h * 31 + z.charCodeAt(0)) >>> 0;
+  const [bg, fg] = BOJE_AVATARA[h % BOJE_AVATARA.length];
+  return (
+    <div aria-hidden="true" style={{ width:velicina, height:velicina, borderRadius:"50%", background:bg, color:fg, display:"flex", alignItems:"center", justifyContent:"center", fontWeight:600, fontSize:Math.round(velicina*0.38), letterSpacing:0.3, flexShrink:0, fontFamily:"'Inter', system-ui, sans-serif" }}>{inicijali}</div>
+  );
+}
+
 // ── Prijava neprimjerenog sadržaja ──
 const RAZLOZI_PRIJAVE = ["Uvredljivo ili neprimjereno", "Ruganje ili vrijeđanje nekoga", "Osobni podaci (adresa, broj mobitela…)", "Nešto drugo"];
 function PrijaviGumb({ korisnik, vrsta, stavkaId, opis, komentarIdx = null, mali = false }) {
@@ -1317,7 +1345,7 @@ function UcimoZajedno({ korisnik, ponude, setPonude, onNotifikacija, addBodovi }
       {novaModal && <NovaPonudaModal korisnik={korisnik} onClose={()=>setNovaModal(false)} onDodaj={nova=>{setPonude(prev=>[nova,...prev]);addBodovi(8);onNotifikacija({tekst:"🎉 Objava je objavljena! +8 bodova",boja:C.teal});}} />}
       {detaljiModal && <DetaljiPonudeModal ponuda={detaljiModal} korisnik={korisnik} onClose={()=>setDetaljiModal(null)} onRezervacija={rezerviraj} />}
       <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, margin:"0 16px 14px", color:C.card }}>
-        <div style={{ fontSize:32, marginBottom:6 }}>🤝</div>
+        <div style={{ marginBottom:8, display:"flex" }}><span style={{ width:44, height:44, borderRadius:10, background:"rgba(255,255,255,0.16)", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff" }}><NavIkona id="ucimo" /></span></div>
         <h2 style={{ margin:0, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:20, marginBottom:6 }}>Učimo zajedno</h2>
         <p style={{ margin:0, opacity:0.85, fontSize:13 }}>Ponudi pomoć iz predmeta koji ti ide ili potraži pomoć drugih učenika.</p>
       </div>
@@ -1350,7 +1378,7 @@ function UcimoZajedno({ korisnik, ponude, setPonude, onNotifikacija, addBodovi }
         {filtered.map(p=>(
           <Card key={p.id} accent={p.tip==="nudi"?C.teal:"#f4b740"} onClick={()=>setDetaljiModal(p)}>
             <div style={{ display:"flex", gap:10 }}>
-              <div style={{ fontSize:36 }}>{p.avatar}</div>
+              <Avatar ime={p.ime} velicina={42} />
               <div style={{ flex:1 }}>
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
                   <div>
@@ -1542,7 +1570,7 @@ function Biljeske({ korisnik, materijali, setMaterijali, addBodovi, onNotifikaci
         </div>
       )}
       <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, margin:"0 16px 14px", color:C.card }}>
-        <div style={{ fontSize:32, marginBottom:6 }}>📝</div>
+        <div style={{ marginBottom:8, display:"flex" }}><span style={{ width:44, height:44, borderRadius:10, background:"rgba(255,255,255,0.16)", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff" }}><NavIkona id="biljeske" /></span></div>
         <h2 style={{ margin:0, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:20, marginBottom:6 }}>Bilješke i mape</h2>
         <p style={{ margin:0, opacity:0.85, fontSize:13 }}>Sažeci, umne mape i bilješke učenika i učitelja na jednom mjestu.</p>
       </div>
@@ -1776,7 +1804,7 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
       )}
 
       <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, margin:"0 16px 14px", color:C.card }}>
-        <div style={{ fontSize:32, marginBottom:6 }}>🎒</div>
+        <div style={{ marginBottom:8, display:"flex" }}><span style={{ width:44, height:44, borderRadius:10, background:"rgba(255,255,255,0.16)", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff" }}><NavIkona id="buvljak" /></span></div>
         <h2 style={{ margin:0, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:20, marginBottom:6 }}>Školski buvljak</h2>
         <p style={{ margin:0, opacity:0.85, fontSize:13 }}>Pokloni ili zamijeni knjige, pribor, odjeću i druge stvari.</p>
       </div>
@@ -1924,7 +1952,7 @@ function Price({ korisnik, price, setPrice, addBodovi }) {
         </div>
       )}
       <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, margin:"0 16px 14px", color:C.card }}>
-        <div style={{ fontSize:32, marginBottom:6 }}>💬</div>
+        <div style={{ marginBottom:8, display:"flex" }}><span style={{ width:44, height:44, borderRadius:10, background:"rgba(255,255,255,0.16)", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff" }}><NavIkona id="price" /></span></div>
         <h2 style={{ margin:0, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:20, marginBottom:6 }}>Priče i uspjesi</h2>
         <p style={{ margin:0, opacity:0.85, fontSize:13 }}>Podijeli ono čime se ponosiš i razveseli druge.</p>
       </div>
@@ -1944,7 +1972,7 @@ function Price({ korisnik, price, setPrice, addBodovi }) {
             <Card key={p.id} accent={C.teal}>
               <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:8 }}>
                 <div style={{ display:"flex", gap:10, alignItems:"center" }}>
-                  <div style={{ fontSize:32 }}>{p.avatar}</div>
+                  <Avatar ime={p.korisnik} velicina={40} />
                   <div>
                     <div style={{ fontWeight:600, fontSize:14, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif" }}>{p.korisnik}</div>
                     <div style={{ color:C.inkMid, fontSize:11 }}>{p.razred} razred · {p.vrijeme}</div>
@@ -2060,7 +2088,7 @@ function Kvizovi({ korisnik, addBodovi, onNotifikacija }) {
   return (
     <div style={{ padding:"0 16px 20px" }}>
       <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, marginBottom:20, color:C.card }}>
-        <div style={{ fontSize:32, marginBottom:6 }}>🧠</div>
+        <div style={{ marginBottom:8, display:"flex" }}><span style={{ width:44, height:44, borderRadius:10, background:"rgba(255,255,255,0.16)", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff" }}><LinIkona id="mozak" size={22} /></span></div>
         <h2 style={{ margin:0, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:20, marginBottom:6 }}>Kvizovi i vježbe</h2>
         <p style={{ margin:0, opacity:0.85, fontSize:13 }}>Provjeri znanje iz svih predmeta. Osvoji bodove!</p>
       </div>
@@ -2270,7 +2298,7 @@ function Volontiranje({ korisnik, addBodovi, onNotifikacija, projekti = [], setP
       )}
 
       <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, marginBottom:20, color:C.card }}>
-        <div style={{ fontSize:32, marginBottom:6 }}>🤝</div>
+        <div style={{ marginBottom:8, display:"flex" }}><span style={{ width:44, height:44, borderRadius:10, background:"rgba(255,255,255,0.16)", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff" }}><NavIkona id="volontiranje" /></span></div>
         <h2 style={{ margin:0, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:20, marginBottom:6 }}>Volontiranje</h2>
         <p style={{ margin:0, opacity:0.85, fontSize:13 }}>Pomozi školi, zaradi bodove i postani pravi školski heroj!</p>
       </div>
@@ -2492,7 +2520,7 @@ function Bodovi({ korisnik, izazovi, setIzazovi, ljestvica, addBodovi, onNotifik
         return (
           <div key={l.r} style={{ display:"flex", gap:10, alignItems:"center", background:jaMojIme?`${C.teal}18`:C.card, border:`1px solid ${jaMojIme?C.teal:C.cardBorder}`, borderRadius:10, padding:"11px 12px", marginBottom:8 }}>
             <div style={{ fontWeight:700, fontSize:18, color:l.r<=3?C.amber:C.inkLight, width:26, textAlign:"center" }}>{l.bed||l.r}</div>
-            <div style={{ fontSize:26 }}>{l.avatar}</div>
+            <Avatar ime={l.ime} velicina={34} />
             <div style={{ flex:1, minWidth:0 }}>
               <div style={{ fontWeight:600, fontSize:14, color:jaMojIme?C.teal:C.ink, display:"flex", alignItems:"center", gap:6 }}>
                 {l.ime}
@@ -2593,7 +2621,7 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
 
       {/* Avatar & info */}
       <div style={{ background:`linear-gradient(135deg, #1a8a7233, #1a8a7211)`, border:`2px solid #1a8a7244`, borderRadius:10, padding:20, marginBottom:16, textAlign:"center" }}>
-        <div style={{ fontSize:72, marginBottom:8 }}>{korisnik.avatar}</div>
+        <div style={{ display:"flex", justifyContent:"center", marginBottom:10 }}><Avatar ime={`${korisnik.ime} ${korisnik.prezime}`} velicina={84} /></div>
         <div style={{ fontWeight:700, fontSize:22, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif" }}>{korisnik.ime} {korisnik.prezime}</div>
         <div style={{ color:C.inkMid, fontSize:14, marginBottom:10 }}>
           {korisnik.uloga==="ucenik"?`${korisnik.razred} razred`:`${korisnik.uloga==="ucitelj"?"Učitelj/ica":korisnik.uloga==="ravnatelj"?"Ravnatelj/ica":"Administrator"}`}
@@ -2728,7 +2756,7 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
         ))}
       </div>
 
-      <Btn label="🚪 Odjavi se" color={C.rose} full onClick={onOdjaviSe} />
+      <Btn label="Odjavi se" outline color={C.inkMid} full onClick={onOdjaviSe} />
     </div>
   );
 }
@@ -2971,7 +2999,7 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
                 return (
                   <div key={c.id} style={{ background:c.zakljucan?C.roseLight:C.card, border:`1px solid ${c.zakljucan?C.rose+"66":C.cardBorder}`, borderRadius:10, padding:"12px 14px", marginBottom:8 }}>
                     <div style={{ display:"flex", gap:10, alignItems:"center" }}>
-                      <div style={{ fontSize:28 }}>{c.avatar}</div>
+                      <Avatar ime={`${c.ime || ""} ${c.prezime || ""}`} velicina={38} />
                       <div style={{ flex:1, minWidth:0 }}>
                         <div style={{ fontWeight:600, color:C.ink, fontSize:14 }}>{c.ime || <em style={{color:C.inkLight}}>Nije postavljen profil</em>} {c.prezime}</div>
                         <div style={{ fontSize:11, color:C.inkLight, fontFamily:"monospace" }}>Kod: {c.kod}</div>
@@ -4105,30 +4133,30 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
       {/* Header */}
       <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, padding:"12px 16px 10px", display:"flex", justifyContent:"space-between", alignItems:"center", position:"sticky", top:0, zIndex:100, boxShadow:"0 2px 16px #1a8a7233" }}>
         <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-          <button onClick={onOdjava} title="Početna stranica" style={{ background:"rgba(255,255,255,0.2)", border:"1px solid rgba(255,255,255,0.3)", borderRadius:10, padding:"5px 8px", fontSize:16, cursor:"pointer", lineHeight:1, color:"#fff", backdropFilter:"blur(4px)" }}>🏠</button>
+          <button onClick={onOdjava} title="Početna stranica" style={{ background:"rgba(255,255,255,0.2)", border:"1px solid rgba(255,255,255,0.3)", borderRadius:10, padding:"5px 8px", fontSize:16, cursor:"pointer", lineHeight:1, color:"#fff", backdropFilter:"blur(4px)" }}><LinIkona id="kuca" /></button>
           <div>
             <div style={{ fontWeight:700, fontSize:17, color:"#fff", fontFamily:"'Inter', system-ui, sans-serif", letterSpacing:-0.5 }}>Peer<span style={{ color:"#a7f3d0" }}>Up</span></div>
-            <div style={{ fontSize:10, color:"rgba(255,255,255,0.75)" }}>🏫 {jeApi ? (korisnik.skolaNaziv || "") : skola.naziv} · {korisnik.ime}</div>
+            <div style={{ fontSize:10, color:"rgba(255,255,255,0.75)" }}>{jeApi ? (korisnik.skolaNaziv || "") : skola.naziv} · {korisnik.ime}</div>
           </div>
         </div>
         <div style={{ display:"flex", alignItems:"center", gap:8 }}>
           <div style={{ background:"rgba(255,255,255,0.2)", border:"1px solid rgba(255,255,255,0.3)", borderRadius:10, padding:"4px 12px", display:"flex", gap:5, alignItems:"center", backdropFilter:"blur(4px)" }}>
-            <span style={{ fontSize:13 }}>{razina.ikona}</span>
-            <span style={{ fontWeight:700, fontSize:13, color:"#fff" }}>{korisnik.bodovi}</span>
+            <span style={{ color:"#f4b740", display:"flex" }}><LinIkona id="zvijezda" size={15} sw={2} /></span>
+            <span style={{ fontWeight:600, fontSize:13, color:"#fff" }}>{korisnik.bodovi}</span>
           </div>
           <button onClick={()=>setAktTab("profil")} title="Obavijesti" style={{ position:"relative", background:"rgba(255,255,255,0.2)", border:"1px solid rgba(255,255,255,0.3)", borderRadius:10, width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#fff", fontSize:15 }}>
-            🔔
+            <LinIkona id="zvono" />
             {neprocitane > 0 && <span style={{ position:"absolute", top:-3, right:-3, background:C.rose, color:"#fff", borderRadius:"50%", fontSize:9, fontWeight:700, width:16, height:16, display:"flex", alignItems:"center", justifyContent:"center" }}>{neprocitane}</span>}
           </button>
           <button onClick={()=>setAktTab("profil")} title="Profil" style={{ background:aktTab==="profil"?"rgba(255,255,255,0.35)":"rgba(255,255,255,0.2)", border:`1px solid ${aktTab==="profil"?"rgba(255,255,255,0.7)":"rgba(255,255,255,0.3)"}`, borderRadius:10, width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#fff", fontSize:15 }}>
-            👤
+            <LinIkona id="osoba" />
           </button>
           <button onClick={()=>setPostavkeModal(true)} title="Postavke" style={{ background:postavkeModal?"rgba(255,255,255,0.35)":"rgba(255,255,255,0.2)", border:`1px solid ${postavkeModal?"rgba(255,255,255,0.7)":"rgba(255,255,255,0.3)"}`, borderRadius:10, width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#fff", fontSize:15 }}>
-            ⚙️
+            <LinIkona id="postavke" />
           </button>
           {jeAdmin && (
             <button onClick={()=>setAktTab("adminpanel")} title="Admin panel" style={{ background:aktTab==="adminpanel"?"rgba(255,255,255,0.35)":"rgba(255,255,255,0.2)", border:`1px solid ${aktTab==="adminpanel"?"rgba(255,255,255,0.7)":"rgba(255,255,255,0.3)"}`, borderRadius:10, width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#fff", fontSize:15 }}>
-              🛡️
+              <LinIkona id="stit" />
             </button>
           )}
         </div>
