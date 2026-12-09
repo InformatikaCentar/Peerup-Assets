@@ -1376,7 +1376,9 @@ function UcimoZajedno({ korisnik, ponude, setPonude, onNotifikacija, addBodovi }
         </div>
       </div>
       <div style={{ padding:"0 16px" }}>
-        {filtered.length===0 && <div style={{ textAlign:"center", color:C.inkLight, padding:32 }}>Nema rezultata za odabrane filtre.</div>}
+        {filtered.length===0 && (ponude.length===0
+          ? <PrazanEkran ikona={<NavIkona id="ucimo" />} naslov="Još nema objava" tekst="Budi prvi! Ponudi pomoć iz predmeta koji ti ide ili zatraži pomoć." gumb={korisnik.uloga==="ucitelj"?"Ponudi poduku":"Nudim pomoć"} onClick={()=>setNovaModal(true)} />
+          : <PrazanEkran ikona={<NavIkona id="ucimo" />} naslov="Nema objava za ovaj odabir" tekst={`Još nitko nije objavio ništa za${predFilter!=="Svi"?` ${predFilter}`:""}${razFilter!=="Svi"?` (${razFilter} razred)`:""}. Budi prvi!`} gumb="Nova objava" onClick={()=>setNovaModal(true)} />)}
         {filtered.map(p=>(
           <Card key={p.id} accent={p.tip==="nudi"?C.teal:C.gold} onClick={()=>setDetaljiModal(p)}>
             <div style={{ display:"flex", gap:10 }}>
@@ -1592,6 +1594,7 @@ function Biljeske({ korisnik, materijali, setMaterijali, addBodovi, onNotifikaci
         ))}
       </div>
       <div style={{ padding:"0 16px" }}>
+        {filtered.length===0 && <PrazanEkran ikona={<NavIkona id="biljeske" />} naslov="Još nema materijala" tekst="Podijeli svoje bilješke, sažetke ili umne mape i pomozi drugima u učenju." gumb="Dodaj materijal" onClick={()=>setModal(true)} />}
         {filtered.map(m=>(
           <Card key={m.id} accent={C.plum}>
             <div style={{ display:"flex", gap:10 }}>
@@ -1819,6 +1822,7 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
         ))}
       </div>
       <div style={{ padding:"0 16px" }}>
+        {filtered.length===0 && <PrazanEkran ikona={<NavIkona id="buvljak" />} naslov="Buvljak je prazan" tekst="Imaš knjigu, pribor ili odjeću koju više ne trebaš? Pokloni ih ili zamijeni." gumb="Dodaj predmet" onClick={()=>setModal(true)} />}
         {filtered.map(r=>{
           const jeVlasnik = r.korisnik === mojeIme;
           const jeRezerviranMnom = r.rezerviran?.korisnik === mojeIme;
@@ -1967,6 +1971,7 @@ function Price({ korisnik, price, setPrice, addBodovi }) {
         ))}
       </div>
       <div style={{ padding:"0 16px" }}>
+        {filtered.length===0 && <PrazanEkran ikona={<NavIkona id="price" />} naslov="Još nema priča" tekst="Podijeli nešto čime se ponosiš – bolju ocjenu, natjecanje ili novi hobi." gumb="Podijeli priču" onClick={()=>setNovaModal(true)} />}
         {filtered.map(p=>{
           const otvoren = otvorenaId === p.id;
           const jeLajkao = lajkao.has(p.id);
@@ -2347,6 +2352,7 @@ function Volontiranje({ korisnik, addBodovi, onNotifikacija, projekti = [], setP
       )}
 
       <div style={{ fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1, marginBottom:12 }}>Dostupne aktivnosti</div>
+      {projekti.length===0 && <PrazanEkran ikona={<NavIkona id="volontiranje" />} naslov="Još nema volonterskih akcija" tekst={jeUcitelj ? "Objavi prvu školsku akciju – učenici će se moći prijaviti." : "Kad učitelji objave akciju, ovdje ćeš se moći prijaviti."} gumb={jeUcitelj ? "Nova aktivnost" : null} onClick={()=>setNoviModal(true)} />}
       {projekti.map(p=>{
         const slobodnoMjesta = p.mjesta - p.prijavljeni.length;
         const vecPrijavljen = p.prijavljeni.includes(mojeIme);
@@ -3778,6 +3784,69 @@ const NavIkona = ({ id, aktivna }) => {
   }
 };
 
+// ── Prazan ekran: poruka kad još nema objava ──
+function PrazanEkran({ ikona, naslov, tekst, gumb, onClick }) {
+  return (
+    <div style={{ textAlign:"center", padding:"36px 20px", border:`1px dashed ${C.cardBorder}`, borderRadius:12, background:C.card, margin:"4px 0 12px" }}>
+      <div style={{ width:48, height:48, borderRadius:12, background:C.tealLight, color:C.teal, display:"inline-flex", alignItems:"center", justifyContent:"center", marginBottom:12 }}>{ikona}</div>
+      <div style={{ fontWeight:600, fontSize:15, color:C.ink, marginBottom:4 }}>{naslov}</div>
+      <div style={{ fontSize:13, color:C.inkMid, lineHeight:1.5, maxWidth:300, margin:"0 auto" }}>{tekst}</div>
+      {gumb && <div style={{ marginTop:14 }}><Btn small label={gumb} onClick={onClick} /></div>}
+    </div>
+  );
+}
+
+// ── Kratki vodič pri prvoj prijavi ──
+const VODIC = {
+  ucenik: [
+    { ikona:"ucimo", naslov:"Učimo zajedno", tekst:"Ponudi pomoć iz predmeta koji ti ide ili potraži pomoć drugih učenika. Odaberi termin i dogovorite se u školi." },
+    { ikona:"biljeske", naslov:"Bilješke i kvizovi", tekst:"Podijeli svoje sažetke i umne mape. Uz svaku bilješku možeš riješiti kviz i ponoviti gradivo." },
+    { ikona:"buvljak", naslov:"Buvljak, priče i volontiranje", tekst:"Pokloni ili zamijeni knjige i pribor, podijeli svoje uspjehe i prijavi se na školske akcije." },
+    { ikona:"bodovi", naslov:"Skupljaj bodove", tekst:"Za svaku pomoć dobivaš bodove i penješ se od Početnika do Legende. Neprimjeren sadržaj prijavi znakom ⚑." },
+  ],
+  ucitelj: [
+    { ikona:"ucimo", naslov:"Ponudi poduku", tekst:"Na kartici Učimo objavi poduku s terminima i prati koji učenici traže pomoć." },
+    { ikona:"biljeske", naslov:"Objavi materijale", tekst:"Dodaj sažetke i umne mape. Učenici iz njih rješavaju kvizove za ponavljanje." },
+    { ikona:"volontiranje", naslov:"Volontiranje", tekst:"Objavi školsku akciju, a nakon nje u evidenciji označi tko je došao. Učenici tada dobivaju bodove." },
+    { ikona:"bodovi", naslov:"Tjedni izazovi", tekst:"Na kartici Bodovi dodaj izazove koji potiču učenike da pomažu jedni drugima." },
+  ],
+  admin: [
+    { ikona:"stit", naslov:"Administratorska ploča", tekst:"Ikona štita u gornjoj traci otvara ploču s pregledom škole, korisnicima, kodovima i prijavama." },
+    { ikona:"kljuc", naslov:"Pristupni kodovi", tekst:"U Generatoru izradi kodove za učitelje i učenike po razredima. Kopiraj ih i podijeli – svaki kod je za jednu osobu." },
+    { ikona:"zastava", naslov:"Prijave sadržaja", tekst:"Kad netko prijavi neprimjeren sadržaj, pojavit će se na kartici Prijave. Ukloni ga ili odbaci prijavu." },
+    { ikona:"bodovi", naslov:"Sve ostalo", tekst:"Kao i ostali, možeš koristiti Učimo, Bilješke, Buvljak, Priče i Volontiranje. Detaljne upute dobit ćeš od autora aplikacije." },
+  ],
+};
+function VodicIkona({ id }) {
+  if (id === "stit") return <LinIkona id="stit" size={28} sw={1.6} />;
+  if (id === "kljuc") return (<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="8" cy="12" r="4" /><path d="M12 12h9M18 12v3M21 12v2" /></svg>);
+  if (id === "zastava") return (<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h12l-2 4 2 4H5" /></svg>);
+  return <span style={{ display:"flex", transform:"scale(1.3)" }}><NavIkona id={id} aktivna /></span>;
+}
+function VodicPrvaPrijava({ korisnik, onZavrsi }) {
+  const koraci = VODIC[korisnik.uloga === "ucenik" ? "ucenik" : korisnik.uloga === "ucitelj" ? "ucitelj" : "admin"];
+  const [i, setI] = useState(0);
+  const k = koraci[i];
+  const zadnji = i === koraci.length - 1;
+  return (
+    <div style={{ position:"fixed", inset:0, background:"#1a161299", zIndex:4500, display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
+      <div style={{ background:C.card, width:"100%", maxWidth:460, borderRadius:"16px 16px 0 0", padding:"26px 22px 22px", border:`1px solid ${C.cardBorder}` }}>
+        <div style={{ width:56, height:56, borderRadius:14, background:C.tealLight, color:C.teal, display:"flex", alignItems:"center", justifyContent:"center", marginBottom:16 }}><VodicIkona id={k.ikona} /></div>
+        <div style={{ fontSize:12, color:C.inkLight, marginBottom:4 }}>Korak {i+1} od {koraci.length}</div>
+        <h2 style={{ margin:"0 0 8px", fontSize:22, color:C.ink, fontWeight:700, letterSpacing:-0.6 }}>{k.naslov}</h2>
+        <p style={{ margin:0, fontSize:15, color:C.inkMid, lineHeight:1.55, minHeight:72 }}>{k.tekst}</p>
+        <div style={{ display:"flex", gap:6, margin:"18px 0" }}>
+          {koraci.map((_, j) => <span key={j} style={{ height:4, flex:1, borderRadius:2, background:j<=i?C.teal:C.cardBorder }} />)}
+        </div>
+        <div style={{ display:"flex", gap:8 }}>
+          {!zadnji && <Btn label="Preskoči" outline color={C.inkMid} onClick={onZavrsi} />}
+          <Btn label={zadnji ? "Kreni!" : "Dalje"} full onClick={()=> zadnji ? onZavrsi() : setI(i+1)} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ── Izjava o privatnosti i pravila korištenja ──
 const PRAVILA = [
   "Budi pristojan/pristojna i poštuj druge. Vrijeđanje, ruganje i neprimjeren sadržaj nisu dopušteni.",
@@ -4095,12 +4164,16 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
   ];
   const razina = getRazina(korisnik.bodovi);
   const [privatnostOtvorena, setPrivatnostOtvorena] = useState(false);
+  const vodicKljuc = `peerup_vodic_${korisnik.sessionToken === "api-session" ? "api" : "demo"}_${korisnik.id}`;
+  const [vodic, setVodic] = useState(() => { try { return !localStorage.getItem(vodicKljuc); } catch { return false; } });
+  const zavrsiVodic = () => { try { localStorage.setItem(vodicKljuc, "1"); } catch {} setVodic(false); };
   const neprocitane = notifikacije.filter(n=>!n.procitana).length;
   const jeAdmin = korisnik.uloga === "admin" || korisnik.uloga === "ravnatelj";
 
   if (jeApi && !korisnik.prihvatioUvjete) return <PrihvatiUvjete korisnik={korisnik} onPrihvaceno={()=>setKorisnik(prev=>({ ...prev, prihvatioUvjete:true }))} />;
   return (
     <div style={{ minHeight:"100vh", background:C.bg, fontFamily:"'Inter', system-ui, sans-serif", maxWidth:maxSirina, margin:"0 auto", display:"flex", flexDirection:"column", transition:"max-width 0.3s ease" }}>
+      {vodic && <VodicPrvaPrijava korisnik={korisnik} onZavrsi={zavrsiVodic} />}
       {postavkeModal && <PostavkeModal postavke={postavke} onZmijeni={zmijeniPostavku} onClose={()=>setPostavkeModal(false)} />}
 
       {/* Modal neaktivnosti */}
