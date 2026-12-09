@@ -8,7 +8,7 @@ const C = {
   amber:"#d97706", amberLight:"#fef3c7",
   rose:"#e03e5c", roseLight:"#ffe4ea",
   blue:"#2563eb", blueLight:"#dbeafe",
-  plum:"#7c3aed", plumLight:"#ede9fe",
+  plum:"#3d342b", plumLight:"#efe9e0",
   red:"#dc2626", redLight:"#fee2e2",
   green:"#16a34a", greenLight:"#dcfce7",
   orange:"#ea580c", orangeLight:"#ffedd5",
@@ -487,22 +487,22 @@ const VOLONT_PROJEKTI = [
 
 // ---- REUSABLE COMPONENTS ----
 const Pill = ({ label, color, bg, style={} }) => (
-  <span style={{ display:"inline-flex", alignItems:"center", gap:4, background:bg, color, borderRadius:999, padding:"3px 10px", fontSize:11, fontWeight:700, letterSpacing:0.3, ...style }}>{label}</span>
+  <span style={{ display:"inline-flex", alignItems:"center", gap:4, background:bg, color, borderRadius:10, padding:"3px 10px", fontSize:11, fontWeight:600, letterSpacing:0.3, ...style }}>{label}</span>
 );
 const Card = ({ children, style={}, accent, onClick }) => (
-  <div onClick={onClick} style={{ background:C.card, border:`1.5px solid ${C.cardBorder}`, borderRadius:16, padding:16, marginBottom:12, borderLeft:accent?`4px solid ${accent}`:undefined, boxShadow:"0 2px 8px #1a16120a", cursor:onClick?"pointer":undefined, ...style }}>{children}</div>
+  <div onClick={onClick} style={{ background:C.card, border:`1px solid ${C.cardBorder}`, borderRadius:10, padding:16, marginBottom:12, borderLeft:accent?`4px solid ${accent}`:undefined, cursor:onClick?"pointer":undefined, ...style }}>{children}</div>
 );
 const Btn = ({ label, color=C.teal, textColor=C.card, onClick=undefined, full=false, disabled=false, outline=false, small=false, style={} }) => (
-  <button onClick={onClick} disabled={disabled} style={{ background:outline?"transparent":disabled?C.bgDeep:color, color:outline?color:disabled?C.inkLight:textColor, border:outline?`2px solid ${color}`:"none", borderRadius:999, padding:small?"6px 16px":"11px 24px", fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:small?12:14, cursor:disabled?"default":"pointer", width:full?"100%":"auto", opacity:disabled?0.6:1, transition:"all 0.15s", boxShadow:disabled||outline?"none":`0 3px 12px ${color}44`, letterSpacing:0.2, ...style }}>{label}</button>
+  <button onClick={onClick} disabled={disabled} style={{ background:outline?"transparent":disabled?C.bgDeep:color, color:outline?color:disabled?C.inkLight:textColor, border:outline?`2px solid ${color}`:"none", borderRadius:10, padding:small?"6px 16px":"11px 24px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:small?12:14, cursor:disabled?"default":"pointer", width:full?"100%":"auto", opacity:disabled?0.6:1, transition:"all 0.15s", boxShadow:"none", letterSpacing:0.2, ...style }}>{label}</button>
 );
 const FInp = ({ label=undefined, type="text", value, onChange, placeholder=undefined, icon=undefined, error=undefined, onKeyDown=undefined, maxLength=undefined }) => (
   <div style={{ marginBottom:14 }}>
-    {label && <p style={{ margin:"0 0 6px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1 }}>{label}</p>}
+    {label && <p style={{ margin:"0 0 6px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1 }}>{label}</p>}
     <div style={{ position:"relative" }}>
       {icon && <span style={{ position:"absolute", left:12, top:"50%", transform:"translateY(-50%)", fontSize:18 }}>{icon}</span>}
-      <input type={type} value={value} onChange={onChange} onKeyDown={onKeyDown} placeholder={placeholder} maxLength={maxLength} style={{ width:"100%", background:C.bg, color:C.ink, border:`1.5px solid ${error?C.red:value?C.teal:C.cardBorder}`, borderRadius:10, padding:icon?"10px 12px 10px 42px":"10px 12px", fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:14, boxSizing:"border-box", outline:"none" }} />
+      <input type={type} value={value} onChange={onChange} onKeyDown={onKeyDown} placeholder={placeholder} maxLength={maxLength} style={{ width:"100%", background:C.bg, color:C.ink, border:`1px solid ${error?C.red:value?C.teal:C.cardBorder}`, borderRadius:10, padding:icon?"10px 12px 10px 42px":"10px 12px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, boxSizing:"border-box", outline:"none" }} />
     </div>
-    {error && <p style={{ margin:"4px 0 0", fontSize:11, color:C.red, fontWeight:700 }}>⚠ {error}</p>}
+    {error && <p style={{ margin:"4px 0 0", fontSize:11, color:C.red, fontWeight:600 }}>⚠ {error}</p>}
   </div>
 );
 const Div = () => <div style={{ height:1, background:C.cardBorder, margin:"10px 0" }} />;
@@ -559,22 +559,22 @@ function KalendarModal({ naslov="📅 Odaberi termin", dostupniTermini=undefined
   const danLabel  = day ? `${getDanSlug(day)} ${day}.${month+1}.${year}.` : null;
   const potvrdiLabel = day && sat ? `✓ Potvrdi — ${danLabel} u ${sat}` : "Odaberi datum i sat";
 
-  const arrowSt = { background:"none", border:`1.5px solid ${C.cardBorder}`, borderRadius:8, width:34, height:34, cursor:"pointer", color:C.ink, fontSize:18, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"'Nunito',sans-serif" };
+  const arrowSt = { background:"none", border:`1px solid ${C.cardBorder}`, borderRadius:8, width:34, height:34, cursor:"pointer", color:C.ink, fontSize:18, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"'Inter', system-ui, sans-serif" };
 
   return (
     <div onClick={onClose} style={{ position:"fixed", inset:0, background:"#1a161288", zIndex:500, display:"flex", alignItems:"center", justifyContent:"center", padding:16 }}>
-      <div onClick={e=>e.stopPropagation()} style={{ background:C.card, borderRadius:20, padding:22, width:"100%", maxWidth:400, border:`1.5px solid ${C.cardBorder}`, boxShadow:"0 12px 48px #1a161230", maxHeight:"92vh", overflowY:"auto" }}>
+      <div onClick={e=>e.stopPropagation()} style={{ background:C.card, borderRadius:10, padding:22, width:"100%", maxWidth:400, border:`1px solid ${C.cardBorder}`, boxShadow:"0 12px 48px #1a161230", maxHeight:"92vh", overflowY:"auto" }}>
 
         {/* Header */}
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:16 }}>
-          <h3 style={{ margin:0, color:C.ink, fontFamily:"'Nunito',sans-serif", fontWeight:900, fontSize:16 }}>{naslov}</h3>
+          <h3 style={{ margin:0, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:16 }}>{naslov}</h3>
           <button onClick={onClose} style={{ background:"none", border:"none", fontSize:20, cursor:"pointer", color:C.inkLight }}>✕</button>
         </div>
 
         {/* Month/Year navigation */}
         <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:14 }}>
           <button onClick={prevMonth} style={arrowSt}>‹</button>
-          <span style={{ fontFamily:"'Nunito',sans-serif", fontWeight:900, fontSize:15, color:C.ink }}>
+          <span style={{ fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:15, color:C.ink }}>
             {MJES_HR[month]} {year}
           </span>
           <button onClick={nextMonth} style={arrowSt}>›</button>
@@ -583,7 +583,7 @@ function KalendarModal({ naslov="📅 Odaberi termin", dostupniTermini=undefined
         {/* Day-of-week headers */}
         <div style={{ display:"grid", gridTemplateColumns:"repeat(7,1fr)", gap:3, marginBottom:4 }}>
           {DOW_HEADER.map(d=>(
-            <div key={d} style={{ textAlign:"center", fontSize:11, fontWeight:800, color:C.inkLight, fontFamily:"'Nunito',sans-serif", padding:"4px 0" }}>{d}</div>
+            <div key={d} style={{ textAlign:"center", fontSize:11, fontWeight:600, color:C.inkLight, fontFamily:"'Inter', system-ui, sans-serif", padding:"4px 0" }}>{d}</div>
           ))}
         </div>
 
@@ -599,7 +599,7 @@ function KalendarModal({ naslov="📅 Odaberi termin", dostupniTermini=undefined
                 padding:"9px 2px", borderRadius:10, border: sel ? `2px solid ${C.teal}` : todayMk ? `2px solid ${C.teal}66` : "2px solid transparent",
                 background: sel ? C.teal : "transparent",
                 color: sel ? "#fff" : avail ? C.ink : C.inkLight,
-                fontFamily:"'Nunito',sans-serif", fontWeight: todayMk ? 900 : 700, fontSize:13,
+                fontFamily:"'Inter', system-ui, sans-serif", fontWeight: todayMk ? 900 : 700, fontSize:13,
                 cursor: avail ? "pointer" : "default", opacity: avail ? 1 : 0.28,
                 transition:"background .15s",
               }}>{d}</button>
@@ -609,9 +609,9 @@ function KalendarModal({ naslov="📅 Odaberi termin", dostupniTermini=undefined
 
         {/* Selected date chip */}
         {day && (
-          <div style={{ background:C.tealLight, borderRadius:12, padding:"10px 14px", marginBottom:14, display:"flex", alignItems:"center", gap:8 }}>
+          <div style={{ background:C.tealLight, borderRadius:10, padding:"10px 14px", marginBottom:14, display:"flex", alignItems:"center", gap:8 }}>
             <span style={{ fontSize:16 }}>📅</span>
-            <span style={{ fontFamily:"'Nunito',sans-serif", fontWeight:900, color:C.teal, fontSize:14 }}>{danLabel}</span>
+            <span style={{ fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, color:C.teal, fontSize:14 }}>{danLabel}</span>
             <button onClick={()=>{setDay(null);setSat(null);}} style={{ marginLeft:"auto", background:"none", border:"none", color:C.teal, cursor:"pointer", fontSize:18, lineHeight:1 }}>✕</button>
           </div>
         )}
@@ -619,12 +619,12 @@ function KalendarModal({ naslov="📅 Odaberi termin", dostupniTermini=undefined
         {/* Hour picker */}
         {day && (
           <>
-            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1 }}>Odaberi sat</p>
+            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1 }}>Odaberi sat</p>
             {availableHours.length === 0
               ? <p style={{ color:C.inkLight, fontSize:13, fontStyle:"italic", marginBottom:14 }}>Nema slobodnih termina ovaj dan.</p>
               : <div style={{ display:"grid", gridTemplateColumns:"repeat(4,1fr)", gap:8, marginBottom:18 }}>
                   {availableHours.map(s=>(
-                    <button key={s} onClick={()=>setSat(s)} style={{ padding:"10px 0", borderRadius:10, border:`2px solid ${sat===s?C.blue:C.cardBorder}`, background:sat===s?C.blueLight:C.bg, color:sat===s?C.blue:C.inkMid, fontFamily:"'Nunito',sans-serif", fontWeight:800, fontSize:13, cursor:"pointer" }}>{s}</button>
+                    <button key={s} onClick={()=>setSat(s)} style={{ padding:"10px 0", borderRadius:10, border:`2px solid ${sat===s?C.blue:C.cardBorder}`, background:sat===s?C.blueLight:C.bg, color:sat===s?C.blue:C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:13, cursor:"pointer" }}>{s}</button>
                   ))}
                 </div>
             }
@@ -662,9 +662,9 @@ function NovaPonudaModal({ korisnik, onClose, onDodaj }) {
   };
   if (gotovo) return (
     <div style={{ position:"fixed", inset:0, background:"#1a161288", zIndex:500, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
-      <div style={{ background:C.card, borderRadius:20, padding:32, maxWidth:340, textAlign:"center" }}>
+      <div style={{ background:C.card, borderRadius:10, padding:32, maxWidth:340, textAlign:"center" }}>
         <div style={{ fontSize:56 }}>🎉</div>
-        <h3 style={{ color:C.teal, fontFamily:"'Nunito', sans-serif", fontWeight:900 }}>Objavljeno!</h3>
+        <h3 style={{ color:C.teal, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700 }}>Objavljeno!</h3>
         <p style={{ color:C.inkMid, fontSize:13 }}>Tvoja objava je vidljiva svim učenicima. Zarađuješ <strong>+10 bodova</strong> kad se sat održi!</p>
       </div>
     </div>
@@ -674,49 +674,49 @@ function NovaPonudaModal({ korisnik, onClose, onDodaj }) {
       {kalModal && <KalendarModal naslov="📅 Dodaj slobodni termin" onClose={()=>setKalModal(false)} onPotvrdi={dodajTermin} />}
       <div onClick={e=>e.stopPropagation()} style={{ background:C.card, borderRadius:"20px 20px 0 0", padding:20, width:"100%", maxWidth:430, maxHeight:"92vh", overflowY:"auto" }}>
         <div style={{ display:"flex", justifyContent:"space-between", marginBottom:14 }}>
-          <h3 style={{ margin:0, color:C.ink, fontFamily:"'Nunito', sans-serif", fontWeight:900 }}>{korak===1?"📋 Nova objava":korak===2?"📖 Detalji":"📅 Termini"}</h3>
+          <h3 style={{ margin:0, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700 }}>{korak===1?"📋 Nova objava":korak===2?"📖 Detalji":"📅 Termini"}</h3>
           <button onClick={onClose} style={{ background:"none", border:"none", fontSize:20, cursor:"pointer", color:C.inkLight }}>✕</button>
         </div>
         <div style={{ display:"flex", gap:6, marginBottom:18 }}>
-          {[1,2,3].map(k=><div key={k} style={{ flex:1, height:4, borderRadius:99, background:k<=korak?C.teal:C.cardBorder, transition:"background 0.3s" }} />)}
+          {[1,2,3].map(k=><div key={k} style={{ flex:1, height:4, borderRadius:6, background:k<=korak?C.teal:C.cardBorder, transition:"background 0.3s" }} />)}
         </div>
         {korak===1 && (
           <>
             <div style={{ display:"flex", gap:8, marginBottom:16 }}>
               {["nudi","traži"].map(t=>(
-                <button key={t} onClick={()=>setTipPonude(t)} style={{ flex:1, padding:"10px 0", borderRadius:12, border:`2px solid ${tipPonude===t?(t==="nudi"?C.teal:C.rose):C.cardBorder}`, background:tipPonude===t?(t==="nudi"?C.tealLight:C.roseLight):C.bg, color:tipPonude===t?(t==="nudi"?C.teal:C.rose):C.inkMid, fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:14, cursor:"pointer" }}>
+                <button key={t} onClick={()=>setTipPonude(t)} style={{ flex:1, padding:"10px 0", borderRadius:10, border:`2px solid ${tipPonude===t?(t==="nudi"?C.teal:C.rose):C.cardBorder}`, background:tipPonude===t?(t==="nudi"?C.tealLight:C.roseLight):C.bg, color:tipPonude===t?(t==="nudi"?C.teal:C.rose):C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, cursor:"pointer" }}>
                   {t==="nudi"?"🙋 Nudim pomoć":"🤔 Tražim pomoć"}
                 </button>
               ))}
             </div>
-            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1 }}>Razred</p>
+            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1 }}>Razred</p>
             <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginBottom:16 }}>
               {RAZREDI.map(r=>(
-                <button key={r} onClick={()=>setRazred(r)} style={{ padding:"7px 14px", borderRadius:9, border:`2px solid ${razred===r?C.blue:C.cardBorder}`, background:razred===r?C.blueLight:C.bg, color:razred===r?C.blue:C.inkMid, fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:13, cursor:"pointer" }}>{r} razred</button>
+                <button key={r} onClick={()=>setRazred(r)} style={{ padding:"7px 14px", borderRadius:9, border:`2px solid ${razred===r?C.blue:C.cardBorder}`, background:razred===r?C.blueLight:C.bg, color:razred===r?C.blue:C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:13, cursor:"pointer" }}>{r} razred</button>
               ))}
             </div>
-            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1 }}>Predmet</p>
-            <select value={predmet} onChange={e=>{setPredmet(e.target.value);setLekcija("");setPredmetRucno("");}} style={{ width:"100%", background:C.bg, color:C.ink, border:`1.5px solid ${C.cardBorder}`, borderRadius:10, padding:"9px 12px", fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:14, marginBottom:predmet==="Ostalo"?8:16, outline:"none" }}>
+            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1 }}>Predmet</p>
+            <select value={predmet} onChange={e=>{setPredmet(e.target.value);setLekcija("");setPredmetRucno("");}} style={{ width:"100%", background:C.bg, color:C.ink, border:`1px solid ${C.cardBorder}`, borderRadius:10, padding:"9px 12px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, marginBottom:predmet==="Ostalo"?8:16, outline:"none" }}>
               {PREDMETI.map(p=><option key={p}>{p}</option>)}
             </select>
             {predmet==="Ostalo" && (
-              <input value={predmetRucno} onChange={e=>setPredmetRucno(e.target.value)} placeholder="Upiši naziv predmeta ili područja..." style={{ width:"100%", background:C.bg, color:C.ink, border:`1.5px solid ${C.teal}`, borderRadius:10, padding:"9px 12px", fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:14, boxSizing:"border-box", marginBottom:16, outline:"none" }} />
+              <input value={predmetRucno} onChange={e=>setPredmetRucno(e.target.value)} placeholder="Upiši naziv predmeta ili područja..." style={{ width:"100%", background:C.bg, color:C.ink, border:`1px solid ${C.teal}`, borderRadius:10, padding:"9px 12px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, boxSizing:"border-box", marginBottom:16, outline:"none" }} />
             )}
             <Btn label="Dalje →" color={C.teal} full disabled={predmet==="Ostalo"&&!predmetRucno.trim()} onClick={()=>setKorak(2)} />
           </>
         )}
         {korak===2 && (
           <>
-            <select value={lekcija} onChange={e=>setLekcija(e.target.value)} style={{ width:"100%", background:C.bg, color:lekcija?C.ink:C.inkLight, border:`1.5px solid ${lekcija?C.teal:C.cardBorder}`, borderRadius:10, padding:"9px 12px", fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:14, marginBottom:8, outline:"none" }}>
+            <select value={lekcija} onChange={e=>setLekcija(e.target.value)} style={{ width:"100%", background:C.bg, color:lekcija?C.ink:C.inkLight, border:`1px solid ${lekcija?C.teal:C.cardBorder}`, borderRadius:10, padding:"9px 12px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, marginBottom:8, outline:"none" }}>
               <option value="">— Odaberi lekciju —</option>
               {(LEKCIJE[predmet]||[]).map(l=><option key={l}>{l}</option>)}
               <option value="__ostalo__">Ostalo (upiši ručno)</option>
             </select>
             {lekcija==="__ostalo__" && (
-              <input value={lekcijaRucno} onChange={e=>setLekcijaRucno(e.target.value)} placeholder="Upiši naziv lekcije..." style={{ width:"100%", background:C.bg, color:C.ink, border:`1.5px solid ${C.teal}`, borderRadius:10, padding:"9px 12px", fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:14, boxSizing:"border-box", marginBottom:8, outline:"none" }} />
+              <input value={lekcijaRucno} onChange={e=>setLekcijaRucno(e.target.value)} placeholder="Upiši naziv lekcije..." style={{ width:"100%", background:C.bg, color:C.ink, border:`1px solid ${C.teal}`, borderRadius:10, padding:"9px 12px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, boxSizing:"border-box", marginBottom:8, outline:"none" }} />
             )}
-            <p style={{ margin:"14px 0 8px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1 }}>Opis</p>
-            <textarea rows={4} value={opis} onChange={e=>setOpis(e.target.value)} placeholder="Što znaš ili što trebaš..." style={{ width:"100%", background:C.bg, color:C.ink, border:`1.5px solid ${C.cardBorder}`, borderRadius:10, padding:"9px 12px", fontFamily:"'Nunito', sans-serif", fontSize:13, resize:"none", boxSizing:"border-box", marginBottom:16, outline:"none" }} />
+            <p style={{ margin:"14px 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1 }}>Opis</p>
+            <textarea rows={4} value={opis} onChange={e=>setOpis(e.target.value)} placeholder="Što znaš ili što trebaš..." style={{ width:"100%", background:C.bg, color:C.ink, border:`1px solid ${C.cardBorder}`, borderRadius:10, padding:"9px 12px", fontFamily:"'Inter', system-ui, sans-serif", fontSize:13, resize:"none", boxSizing:"border-box", marginBottom:16, outline:"none" }} />
             <div style={{ display:"flex", gap:8 }}>
               <Btn label="← Natrag" color={C.inkLight} outline onClick={()=>setKorak(1)} />
               <Btn label="Dalje →" color={C.teal} disabled={!lekcija||(lekcija==="__ostalo__"&&!lekcijaRucno)} onClick={()=>setKorak(3)} />
@@ -725,15 +725,15 @@ function NovaPonudaModal({ korisnik, onClose, onDodaj }) {
         )}
         {korak===3 && (
           <>
-            <p style={{ margin:"0 0 4px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1 }}>Slobodni termini</p>
+            <p style={{ margin:"0 0 4px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1 }}>Slobodni termini</p>
             <p style={{ margin:"0 0 12px", fontSize:12, color:C.inkMid }}>Dodaj jedan ili više termina kada možeš.</p>
             {odabraniTermini.map((t,i)=>(
-              <div key={i} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", background:C.tealLight, border:`1.5px solid ${C.teal}44`, borderRadius:10, padding:"8px 12px", marginBottom:6 }}>
-                <span style={{ color:C.teal, fontWeight:800, fontSize:14 }}>📅 {t.dan} u {t.sat}</span>
-                <button onClick={()=>setOdabraniTermini(prev=>prev.filter((_,idx)=>idx!==i))} style={{ background:"none", border:"none", color:C.rose, cursor:"pointer", fontWeight:800, fontSize:16 }}>✕</button>
+              <div key={i} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", background:C.tealLight, border:`1px solid ${C.teal}44`, borderRadius:10, padding:"8px 12px", marginBottom:6 }}>
+                <span style={{ color:C.teal, fontWeight:600, fontSize:14 }}>📅 {t.dan} u {t.sat}</span>
+                <button onClick={()=>setOdabraniTermini(prev=>prev.filter((_,idx)=>idx!==i))} style={{ background:"none", border:"none", color:C.rose, cursor:"pointer", fontWeight:600, fontSize:16 }}>✕</button>
               </div>
             ))}
-            <button onClick={()=>setKalModal(true)} style={{ width:"100%", padding:14, borderRadius:12, border:`2px dashed ${C.blue}`, background:C.blueLight, color:C.blue, fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:14, cursor:"pointer", marginBottom:16 }}>+ Dodaj termin</button>
+            <button onClick={()=>setKalModal(true)} style={{ width:"100%", padding:14, borderRadius:10, border:`2px dashed ${C.blue}`, background:C.blueLight, color:C.blue, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, cursor:"pointer", marginBottom:16 }}>+ Dodaj termin</button>
             <div style={{ display:"flex", gap:8 }}>
               <Btn label="← Natrag" color={C.inkLight} outline onClick={()=>setKorak(2)} />
               <Btn label="🚀 Objavi!" color={C.teal} disabled={odabraniTermini.length===0} onClick={objavi} />
@@ -759,15 +759,15 @@ function DetaljiPonudeModal({ ponuda, korisnik, onClose, onRezervacija }) {
       {kalModal && <KalendarModal naslov="📅 Odaberi slobodni termin" dostupniTermini={ponuda.termini} onClose={()=>setKalModal(false)} onPotvrdi={potvrdi} />}
       <div onClick={e=>e.stopPropagation()} style={{ background:C.card, borderRadius:"20px 20px 0 0", padding:22, width:"100%", maxWidth:430, maxHeight:"90vh", overflowY:"auto" }}>
         <div style={{ display:"flex", justifyContent:"space-between", marginBottom:16 }}>
-          <h3 style={{ margin:0, color:C.ink, fontFamily:"'Nunito', sans-serif", fontWeight:900 }}>📋 Detalji ponude</h3>
+          <h3 style={{ margin:0, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700 }}>📋 Detalji ponude</h3>
           <button onClick={onClose} style={{ background:"none", border:"none", fontSize:20, cursor:"pointer", color:C.inkLight }}>✕</button>
         </div>
         <div style={{ display:"flex", gap:12, alignItems:"center", marginBottom:16 }}>
           <div style={{ fontSize:48 }}>{ponuda.avatar}</div>
           <div>
-            <div style={{ fontWeight:900, fontSize:18, color:C.ink, fontFamily:"'Nunito', sans-serif" }}>{ponuda.ime}</div>
+            <div style={{ fontWeight:700, fontSize:18, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif" }}>{ponuda.ime}</div>
             <div style={{ color:C.inkMid, fontSize:13 }}>{ponuda.razred} razred</div>
-            {ponuda.ocjena && <div style={{ color:C.amber, fontWeight:700 }}>{"★".repeat(Math.floor(ponuda.ocjena))} {ponuda.ocjena}</div>}
+            {ponuda.ocjena && <div style={{ color:C.amber, fontWeight:600 }}>{"★".repeat(Math.floor(ponuda.ocjena))} {ponuda.ocjena}</div>}
           </div>
         </div>
         <Card style={{ background:C.bgDeep, marginBottom:12 }}>
@@ -775,24 +775,24 @@ function DetaljiPonudeModal({ ponuda, korisnik, onClose, onRezervacija }) {
             <Pill label={ponuda.predmet} color={C.blue} bg={C.blueLight} />
             <Pill label={ponuda.tip==="nudi"?"Nudi pomoć":"Traži pomoć"} color={ponuda.tip==="nudi"?C.teal:C.rose} bg={ponuda.tip==="nudi"?C.tealLight:C.roseLight} />
           </div>
-          <div style={{ fontSize:15, fontWeight:800, color:C.ink }}>📖 {ponuda.lekcija}</div>
+          <div style={{ fontSize:15, fontWeight:600, color:C.ink }}>📖 {ponuda.lekcija}</div>
         </Card>
-        {ponuda.opis && <div style={{ background:C.bgDeep, borderRadius:12, padding:"10px 14px", marginBottom:14, color:C.inkMid, fontSize:13, lineHeight:1.6 }}>{ponuda.opis}</div>}
+        {ponuda.opis && <div style={{ background:C.bgDeep, borderRadius:10, padding:"10px 14px", marginBottom:14, color:C.inkMid, fontSize:13, lineHeight:1.6 }}>{ponuda.opis}</div>}
         <div style={{ marginBottom:16 }}>
-          <div style={{ fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1, marginBottom:8 }}>Slobodni termini</div>
+          <div style={{ fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1, marginBottom:8 }}>Slobodni termini</div>
           {slobodniTermini.length===0
             ? <div style={{ color:C.inkLight, fontSize:13, fontStyle:"italic" }}>Nema slobodnih termina.</div>
             : <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
                 {slobodniTermini.map((t,i)=>(
-                  <div key={i} style={{ background:C.tealLight, border:`1.5px solid ${C.teal}44`, borderRadius:10, padding:"8px 14px", color:C.teal, fontWeight:800, fontSize:13 }}>📅 {t.dan} u {t.sat}</div>
+                  <div key={i} style={{ background:C.tealLight, border:`1px solid ${C.teal}44`, borderRadius:10, padding:"8px 14px", color:C.teal, fontWeight:600, fontSize:13 }}>📅 {t.dan} u {t.sat}</div>
                 ))}
               </div>
           }
         </div>
         {rezervirano ? (
-          <div style={{ background:C.greenLight, border:`1.5px solid ${C.green}44`, borderRadius:12, padding:14, textAlign:"center" }}>
+          <div style={{ background:C.greenLight, border:`1px solid ${C.green}44`, borderRadius:10, padding:14, textAlign:"center" }}>
             <div style={{ fontSize:32 }}>✅</div>
-            <div style={{ color:C.green, fontWeight:900, fontFamily:"'Nunito', sans-serif" }}>{ponuda.tip==="nudi"?"Rezervirano!":"Termin predložen!"}</div>
+            <div style={{ color:C.green, fontWeight:700, fontFamily:"'Inter', system-ui, sans-serif" }}>{ponuda.tip==="nudi"?"Rezervirano!":"Termin predložen!"}</div>
             <div style={{ color:C.inkMid, fontSize:13, marginTop:4 }}>Termin: <strong>{rezervirano}</strong></div>
           </div>
         ) : slobodniTermini.length > 0 && (
@@ -811,10 +811,10 @@ function SadrzajRichPregled({ sadrzajRich, boja, bojaLight }) {
   if (tip === "umnamapa") {
     return (
       <div>
-        <div style={{ fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1, marginBottom:12 }}>🗺️ Umna mapa</div>
+        <div style={{ fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1, marginBottom:12 }}>🗺️ Umna mapa</div>
         {/* Centar */}
         <div style={{ display:"flex", justifyContent:"center", marginBottom:16 }}>
-          <div style={{ background:boja, color:"#fff", borderRadius:16, padding:"10px 24px", fontFamily:"'Nunito',sans-serif", fontWeight:900, fontSize:15, boxShadow:"0 4px 16px #1a161220" }}>
+          <div style={{ background:boja, color:"#fff", borderRadius:10, padding:"10px 24px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:15, boxShadow:"0 4px 16px #1a161220" }}>
             {sadrzajRich.centar}
           </div>
         </div>
@@ -823,16 +823,16 @@ function SadrzajRichPregled({ sadrzajRich, boja, bojaLight }) {
         {/* Grane */}
         <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
           {(sadrzajRich.grane||[]).map((grana, gi) => (
-            <div key={gi} style={{ borderRadius:14, border:`2px solid ${grana.boja}44`, overflow:"hidden" }}>
+            <div key={gi} style={{ borderRadius:10, border:`2px solid ${grana.boja}44`, overflow:"hidden" }}>
               <div style={{ background:grana.boja, padding:"8px 14px", display:"flex", alignItems:"center", gap:8 }}>
                 <div style={{ width:8, height:8, borderRadius:"50%", background:"#fff", opacity:0.8 }} />
-                <span style={{ color:"#fff", fontFamily:"'Nunito',sans-serif", fontWeight:900, fontSize:13 }}>{grana.naslov}</span>
+                <span style={{ color:"#fff", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:13 }}>{grana.naslov}</span>
               </div>
               <div style={{ background:`${grana.boja}0d`, padding:"10px 14px", display:"flex", flexDirection:"column", gap:6 }}>
                 {(grana.listice||[]).map((l, li) => (
                   <div key={li} style={{ display:"flex", gap:8, alignItems:"flex-start" }}>
                     <div style={{ width:6, height:6, borderRadius:"50%", background:grana.boja, marginTop:5, flexShrink:0 }} />
-                    <span style={{ color:C.ink, fontSize:13, fontFamily:"'Nunito',sans-serif", lineHeight:1.5 }}>{l}</span>
+                    <span style={{ color:C.ink, fontSize:13, fontFamily:"'Inter', system-ui, sans-serif", lineHeight:1.5 }}>{l}</span>
                   </div>
                 ))}
               </div>
@@ -846,20 +846,20 @@ function SadrzajRichPregled({ sadrzajRich, boja, bojaLight }) {
   if (tip === "sazetak") {
     return (
       <div>
-        <div style={{ fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1, marginBottom:12 }}>📄 Sažetak</div>
+        <div style={{ fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1, marginBottom:12 }}>📄 Sažetak</div>
         {sadrzajRich.uvod && (
-          <div style={{ background:bojaLight, border:`1.5px solid ${boja}33`, borderRadius:12, padding:14, marginBottom:14, color:C.inkMid, fontSize:13, lineHeight:1.7 }}>
+          <div style={{ background:bojaLight, border:`1px solid ${boja}33`, borderRadius:10, padding:14, marginBottom:14, color:C.inkMid, fontSize:13, lineHeight:1.7 }}>
             {sadrzajRich.uvod}
           </div>
         )}
         {(sadrzajRich.sekcije||[]).map((sek, si) => (
           <div key={si} style={{ marginBottom:12 }}>
-            <div style={{ fontFamily:"'Nunito',sans-serif", fontWeight:900, color:boja, fontSize:13, marginBottom:8 }}>{sek.naslov}</div>
+            <div style={{ fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, color:boja, fontSize:13, marginBottom:8 }}>{sek.naslov}</div>
             <div style={{ display:"flex", flexDirection:"column", gap:6 }}>
               {(sek.stavke||[]).map((s, i) => (
                 <div key={i} style={{ display:"flex", gap:8, alignItems:"flex-start", background:C.bgDeep, borderRadius:8, padding:"7px 10px" }}>
                   <div style={{ width:6, height:6, borderRadius:"50%", background:boja, marginTop:5, flexShrink:0 }} />
-                  <span style={{ color:C.ink, fontSize:13, fontFamily:"'Nunito',sans-serif", lineHeight:1.5 }}>{s}</span>
+                  <span style={{ color:C.ink, fontSize:13, fontFamily:"'Inter', system-ui, sans-serif", lineHeight:1.5 }}>{s}</span>
                 </div>
               ))}
             </div>
@@ -872,20 +872,20 @@ function SadrzajRichPregled({ sadrzajRich, boja, bojaLight }) {
   if (tip === "biljeske") {
     return (
       <div>
-        <div style={{ fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1, marginBottom:12 }}>📝 Bilješke</div>
+        <div style={{ fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1, marginBottom:12 }}>📝 Bilješke</div>
         {(sadrzajRich.blokovi||[]).map((blok, bi) => (
-          <div key={bi} style={{ marginBottom:14, background:C.bgDeep, borderRadius:14, overflow:"hidden", border:`1.5px solid ${C.cardBorder}` }}>
+          <div key={bi} style={{ marginBottom:14, background:C.bgDeep, borderRadius:10, overflow:"hidden", border:`1px solid ${C.cardBorder}` }}>
             <div style={{ background:boja, padding:"8px 14px" }}>
-              <span style={{ color:"#fff", fontFamily:"'Nunito',sans-serif", fontWeight:900, fontSize:13 }}>{blok.naslov}</span>
+              <span style={{ color:"#fff", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:13 }}>{blok.naslov}</span>
             </div>
             <div style={{ padding:"12px 14px" }}>
               {blok.tekst && (
-                <pre style={{ margin:0, fontFamily:"'Nunito',sans-serif", fontSize:13, color:C.ink, lineHeight:1.75, whiteSpace:"pre-wrap", wordBreak:"break-word" }}>{blok.tekst}</pre>
+                <pre style={{ margin:0, fontFamily:"'Inter', system-ui, sans-serif", fontSize:13, color:C.ink, lineHeight:1.75, whiteSpace:"pre-wrap", wordBreak:"break-word" }}>{blok.tekst}</pre>
               )}
               {blok.formule && (
                 <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginTop:blok.tekst?10:0 }}>
                   {blok.formule.map((f, fi) => (
-                    <div key={fi} style={{ background:C.card, border:`1.5px solid ${boja}44`, borderRadius:8, padding:"5px 12px", fontFamily:"monospace", fontSize:13, color:boja, fontWeight:700 }}>{f}</div>
+                    <div key={fi} style={{ background:C.card, border:`1px solid ${boja}44`, borderRadius:8, padding:"5px 12px", fontFamily:"monospace", fontSize:13, color:boja, fontWeight:600 }}>{f}</div>
                   ))}
                 </div>
               )}
@@ -933,18 +933,18 @@ function PregledDatotekeModal({ materijal, onClose }) {
         {/* Header */}
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:16 }}>
           <div>
-            <h3 style={{ margin:0, color:C.ink, fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:16 }}>{materijal.ikona} {materijal.lekcija}</h3>
+            <h3 style={{ margin:0, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:16 }}>{materijal.ikona} {materijal.lekcija}</h3>
             <div style={{ color:C.inkMid, fontSize:12 }}>{materijal.tip} · {materijal.predmet} · {materijal.autor}</div>
           </div>
           <button onClick={onClose} style={{ background:"none", border:"none", fontSize:20, cursor:"pointer", color:C.inkLight }}>✕</button>
         </div>
 
         {/* Tip badge + opis */}
-        <div style={{ background:bojaLight, border:`1.5px solid ${boja}33`, borderRadius:14, padding:14, marginBottom:14 }}>
+        <div style={{ background:bojaLight, border:`1px solid ${boja}33`, borderRadius:10, padding:14, marginBottom:14 }}>
           <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:8 }}>
             <span style={{ fontSize:22 }}>{materijal.ikona}</span>
             <div>
-              <div style={{ fontWeight:800, color:boja, fontSize:13 }}>{materijal.tip}</div>
+              <div style={{ fontWeight:600, color:boja, fontSize:13 }}>{materijal.tip}</div>
               <div style={{ fontSize:11, color:C.inkLight }}>{materijal.predmet}</div>
             </div>
           </div>
@@ -956,32 +956,32 @@ function PregledDatotekeModal({ materijal, onClose }) {
         {/* Pregled datoteke ili sadrzajRich */}
         {materijal.datoteka ? (
           <div>
-            <div style={{ fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1, marginBottom:10 }}>👁 Pregled datoteke</div>
+            <div style={{ fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1, marginBottom:10 }}>👁 Pregled datoteke</div>
             {isImage && (
               <img
                 src={URL.createObjectURL(materijal.datoteka)}
                 alt={materijal.datoteka.name}
-                style={{ width:"100%", borderRadius:12, marginBottom:12, maxHeight:320, objectFit:"contain", background:C.bgDeep }}
+                style={{ width:"100%", borderRadius:10, marginBottom:12, maxHeight:320, objectFit:"contain", background:C.bgDeep }}
               />
             )}
             {isPdf && (
               <iframe
                 src={URL.createObjectURL(materijal.datoteka)}
-                style={{ width:"100%", height:340, borderRadius:12, border:`1.5px solid ${C.cardBorder}`, marginBottom:12 }}
+                style={{ width:"100%", height:340, borderRadius:10, border:`1px solid ${C.cardBorder}`, marginBottom:12 }}
                 title="PDF pregled"
               />
             )}
             {isTekst && (
-              <div style={{ background:C.bgDeep, borderRadius:12, padding:16, marginBottom:12, maxHeight:280, overflowY:"auto" }}>
+              <div style={{ background:C.bgDeep, borderRadius:10, padding:16, marginBottom:12, maxHeight:280, overflowY:"auto" }}>
                 <pre style={{ margin:0, fontFamily:"monospace", fontSize:12, color:C.ink, lineHeight:1.7, whiteSpace:"pre-wrap", wordBreak:"break-word" }}>
                   {tekstSadrzaj ?? "Učitavam..."}
                 </pre>
               </div>
             )}
             {!isImage && !isPdf && !isTekst && (
-              <div style={{ background:C.bgDeep, borderRadius:12, padding:20, textAlign:"center", marginBottom:12 }}>
+              <div style={{ background:C.bgDeep, borderRadius:10, padding:20, textAlign:"center", marginBottom:12 }}>
                 <div style={{ fontSize:48, marginBottom:8 }}>📄</div>
-                <div style={{ color:C.inkMid, fontSize:13, fontWeight:700 }}>{materijal.datoteka.name}</div>
+                <div style={{ color:C.inkMid, fontSize:13, fontWeight:600 }}>{materijal.datoteka.name}</div>
                 <div style={{ color:C.inkLight, fontSize:11, marginTop:4 }}>({(materijal.datoteka.size/1024).toFixed(1)} KB)</div>
               </div>
             )}
@@ -993,13 +993,13 @@ function PregledDatotekeModal({ materijal, onClose }) {
         ) : materijal.sadrzaj ? (
           /* Slobodni tekst koji je učenik upisao pri dodavanju */
           <div>
-            <div style={{ fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1, marginBottom:10 }}>📋 Sadržaj bilješki</div>
-            <div style={{ background:C.bgDeep, borderRadius:14, padding:16, maxHeight:340, overflowY:"auto" }}>
-              <pre style={{ margin:0, fontFamily:"'Nunito', sans-serif", fontSize:13, color:C.ink, lineHeight:1.8, whiteSpace:"pre-wrap", wordBreak:"break-word" }}>{materijal.sadrzaj}</pre>
+            <div style={{ fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1, marginBottom:10 }}>📋 Sadržaj bilješki</div>
+            <div style={{ background:C.bgDeep, borderRadius:10, padding:16, maxHeight:340, overflowY:"auto" }}>
+              <pre style={{ margin:0, fontFamily:"'Inter', system-ui, sans-serif", fontSize:13, color:C.ink, lineHeight:1.8, whiteSpace:"pre-wrap", wordBreak:"break-word" }}>{materijal.sadrzaj}</pre>
             </div>
           </div>
         ) : (
-          <div style={{ background:C.bgDeep, borderRadius:14, padding:16 }}>
+          <div style={{ background:C.bgDeep, borderRadius:10, padding:16 }}>
             <div style={{ color:C.inkMid, fontSize:13, lineHeight:1.8 }}>{materijal.opis}</div>
           </div>
         )}
@@ -1068,15 +1068,15 @@ function KvizIgra({ predmet, nacin, onZavrsi, pitanjaOverride }) {
     return (
       <div style={{ padding:24, textAlign:"center" }}>
         <div style={{ fontSize:64, marginBottom:8 }}>{posto >= 80 ? "🏆" : posto >= 50 ? "⭐" : "💪"}</div>
-        <h2 style={{ color:C.ink, fontFamily:"'Nunito', sans-serif", fontWeight:900, marginBottom:4 }}>Gotovo!</h2>
-        <div style={{ fontSize:40, fontWeight:900, color:b>0?C.teal:C.rose, fontFamily:"'Nunito', sans-serif", margin:"12px 0" }}>
+        <h2 style={{ color:C.ink, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, marginBottom:4 }}>Gotovo!</h2>
+        <div style={{ fontSize:40, fontWeight:700, color:b>0?C.teal:C.rose, fontFamily:"'Inter', system-ui, sans-serif", margin:"12px 0" }}>
           {b} / {max}
         </div>
         <div style={{ color:C.inkMid, fontSize:14, marginBottom:8 }}>{posto}% točnih odgovora</div>
-        <div style={{ background:posto>=80?C.greenLight:posto>=50?C.amberLight:C.roseLight, borderRadius:12, padding:"10px 16px", marginBottom:20, color:posto>=80?C.green:posto>=50?C.amber:C.rose, fontWeight:800, fontSize:14 }}>
+        <div style={{ background:posto>=80?C.greenLight:posto>=50?C.amberLight:C.roseLight, borderRadius:10, padding:"10px 16px", marginBottom:20, color:posto>=80?C.green:posto>=50?C.amber:C.rose, fontWeight:600, fontSize:14 }}>
           {posto >= 80 ? "Izvrsno! Odlično vladaš gradivom! 🎉" : posto >= 50 ? "Dobro, ali ima mjesta za napredak! 📚" : "Vježbaj više, uspjeh dolazi s trudom! 💡"}
         </div>
-        <div style={{ background:C.tealLight, borderRadius:12, padding:"10px 16px", marginBottom:20, color:C.teal, fontWeight:800, fontSize:14 }}>
+        <div style={{ background:C.tealLight, borderRadius:10, padding:"10px 16px", marginBottom:20, color:C.teal, fontWeight:600, fontSize:14 }}>
           +{b} bodova zarađeno!
         </div>
         <div style={{ display:"flex", gap:10, justifyContent:"center" }}>
@@ -1091,19 +1091,19 @@ function KvizIgra({ predmet, nacin, onZavrsi, pitanjaOverride }) {
     <div style={{ padding:20 }}>
       {/* Progress */}
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
-        <div style={{ fontSize:13, color:C.inkMid, fontWeight:700 }}>Pitanje {trenutni+1} / {pitanja.length}</div>
+        <div style={{ fontSize:13, color:C.inkMid, fontWeight:600 }}>Pitanje {trenutni+1} / {pitanja.length}</div>
         <Pill label={predmet} color={C.teal} bg={C.tealLight} />
       </div>
-      <div style={{ height:6, background:C.bgDeep, borderRadius:99, marginBottom:20, overflow:"hidden" }}>
-        <div style={{ height:"100%", width:`${((trenutni+1)/pitanja.length)*100}%`, background:C.teal, borderRadius:99, transition:"width 0.4s" }} />
+      <div style={{ height:6, background:C.bgDeep, borderRadius:6, marginBottom:20, overflow:"hidden" }}>
+        <div style={{ height:"100%", width:`${((trenutni+1)/pitanja.length)*100}%`, background:C.teal, borderRadius:6, transition:"width 0.4s" }} />
       </div>
 
       {/* Pitanje */}
-      <div style={{ background:C.bgDeep, borderRadius:14, padding:"14px 16px", marginBottom:16 }}>
-        <div style={{ fontSize:11, color:C.inkLight, fontWeight:700, textTransform:"uppercase", marginBottom:6 }}>
+      <div style={{ background:C.bgDeep, borderRadius:10, padding:"14px 16px", marginBottom:16 }}>
+        <div style={{ fontSize:11, color:C.inkLight, fontWeight:600, textTransform:"uppercase", marginBottom:6 }}>
           {p.tip==="mcq"?"Višestruki izbor":p.tip==="tocno_netocno"?"Točno / Netočno":p.tip==="popuni"?"Popuni prazninu":"Sparivanje"}
         </div>
-        <div style={{ color:C.ink, fontWeight:800, fontSize:15, lineHeight:1.6, fontFamily:"'Nunito', sans-serif" }}>{p.pitanje}</div>
+        <div style={{ color:C.ink, fontWeight:600, fontSize:15, lineHeight:1.6, fontFamily:"'Inter', system-ui, sans-serif" }}>{p.pitanje}</div>
       </div>
 
       {/* MCQ */}
@@ -1117,8 +1117,8 @@ function KvizIgra({ predmet, nacin, onZavrsi, pitanjaOverride }) {
             } else if (odgovori_user === i) { bg = C.blueLight; border = C.blue; color = C.blue; }
             return (
               <button key={i} onClick={()=>!provjerenо&&setOdgovori(prev=>({...prev,[trenutni]:i}))}
-                style={{ background:bg, border:`2px solid ${border}`, borderRadius:12, padding:"12px 16px", textAlign:"left", fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:14, color, cursor:provjerenо?"default":"pointer", transition:"all 0.15s" }}>
-                <span style={{ fontWeight:900, marginRight:8 }}>{["A","B","C","D"][i]}.</span>{o}
+                style={{ background:bg, border:`2px solid ${border}`, borderRadius:10, padding:"12px 16px", textAlign:"left", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, color, cursor:provjerenо?"default":"pointer", transition:"all 0.15s" }}>
+                <span style={{ fontWeight:700, marginRight:8 }}>{["A","B","C","D"][i]}.</span>{o}
                 {provjerenо && i===p.tocno && " ✓"}
                 {provjerenо && odgovori_user===i && i!==p.tocno && " ✗"}
               </button>
@@ -1138,7 +1138,7 @@ function KvizIgra({ predmet, nacin, onZavrsi, pitanjaOverride }) {
             } else if (odgovori_user === v) { bg = C.blueLight; border = C.blue; color = C.blue; }
             return (
               <button key={String(v)} onClick={()=>!provjerenо&&setOdgovori(prev=>({...prev,[trenutni]:v}))}
-                style={{ flex:1, background:bg, border:`2px solid ${border}`, borderRadius:12, padding:"16px 0", fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:16, color, cursor:provjerenо?"default":"pointer" }}>
+                style={{ flex:1, background:bg, border:`2px solid ${border}`, borderRadius:10, padding:"16px 0", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:16, color, cursor:provjerenо?"default":"pointer" }}>
                 {v ? "✅ Točno" : "❌ Netočno"}
               </button>
             );
@@ -1155,10 +1155,10 @@ function KvizIgra({ predmet, nacin, onZavrsi, pitanjaOverride }) {
             onChange={e=>!provjerenо&&setOdgovori(prev=>({...prev,[trenutni]:e.target.value}))}
             placeholder="Upiši odgovor..."
             disabled={provjerenо}
-            style={{ width:"100%", background:provjerenо?(tocan?C.greenLight:C.roseLight):C.bg, color:provjerenо?(tocan?C.green:C.rose):C.ink, border:`2px solid ${provjerenо?(tocan?C.green:C.rose):C.blue}`, borderRadius:12, padding:"12px 16px", fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:15, boxSizing:"border-box", outline:"none" }}
+            style={{ width:"100%", background:provjerenо?(tocan?C.greenLight:C.roseLight):C.bg, color:provjerenо?(tocan?C.green:C.rose):C.ink, border:`2px solid ${provjerenо?(tocan?C.green:C.rose):C.blue}`, borderRadius:10, padding:"12px 16px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:15, boxSizing:"border-box", outline:"none" }}
           />
           {provjerenо && !tocan && (
-            <div style={{ marginTop:6, color:C.green, fontWeight:700, fontSize:13 }}>Točan odgovor: <strong>{p.tocno}</strong></div>
+            <div style={{ marginTop:6, color:C.green, fontWeight:600, fontSize:13 }}>Točan odgovor: <strong>{p.tocno}</strong></div>
           )}
         </div>
       )}
@@ -1173,13 +1173,13 @@ function KvizIgra({ predmet, nacin, onZavrsi, pitanjaOverride }) {
             else if (odabrano) borderColor = C.blue;
             return (
               <div key={i} style={{ display:"flex", alignItems:"center", gap:8, marginBottom:8 }}>
-                <div style={{ flex:1, background:C.bgDeep, borderRadius:10, padding:"10px 14px", fontWeight:700, fontSize:13, color:C.ink }}>{lijevo}</div>
+                <div style={{ flex:1, background:C.bgDeep, borderRadius:10, padding:"10px 14px", fontWeight:600, fontSize:13, color:C.ink }}>{lijevo}</div>
                 <div style={{ color:C.inkLight }}>→</div>
                 <select
                   value={odabrano || ""}
                   onChange={e=>!provjerenо&&setSparivanje(prev=>({...prev,[lijevo]:e.target.value}))}
                   disabled={provjerenо}
-                  style={{ flex:1, background:C.bg, color:C.ink, border:`2px solid ${borderColor}`, borderRadius:10, padding:"9px 10px", fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:13, outline:"none" }}>
+                  style={{ flex:1, background:C.bg, color:C.ink, border:`2px solid ${borderColor}`, borderRadius:10, padding:"9px 10px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:13, outline:"none" }}>
                   <option value="">— odaberi —</option>
                   {p.parovi.map(([_, d]) => <option key={d} value={d}>{d}</option>)}
                 </select>
@@ -1192,8 +1192,8 @@ function KvizIgra({ predmet, nacin, onZavrsi, pitanjaOverride }) {
 
       {/* Objašnjenje */}
       {provjerenо && (
-        <div style={{ background:tocan?C.greenLight:C.amberLight, border:`1.5px solid ${tocan?C.green:C.amber}44`, borderRadius:12, padding:"12px 14px", marginBottom:16 }}>
-          <div style={{ fontWeight:900, color:tocan?C.green:C.amber, marginBottom:4, fontSize:14 }}>
+        <div style={{ background:tocan?C.greenLight:C.amberLight, border:`1px solid ${tocan?C.green:C.amber}44`, borderRadius:10, padding:"12px 14px", marginBottom:16 }}>
+          <div style={{ fontWeight:700, color:tocan?C.green:C.amber, marginBottom:4, fontSize:14 }}>
             {tocan ? "✅ Točno!" : "💡 Objašnjenje"}
           </div>
           <div style={{ color:C.inkMid, fontSize:13, lineHeight:1.6 }}>{p.objasnjenje}</div>
@@ -1253,14 +1253,14 @@ function UcimoZajedno({ korisnik, ponude, setPonude, onNotifikacija, addBodovi }
       <div className="filter-scroll">
         <div style={{ display:"flex", gap:6, padding:"0 16px 8px", minWidth:"max-content" }}>
           {["Svi",...PREDMETI].map(p=>(
-            <button key={p} onClick={()=>setPredFilter(p)} style={{ background:predFilter===p?C.teal:C.bgDeep, color:predFilter===p?C.card:C.inkMid, border:`1.5px solid ${predFilter===p?C.teal:C.cardBorder}`, borderRadius:99, padding:"5px 12px", whiteSpace:"nowrap", fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:12, cursor:"pointer" }}>{p}</button>
+            <button key={p} onClick={()=>setPredFilter(p)} style={{ background:predFilter===p?C.teal:C.bgDeep, color:predFilter===p?C.card:C.inkMid, border:`1px solid ${predFilter===p?C.teal:C.cardBorder}`, borderRadius:6, padding:"5px 12px", whiteSpace:"nowrap", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:12, cursor:"pointer" }}>{p}</button>
           ))}
         </div>
       </div>
       <div className="filter-scroll" style={{ paddingBottom:4 }}>
         <div style={{ display:"flex", gap:6, padding:"0 16px 8px", minWidth:"max-content" }}>
           {["Svi",...RAZREDI].map(r=>(
-            <button key={r} onClick={()=>setRazFilter(r)} style={{ background:razFilter===r?C.blue:C.bgDeep, color:razFilter===r?C.card:C.inkMid, border:`1.5px solid ${razFilter===r?C.blue:C.cardBorder}`, borderRadius:99, padding:"5px 11px", whiteSpace:"nowrap", fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:12, cursor:"pointer" }}>{r==="Svi"?"Svi razredi":`${r} razred`}</button>
+            <button key={r} onClick={()=>setRazFilter(r)} style={{ background:razFilter===r?C.blue:C.bgDeep, color:razFilter===r?C.card:C.inkMid, border:`1px solid ${razFilter===r?C.blue:C.cardBorder}`, borderRadius:6, padding:"5px 11px", whiteSpace:"nowrap", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:12, cursor:"pointer" }}>{r==="Svi"?"Svi razredi":`${r} razred`}</button>
           ))}
         </div>
       </div>
@@ -1273,14 +1273,14 @@ function UcimoZajedno({ korisnik, ponude, setPonude, onNotifikacija, addBodovi }
               <div style={{ flex:1 }}>
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
                   <div>
-                    <div style={{ color:C.ink, fontWeight:800, fontSize:15, fontFamily:"'Nunito', sans-serif" }}>{p.ime}</div>
+                    <div style={{ color:C.ink, fontWeight:600, fontSize:15, fontFamily:"'Inter', system-ui, sans-serif" }}>{p.ime}</div>
                     <div style={{ color:C.inkMid, fontSize:12 }}>{p.razred} razred · {p.predmet}</div>
                   </div>
                   <Pill label={p.tip==="nudi"?"Nudi pomoć":"Traži pomoć"} color={p.tip==="nudi"?C.teal:C.rose} bg={p.tip==="nudi"?C.tealLight:C.roseLight} />
                 </div>
                 <div style={{ marginTop:8, background:C.bgDeep, borderRadius:8, padding:"7px 10px" }}>
-                  <div style={{ fontSize:10, color:C.inkLight, fontWeight:700, textTransform:"uppercase" }}>Lekcija</div>
-                  <div style={{ color:C.ink, fontWeight:700, fontSize:13 }}>📖 {p.lekcija}</div>
+                  <div style={{ fontSize:10, color:C.inkLight, fontWeight:600, textTransform:"uppercase" }}>Lekcija</div>
+                  <div style={{ color:C.ink, fontWeight:600, fontSize:13 }}>📖 {p.lekcija}</div>
                 </div>
                 {p.opis && <div style={{ marginTop:6, color:C.inkMid, fontSize:12, lineHeight:1.5 }}>{p.opis.slice(0,90)}{p.opis.length>90?"...":""}</div>}
                 <div style={{ marginTop:8, display:"flex", flexWrap:"wrap", gap:4 }}>
@@ -1326,7 +1326,7 @@ function KvizModal({ materijal, onClose, addBodovi, onNotifikacija }) {
         {/* Header */}
         <div style={{ padding:"16px 20px 10px", borderBottom:`1px solid ${C.cardBorder}`, display:"flex", justifyContent:"space-between", alignItems:"center", position:"sticky", top:0, background:C.card, zIndex:10 }}>
           <div>
-            <div style={{ fontWeight:900, fontSize:15, color:C.ink, fontFamily:"'Nunito', sans-serif" }}>🧠 Kviz za ponavljanje</div>
+            <div style={{ fontWeight:700, fontSize:15, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif" }}>🧠 Kviz za ponavljanje</div>
             <div style={{ fontSize:12, color:C.inkMid }}>{materijal.ikona} {materijal.lekcija} · {materijal.predmet}</div>
           </div>
           <button onClick={onClose} style={{ background:"none", border:"none", fontSize:22, cursor:"pointer", color:C.inkLight }}>✕</button>
@@ -1340,37 +1340,37 @@ function KvizModal({ materijal, onClose, addBodovi, onNotifikacija }) {
         ) : gotov ? (
           <div style={{ padding:24, textAlign:"center" }}>
             <div style={{ fontSize:56 }}>🎉</div>
-            <div style={{ color:C.teal, fontWeight:900, fontFamily:"'Nunito', sans-serif", fontSize:18, marginTop:8 }}>Odlično! Kviz završen.</div>
+            <div style={{ color:C.teal, fontWeight:700, fontFamily:"'Inter', system-ui, sans-serif", fontSize:18, marginTop:8 }}>Odlično! Kviz završen.</div>
           </div>
         ) : !nacin ? (
           <div style={{ padding:20 }}>
             {/* Material study card */}
-            <div style={{ background:C.plumLight, border:`1.5px solid ${C.plum}33`, borderRadius:14, padding:14, marginBottom:16 }}>
-              <div style={{ fontSize:12, color:C.plum, fontWeight:700, textTransform:"uppercase", letterSpacing:0.5, marginBottom:6 }}>
+            <div style={{ background:C.plumLight, border:`1px solid ${C.plum}33`, borderRadius:10, padding:14, marginBottom:16 }}>
+              <div style={{ fontSize:12, color:C.plum, fontWeight:600, textTransform:"uppercase", letterSpacing:0.5, marginBottom:6 }}>
                 {generiranoIzMaterijala ? "✅ Kviz generiran iz ovog materijala" : "📚 Kviz za predmet"}
               </div>
-              <div style={{ fontWeight:900, color:C.ink, fontSize:15, marginBottom:4 }}>{materijal.ikona} {materijal.lekcija}</div>
+              <div style={{ fontWeight:700, color:C.ink, fontSize:15, marginBottom:4 }}>{materijal.ikona} {materijal.lekcija}</div>
               {materijal.opis && (
                 <div style={{ color:C.inkMid, fontSize:12, lineHeight:1.65, marginBottom:6, whiteSpace:"pre-wrap" }}>
                   {materijal.opis.slice(0,160)}{materijal.opis.length>160?"…":""}
                 </div>
               )}
               <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginTop:4 }}>
-                <span style={{ background:C.card, borderRadius:99, padding:"3px 10px", fontSize:11, fontWeight:700, color:C.plum }}>{materijal.predmet}</span>
-                <span style={{ background:C.card, borderRadius:99, padding:"3px 10px", fontSize:11, fontWeight:700, color:C.inkMid }}>{pitanjaZaKviz.length} pitanja dostupno</span>
+                <span style={{ background:C.card, borderRadius:6, padding:"3px 10px", fontSize:11, fontWeight:600, color:C.plum }}>{materijal.predmet}</span>
+                <span style={{ background:C.card, borderRadius:6, padding:"3px 10px", fontSize:11, fontWeight:600, color:C.inkMid }}>{pitanjaZaKviz.length} pitanja dostupno</span>
               </div>
             </div>
 
-            <div style={{ fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1, marginBottom:12 }}>Odaberi način ponavljanja</div>
+            <div style={{ fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1, marginBottom:12 }}>Odaberi način ponavljanja</div>
             <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
-              <button onClick={()=>setNacin("kviz")} style={{ background:C.plum, color:C.card, border:"none", borderRadius:14, padding:"16px 18px", fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:14, cursor:"pointer", textAlign:"left" }}>
+              <button onClick={()=>setNacin("kviz")} style={{ background:C.plum, color:C.card, border:"none", borderRadius:10, padding:"16px 18px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:14, cursor:"pointer", textAlign:"left" }}>
                 <div style={{ fontSize:22, marginBottom:4 }}>⚡ Brzi kviz</div>
-                <div style={{ fontWeight:700, opacity:0.85 }}>8 nasumičnih pitanja · 3 boda/točno</div>
+                <div style={{ fontWeight:600, opacity:0.85 }}>8 nasumičnih pitanja · 3 boda/točno</div>
                 <div style={{ fontSize:11, opacity:0.7, marginTop:2 }}>Provjeri jesi li razumio gradivo</div>
               </button>
-              <button onClick={()=>setNacin("vjezba")} style={{ background:C.blue, color:C.card, border:"none", borderRadius:14, padding:"16px 18px", fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:14, cursor:"pointer", textAlign:"left" }}>
+              <button onClick={()=>setNacin("vjezba")} style={{ background:C.blue, color:C.card, border:"none", borderRadius:10, padding:"16px 18px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:14, cursor:"pointer", textAlign:"left" }}>
                 <div style={{ fontSize:22, marginBottom:4 }}>📚 Temeljita vježba</div>
-                <div style={{ fontWeight:700, opacity:0.85 }}>12 nasumičnih pitanja · 2 boda/točno</div>
+                <div style={{ fontWeight:600, opacity:0.85 }}>12 nasumičnih pitanja · 2 boda/točno</div>
                 <div style={{ fontSize:11, opacity:0.7, marginTop:2 }}>Dublje ponovi sve što si naučio/la</div>
               </button>
             </div>
@@ -1422,22 +1422,22 @@ function Biljeske({ korisnik, materijali, setMaterijali, addBodovi, onNotifikaci
         <div onClick={()=>setModal(false)} style={{ position:"fixed", inset:0, background:"#1a161288", zIndex:500, display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
           <div onClick={e=>e.stopPropagation()} style={{ background:C.card, borderRadius:"20px 20px 0 0", padding:20, width:"100%", maxWidth:430, maxHeight:"90vh", overflowY:"auto" }}>
             <div style={{ display:"flex", justifyContent:"space-between", marginBottom:14 }}>
-              <h3 style={{ margin:0, color:C.ink, fontFamily:"'Nunito', sans-serif", fontWeight:900 }}>📤 Dodaj materijal</h3>
+              <h3 style={{ margin:0, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700 }}>📤 Dodaj materijal</h3>
               <button onClick={()=>setModal(false)} style={{ background:"none", border:"none", fontSize:20, cursor:"pointer", color:C.inkLight }}>✕</button>
             </div>
-            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase" }}>Predmet</p>
-            <select value={noviBiljezak.predmet} onChange={e=>setNoviBiljezak(p=>({...p,predmet:e.target.value}))} style={{ width:"100%", background:C.bg, border:`1.5px solid ${C.cardBorder}`, borderRadius:10, padding:"9px 12px", fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:14, marginBottom:12, outline:"none" }}>
+            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase" }}>Predmet</p>
+            <select value={noviBiljezak.predmet} onChange={e=>setNoviBiljezak(p=>({...p,predmet:e.target.value}))} style={{ width:"100%", background:C.bg, border:`1px solid ${C.cardBorder}`, borderRadius:10, padding:"9px 12px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, marginBottom:12, outline:"none" }}>
               {PREDMETI.map(p=><option key={p}>{p}</option>)}
             </select>
             <FInp label="Lekcija / naziv" value={noviBiljezak.lekcija} onChange={e=>setNoviBiljezak(p=>({...p,lekcija:e.target.value}))} placeholder="npr. Razlomci" />
-            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase" }}>Tip</p>
+            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase" }}>Tip</p>
             <div style={{ display:"flex", gap:8, marginBottom:14 }}>
               {["Bilješke","Sažetak","Umna mapa"].map(t=>(
-                <button key={t} onClick={()=>setNoviBiljezak(p=>({...p,tip:t}))} style={{ flex:1, padding:"8px 0", borderRadius:10, border:`2px solid ${noviBiljezak.tip===t?C.teal:C.cardBorder}`, background:noviBiljezak.tip===t?C.tealLight:C.bg, color:noviBiljezak.tip===t?C.teal:C.inkMid, fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:12, cursor:"pointer" }}>{t}</button>
+                <button key={t} onClick={()=>setNoviBiljezak(p=>({...p,tip:t}))} style={{ flex:1, padding:"8px 0", borderRadius:10, border:`2px solid ${noviBiljezak.tip===t?C.teal:C.cardBorder}`, background:noviBiljezak.tip===t?C.tealLight:C.bg, color:noviBiljezak.tip===t?C.teal:C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:12, cursor:"pointer" }}>{t}</button>
               ))}
             </div>
             <FInp label="Kratki opis" value={noviBiljezak.opis} onChange={e=>setNoviBiljezak(p=>({...p,opis:e.target.value}))} placeholder="Što je u materijalu..." />
-            <p style={{ margin:"0 0 6px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase" }}>Sadržaj bilješki (upiši direktno)</p>
+            <p style={{ margin:"0 0 6px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase" }}>Sadržaj bilješki (upiši direktno)</p>
             <textarea
               rows={6}
               value={noviBiljezak.sadrzaj}
@@ -1447,10 +1447,10 @@ function Biljeske({ korisnik, materijali, setMaterijali, addBodovi, onNotifikaci
                 : noviBiljezak.tip==="Sažetak"
                 ? "Upiši ključne točke, npr.:\nUvod: ...\n\n✅ Signal words:\n- already (već)\n- yet (još)\n\n📊 Primjeri:\n- ..."
                 : "Upiši bilješke, formule i primjere:\n\n1. Zakon inercije — ...\n\nFormule:\nF = m · a\n\nZadatak:\n..."}
-              style={{ width:"100%", background:C.bgDeep, color:C.ink, border:`1.5px solid ${C.cardBorder}`, borderRadius:12, padding:"10px 12px", fontFamily:"'Nunito', sans-serif", fontSize:13, resize:"vertical", boxSizing:"border-box", marginBottom:12, outline:"none", lineHeight:1.6 }}
+              style={{ width:"100%", background:C.bgDeep, color:C.ink, border:`1px solid ${C.cardBorder}`, borderRadius:10, padding:"10px 12px", fontFamily:"'Inter', system-ui, sans-serif", fontSize:13, resize:"vertical", boxSizing:"border-box", marginBottom:12, outline:"none", lineHeight:1.6 }}
             />
             <input ref={fileRef} type="file" accept="image/*,.pdf,.docx,.txt" style={{ display:"none" }} onChange={e=>{ if (e.target.files[0]) setNoviBiljezak(p=>({...p,datoteka:e.target.files[0]})); }} />
-            <button onClick={()=>fileRef.current?.click()} style={{ width:"100%", padding:14, borderRadius:12, border:`2px dashed ${noviBiljezak.datoteka?C.teal:C.cardBorder}`, background:noviBiljezak.datoteka?C.tealLight:C.bg, color:noviBiljezak.datoteka?C.teal:C.inkLight, fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:13, cursor:"pointer", marginBottom:16 }}>
+            <button onClick={()=>fileRef.current?.click()} style={{ width:"100%", padding:14, borderRadius:10, border:`2px dashed ${noviBiljezak.datoteka?C.teal:C.cardBorder}`, background:noviBiljezak.datoteka?C.tealLight:C.bg, color:noviBiljezak.datoteka?C.teal:C.inkLight, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:13, cursor:"pointer", marginBottom:16 }}>
               {noviBiljezak.datoteka ? `📎 ${noviBiljezak.datoteka.name}` : "📎 Ili učitaj datoteku (slika, PDF...)"}
             </button>
             <Btn label="📤 Objavi materijal (+12 bodova)" color={C.teal} full onClick={objavi} />
@@ -1463,13 +1463,13 @@ function Biljeske({ korisnik, materijali, setMaterijali, addBodovi, onNotifikaci
       <div style={{ overflowX:"auto", scrollbarWidth:"none", msOverflowStyle:"none" }}>
         <div style={{ display:"flex", gap:6, padding:"0 16px 8px", minWidth:"max-content" }}>
           {["Svi",...PREDMETI].map(p=>(
-            <button key={p} onClick={()=>setPredFilter(p)} style={{ background:predFilter===p?C.teal:C.bgDeep, color:predFilter===p?C.card:C.inkMid, border:`1.5px solid ${predFilter===p?C.teal:C.cardBorder}`, borderRadius:99, padding:"5px 12px", whiteSpace:"nowrap", fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:12, cursor:"pointer" }}>{p}</button>
+            <button key={p} onClick={()=>setPredFilter(p)} style={{ background:predFilter===p?C.teal:C.bgDeep, color:predFilter===p?C.card:C.inkMid, border:`1px solid ${predFilter===p?C.teal:C.cardBorder}`, borderRadius:6, padding:"5px 12px", whiteSpace:"nowrap", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:12, cursor:"pointer" }}>{p}</button>
           ))}
         </div>
       </div>
       <div style={{ padding:"0 16px 8px", display:"flex", gap:6 }}>
         {tipovi.map(t=>(
-          <button key={t} onClick={()=>setTipFilter(t)} style={{ background:tipFilter===t?C.plum:C.bgDeep, color:tipFilter===t?C.card:C.inkMid, border:`1.5px solid ${tipFilter===t?C.plum:C.cardBorder}`, borderRadius:99, padding:"5px 11px", whiteSpace:"nowrap", fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:12, cursor:"pointer" }}>{t}</button>
+          <button key={t} onClick={()=>setTipFilter(t)} style={{ background:tipFilter===t?C.plum:C.bgDeep, color:tipFilter===t?C.card:C.inkMid, border:`1px solid ${tipFilter===t?C.plum:C.cardBorder}`, borderRadius:6, padding:"5px 11px", whiteSpace:"nowrap", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:12, cursor:"pointer" }}>{t}</button>
         ))}
       </div>
       <div style={{ padding:"0 16px" }}>
@@ -1480,7 +1480,7 @@ function Biljeske({ korisnik, materijali, setMaterijali, addBodovi, onNotifikaci
               <div style={{ flex:1 }}>
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start" }}>
                   <div>
-                    <div style={{ color:C.ink, fontWeight:800, fontSize:15, fontFamily:"'Nunito', sans-serif" }}>{m.lekcija}</div>
+                    <div style={{ color:C.ink, fontWeight:600, fontSize:15, fontFamily:"'Inter', system-ui, sans-serif" }}>{m.lekcija}</div>
                     <div style={{ color:C.inkMid, fontSize:12 }}>{m.autor} · {m.predmet}</div>
                   </div>
                   <Pill label={m.tip} color={C.plum} bg={C.plumLight} />
@@ -1599,7 +1599,7 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
             <img
               src={typeof lightbox.slike[lightbox.idx] === "string" ? lightbox.slike[lightbox.idx] : URL.createObjectURL(lightbox.slike[lightbox.idx])}
               alt=""
-              style={{ maxWidth:"88vw", maxHeight:"80vh", borderRadius:16, objectFit:"contain", display:"block", boxShadow:"0 8px 40px #00000088" }}
+              style={{ maxWidth:"88vw", maxHeight:"80vh", borderRadius:10, objectFit:"contain", display:"block", boxShadow:"0 8px 40px #00000088" }}
             />
             <button onClick={()=>setLightbox(null)} style={{ position:"absolute", top:-14, right:-14, width:34, height:34, borderRadius:"50%", background:"#fff", border:"none", fontSize:16, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", boxShadow:"0 2px 10px #00000044" }}>✕</button>
             {lightbox.slike.length > 1 && lightbox.idx > 0 && (
@@ -1609,7 +1609,7 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
               <button onClick={e=>{ e.stopPropagation(); setLightbox(p=>({...p,idx:p.idx+1})); }} style={{ position:"absolute", right:-20, top:"50%", transform:"translateY(-50%)", width:38, height:38, borderRadius:"50%", background:"#fff", border:"none", fontSize:22, cursor:"pointer", boxShadow:"0 2px 10px #00000044", display:"flex", alignItems:"center", justifyContent:"center" }}>›</button>
             )}
             {lightbox.slike.length > 1 && (
-              <div style={{ position:"absolute", bottom:-30, left:"50%", transform:"translateX(-50%)", color:"#ffffffcc", fontSize:13, fontFamily:"'Nunito',sans-serif", fontWeight:700 }}>{lightbox.idx+1} / {lightbox.slike.length}</div>
+              <div style={{ position:"absolute", bottom:-30, left:"50%", transform:"translateX(-50%)", color:"#ffffffcc", fontSize:13, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600 }}>{lightbox.idx+1} / {lightbox.slike.length}</div>
             )}
           </div>
         </div>
@@ -1620,26 +1620,26 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
         <div onClick={()=>setModal(false)} style={{ position:"fixed", inset:0, background:"#1a161288", zIndex:500, display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
           <div onClick={e=>e.stopPropagation()} style={{ background:C.card, borderRadius:"20px 20px 0 0", padding:20, width:"100%", maxWidth:430, maxHeight:"90vh", overflowY:"auto" }}>
             <div style={{ display:"flex", justifyContent:"space-between", marginBottom:14 }}>
-              <h3 style={{ margin:0, color:C.ink, fontFamily:"'Nunito', sans-serif", fontWeight:900 }}>🎒 Nova objava</h3>
+              <h3 style={{ margin:0, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700 }}>🎒 Nova objava</h3>
               <button onClick={()=>setModal(false)} style={{ background:"none", border:"none", fontSize:20, cursor:"pointer", color:C.inkLight }}>✕</button>
             </div>
             <div style={{ display:"flex", gap:8, marginBottom:14 }}>
               {["Donacija","Razmjena"].map(t=>(
-                <button key={t} onClick={()=>setNovaStvar(p=>({...p,tip:t}))} style={{ flex:1, padding:"10px 0", borderRadius:12, border:`2px solid ${novaStvar.tip===t?(t==="Donacija"?C.teal:C.blue):C.cardBorder}`, background:novaStvar.tip===t?(t==="Donacija"?C.tealLight:C.blueLight):C.bg, color:novaStvar.tip===t?(t==="Donacija"?C.teal:C.blue):C.inkMid, fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:14, cursor:"pointer" }}>
+                <button key={t} onClick={()=>setNovaStvar(p=>({...p,tip:t}))} style={{ flex:1, padding:"10px 0", borderRadius:10, border:`2px solid ${novaStvar.tip===t?(t==="Donacija"?C.teal:C.blue):C.cardBorder}`, background:novaStvar.tip===t?(t==="Donacija"?C.tealLight:C.blueLight):C.bg, color:novaStvar.tip===t?(t==="Donacija"?C.teal:C.blue):C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, cursor:"pointer" }}>
                   {t==="Donacija"?"🎁 Donacija":"🔄 Razmjena"}
                 </button>
               ))}
             </div>
             <FInp label="Naziv predmeta" value={novaStvar.predmet} onChange={e=>setNovaStvar(p=>({...p,predmet:e.target.value}))} placeholder="npr. Harry Potter, jakna..." />
-            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase" }}>Kategorija</p>
+            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase" }}>Kategorija</p>
             <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginBottom:14 }}>
               {["Knjige","Odjeća","Igračke","Hrana","Ostalo"].map(k=>(
-                <button key={k} onClick={()=>setNovaStvar(p=>({...p,kat:k}))} style={{ padding:"7px 14px", borderRadius:10, border:`2px solid ${novaStvar.kat===k?C.amber:C.cardBorder}`, background:novaStvar.kat===k?C.amberLight:C.bg, color:novaStvar.kat===k?C.amber:C.inkMid, fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:12, cursor:"pointer" }}>{k}</button>
+                <button key={k} onClick={()=>setNovaStvar(p=>({...p,kat:k}))} style={{ padding:"7px 14px", borderRadius:10, border:`2px solid ${novaStvar.kat===k?C.amber:C.cardBorder}`, background:novaStvar.kat===k?C.amberLight:C.bg, color:novaStvar.kat===k?C.amber:C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:12, cursor:"pointer" }}>{k}</button>
               ))}
             </div>
             <FInp label="Opis" value={novaStvar.opis} onChange={e=>setNovaStvar(p=>({...p,opis:e.target.value}))} placeholder="Kratki opis stanja i detalja..." />
             <input ref={fileRef} type="file" accept="image/*" multiple style={{ display:"none" }} onChange={handleSlikeChange} />
-            <button onClick={()=>fileRef.current?.click()} style={{ width:"100%", padding:12, borderRadius:12, border:`2px dashed ${slika_urls.length>0?C.teal:C.blue}`, background:slika_urls.length>0?C.tealLight:C.blueLight, color:slika_urls.length>0?C.teal:C.blue, fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:14, cursor:"pointer", marginBottom:slika_urls.length>0?10:14 }}>
+            <button onClick={()=>fileRef.current?.click()} style={{ width:"100%", padding:12, borderRadius:10, border:`2px dashed ${slika_urls.length>0?C.teal:C.blue}`, background:slika_urls.length>0?C.tealLight:C.blueLight, color:slika_urls.length>0?C.teal:C.blue, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, cursor:"pointer", marginBottom:slika_urls.length>0?10:14 }}>
               {slika_urls.length>0 ? `📸 ${slika_urls.length} fotografija odabrano` : "📸 Dodaj fotografije"}
             </button>
             {slika_urls.length > 0 && (
@@ -1657,19 +1657,19 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
         <div onClick={()=>setZamjenaZa(null)} style={{ position:"fixed", inset:0, background:"#1a161288", zIndex:500, display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
           <div onClick={e=>e.stopPropagation()} style={{ background:C.card, borderRadius:"20px 20px 0 0", padding:20, width:"100%", maxWidth:430, maxHeight:"90vh", overflowY:"auto" }}>
             <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6 }}>
-              <h3 style={{ margin:0, color:C.ink, fontFamily:"'Nunito', sans-serif", fontWeight:900 }}>🔄 Predloži zamjenu</h3>
+              <h3 style={{ margin:0, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700 }}>🔄 Predloži zamjenu</h3>
               <button onClick={()=>setZamjenaZa(null)} style={{ background:"none", border:"none", fontSize:20, cursor:"pointer", color:C.inkLight }}>✕</button>
             </div>
-            <div style={{ background:C.blueLight, border:`1.5px solid ${C.blue}33`, borderRadius:12, padding:"10px 14px", marginBottom:16, fontSize:13, color:C.inkMid }}>
+            <div style={{ background:C.blueLight, border:`1px solid ${C.blue}33`, borderRadius:10, padding:"10px 14px", marginBottom:16, fontSize:13, color:C.inkMid }}>
               Odaberi što nudiš u zamjenu za <strong style={{ color:C.ink }}>{zamjenaZa.predmet}</strong> (@{zamjenaZa.korisnik}):
             </div>
             {slobodneZaZamjenu.length === 0
               ? <div style={{ textAlign:"center", padding:24, color:C.inkLight, fontSize:13 }}>Nema slobodnih predmeta za razmjenu.</div>
               : slobodneZaZamjenu.map(r=>(
-                <div key={r.id} style={{ background:C.card, border:`1.5px solid ${C.cardBorder}`, borderRadius:12, padding:"12px 14px", marginBottom:8, display:"flex", gap:10, alignItems:"center" }}>
+                <div key={r.id} style={{ background:C.card, border:`1px solid ${C.cardBorder}`, borderRadius:10, padding:"12px 14px", marginBottom:8, display:"flex", gap:10, alignItems:"center" }}>
                   <div style={{ fontSize:28 }}>{r.ikona}</div>
                   <div style={{ flex:1 }}>
-                    <div style={{ fontWeight:800, color:C.ink, fontSize:14 }}>{r.predmet}</div>
+                    <div style={{ fontWeight:600, color:C.ink, fontSize:14 }}>{r.predmet}</div>
                     <div style={{ fontSize:12, color:C.inkMid }}>@{r.korisnik} · {r.kat}</div>
                   </div>
                   <Btn label="Predloži" small color={C.blue} onClick={()=>{ onNotifikacija({ tekst:`🔄 Poslali ste prijedlog zamjene za "${r.predmet}"`, boja:C.blue }); setZamjenaZa(null); }} />
@@ -1685,7 +1685,7 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
       </div>
       <div style={{ padding:"0 16px 8px", display:"flex", gap:6, overflowX:"auto" }}>
         {kategFiltri.map(k=>(
-          <button key={k} onClick={()=>setFilter(k)} style={{ background:filter===k?C.amber:C.bgDeep, color:filter===k?C.ink:C.inkMid, border:`1.5px solid ${filter===k?C.amber:C.cardBorder}`, borderRadius:99, padding:"5px 12px", whiteSpace:"nowrap", fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:12, cursor:"pointer" }}>{k}</button>
+          <button key={k} onClick={()=>setFilter(k)} style={{ background:filter===k?C.amber:C.bgDeep, color:filter===k?C.ink:C.inkMid, border:`1px solid ${filter===k?C.amber:C.cardBorder}`, borderRadius:6, padding:"5px 12px", whiteSpace:"nowrap", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:12, cursor:"pointer" }}>{k}</button>
         ))}
       </div>
       <div style={{ padding:"0 16px" }}>
@@ -1700,10 +1700,10 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
                     const src = typeof f === "string" ? f : URL.createObjectURL(f);
                     return (
                       <div key={i} onClick={()=>setLightbox({ slike:r.slike, idx:i })} style={{ position:"relative", width:90, height:90, flexShrink:0, cursor:"pointer" }}>
-                        <img src={src} alt="" style={{ width:90, height:90, objectFit:"cover", borderRadius:12, border:`1.5px solid ${C.cardBorder}`, display:"block" }} />
+                        <img src={src} alt="" style={{ width:90, height:90, objectFit:"cover", borderRadius:10, border:`1px solid ${C.cardBorder}`, display:"block" }} />
                         {r.rezerviran && (
-                          <div style={{ position:"absolute", inset:0, borderRadius:12, background:"#00000055", display:"flex", alignItems:"center", justifyContent:"center" }}>
-                            <div style={{ background:"#e03e5cdd", color:"#fff", fontSize:8, fontWeight:900, fontFamily:"'Nunito',sans-serif", letterSpacing:0.5, padding:"3px 7px", borderRadius:6, transform:"rotate(-20deg)", textTransform:"uppercase", whiteSpace:"nowrap" }}>Rezervirano</div>
+                          <div style={{ position:"absolute", inset:0, borderRadius:10, background:"#00000055", display:"flex", alignItems:"center", justifyContent:"center" }}>
+                            <div style={{ background:"#e03e5cdd", color:"#fff", fontSize:8, fontWeight:700, fontFamily:"'Inter', system-ui, sans-serif", letterSpacing:0.5, padding:"3px 7px", borderRadius:6, transform:"rotate(-20deg)", textTransform:"uppercase", whiteSpace:"nowrap" }}>Rezervirano</div>
                           </div>
                         )}
                         <div style={{ position:"absolute", bottom:5, right:5, background:"#00000066", borderRadius:"50%", width:20, height:20, display:"flex", alignItems:"center", justifyContent:"center", fontSize:10 }}>🔍</div>
@@ -1716,7 +1716,7 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
                 <div style={{ display:"flex", gap:10, flex:1 }}>
                   <div style={{ fontSize:32, opacity:r.rezerviran?0.5:1 }}>{r.ikona}</div>
                   <div style={{ flex:1 }}>
-                    <div style={{ fontWeight:800, fontSize:15, color:r.rezerviran?C.inkMid:C.ink, fontFamily:"'Nunito', sans-serif" }}>{r.predmet}</div>
+                    <div style={{ fontWeight:600, fontSize:15, color:r.rezerviran?C.inkMid:C.ink, fontFamily:"'Inter', system-ui, sans-serif" }}>{r.predmet}</div>
                     <div style={{ color:C.inkMid, fontSize:12 }}>@{r.korisnik}</div>
                   </div>
                 </div>
@@ -1806,18 +1806,18 @@ function Price({ korisnik, price, setPrice, addBodovi }) {
         <div onClick={()=>setNovaModal(false)} style={{ position:"fixed", inset:0, background:"#1a161288", zIndex:500, display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
           <div onClick={e=>e.stopPropagation()} style={{ background:C.card, borderRadius:"20px 20px 0 0", padding:20, width:"100%", maxWidth:430, maxHeight:"88vh", overflowY:"auto" }}>
             <div style={{ display:"flex", justifyContent:"space-between", marginBottom:14 }}>
-              <h3 style={{ margin:0, color:C.ink, fontFamily:"'Nunito', sans-serif", fontWeight:900 }}>✏️ Nova priča</h3>
+              <h3 style={{ margin:0, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700 }}>✏️ Nova priča</h3>
               <button onClick={()=>setNovaModal(false)} style={{ background:"none", border:"none", fontSize:20, cursor:"pointer", color:C.inkLight }}>✕</button>
             </div>
             <FInp label="Naslov" value={novaPrica.naslov} onChange={e=>setNovaPrica(p=>({...p,naslov:e.target.value}))} placeholder="Što si postigao/la?" />
-            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase" }}>Tag</p>
+            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase" }}>Tag</p>
             <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginBottom:14 }}>
               {["Sport","Kreativno","Uspjeh","Humor","Ostalo"].map(t=>(
-                <button key={t} onClick={()=>setNovaPrica(p=>({...p,tag:t}))} style={{ padding:"7px 14px", borderRadius:10, border:`2px solid ${novaPrica.tag===t?C.rose:C.cardBorder}`, background:novaPrica.tag===t?C.roseLight:C.bg, color:novaPrica.tag===t?C.rose:C.inkMid, fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:12, cursor:"pointer" }}>{t}</button>
+                <button key={t} onClick={()=>setNovaPrica(p=>({...p,tag:t}))} style={{ padding:"7px 14px", borderRadius:10, border:`2px solid ${novaPrica.tag===t?C.rose:C.cardBorder}`, background:novaPrica.tag===t?C.roseLight:C.bg, color:novaPrica.tag===t?C.rose:C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:12, cursor:"pointer" }}>{t}</button>
               ))}
             </div>
-            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase" }}>Priča</p>
-            <textarea rows={5} value={novaPrica.sadrzaj} onChange={e=>setNovaPrica(p=>({...p,sadrzaj:e.target.value}))} placeholder="Podijeli svoju priču..." style={{ width:"100%", background:C.bg, color:C.ink, border:`1.5px solid ${C.cardBorder}`, borderRadius:10, padding:"9px 12px", fontFamily:"'Nunito', sans-serif", fontSize:13, resize:"none", boxSizing:"border-box", marginBottom:16, outline:"none" }} />
+            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase" }}>Priča</p>
+            <textarea rows={5} value={novaPrica.sadrzaj} onChange={e=>setNovaPrica(p=>({...p,sadrzaj:e.target.value}))} placeholder="Podijeli svoju priču..." style={{ width:"100%", background:C.bg, color:C.ink, border:`1px solid ${C.cardBorder}`, borderRadius:10, padding:"9px 12px", fontFamily:"'Inter', system-ui, sans-serif", fontSize:13, resize:"none", boxSizing:"border-box", marginBottom:16, outline:"none" }} />
             <Btn label="✨ Objavi priču (+5 bodova)" color={C.rose} full disabled={!novaPrica.naslov||!novaPrica.sadrzaj} onClick={objavi} />
           </div>
         </div>
@@ -1827,7 +1827,7 @@ function Price({ korisnik, price, setPrice, addBodovi }) {
       </div>
       <div style={{ padding:"0 16px 8px", display:"flex", gap:6, overflowX:"auto", paddingBottom:10 }}>
         {tagovi.map(t=>(
-          <button key={t} onClick={()=>setFilter(t)} style={{ background:filter===t?C.rose:C.bgDeep, color:filter===t?C.card:C.inkMid, border:`1.5px solid ${filter===t?C.rose:C.cardBorder}`, borderRadius:99, padding:"5px 12px", whiteSpace:"nowrap", fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:12, cursor:"pointer" }}>{t}</button>
+          <button key={t} onClick={()=>setFilter(t)} style={{ background:filter===t?C.rose:C.bgDeep, color:filter===t?C.card:C.inkMid, border:`1px solid ${filter===t?C.rose:C.cardBorder}`, borderRadius:6, padding:"5px 12px", whiteSpace:"nowrap", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:12, cursor:"pointer" }}>{t}</button>
         ))}
       </div>
       <div style={{ padding:"0 16px" }}>
@@ -1840,23 +1840,23 @@ function Price({ korisnik, price, setPrice, addBodovi }) {
                 <div style={{ display:"flex", gap:10, alignItems:"center" }}>
                   <div style={{ fontSize:32 }}>{p.avatar}</div>
                   <div>
-                    <div style={{ fontWeight:800, fontSize:14, color:C.ink, fontFamily:"'Nunito', sans-serif" }}>{p.korisnik}</div>
+                    <div style={{ fontWeight:600, fontSize:14, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif" }}>{p.korisnik}</div>
                     <div style={{ color:C.inkMid, fontSize:11 }}>{p.razred} razred · {p.vrijeme}</div>
                   </div>
                 </div>
                 <Pill label={p.tag} color={C.rose} bg={C.roseLight} />
               </div>
-              <div style={{ fontWeight:900, fontSize:16, color:C.ink, fontFamily:"'Nunito', sans-serif", marginBottom:6 }}>{p.naslov}</div>
+              <div style={{ fontWeight:700, fontSize:16, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif", marginBottom:6 }}>{p.naslov}</div>
               <div style={{ color:C.inkMid, fontSize:13, lineHeight:1.6, marginBottom:10 }}>
                 {otvoren ? p.sadrzaj : p.sadrzaj.slice(0,150)}
-                {!otvoren && p.sadrzaj.length>150 && <button onClick={()=>setOtvorenaId(p.id)} style={{ background:"none", border:"none", color:C.rose, fontWeight:700, fontSize:12, cursor:"pointer", padding:0 }}> ... čitaj više</button>}
+                {!otvoren && p.sadrzaj.length>150 && <button onClick={()=>setOtvorenaId(p.id)} style={{ background:"none", border:"none", color:C.rose, fontWeight:600, fontSize:12, cursor:"pointer", padding:0 }}> ... čitaj više</button>}
               </div>
               <div style={{ display:"flex", gap:14, alignItems:"center", marginBottom: otvoren ? 12 : 0 }}>
-                <button onClick={()=>toggleLajk(p.id)} style={{ background:"none", border:"none", cursor:"pointer", fontSize:14, color:jeLajkao?C.rose:C.inkLight, fontWeight:700, fontFamily:"'Nunito', sans-serif", transition:"color 0.15s" }}>❤️ {p.lajkovi}</button>
-                <button onClick={()=>setOtvorenaId(otvoren?null:p.id)} style={{ background:"none", border:"none", cursor:"pointer", fontSize:13, color:C.inkMid, fontWeight:700, fontFamily:"'Nunito', sans-serif" }}>💬 {p.komentari.length} {otvoren?"▲":"▼"}</button>
+                <button onClick={()=>toggleLajk(p.id)} style={{ background:"none", border:"none", cursor:"pointer", fontSize:14, color:jeLajkao?C.rose:C.inkLight, fontWeight:600, fontFamily:"'Inter', system-ui, sans-serif", transition:"color 0.15s" }}>❤️ {p.lajkovi}</button>
+                <button onClick={()=>setOtvorenaId(otvoren?null:p.id)} style={{ background:"none", border:"none", cursor:"pointer", fontSize:13, color:C.inkMid, fontWeight:600, fontFamily:"'Inter', system-ui, sans-serif" }}>💬 {p.komentari.length} {otvoren?"▲":"▼"}</button>
               </div>
               {otvoren && (
-                <div style={{ borderTop:`1.5px solid ${C.cardBorder}`, paddingTop:12 }}>
+                <div style={{ borderTop:`1px solid ${C.cardBorder}`, paddingTop:12 }}>
                   {p.komentari.length === 0 && (
                     <div style={{ color:C.inkLight, fontSize:12, fontStyle:"italic", marginBottom:10 }}>Budi prvi koji komentira!</div>
                   )}
@@ -1864,7 +1864,7 @@ function Price({ korisnik, price, setPrice, addBodovi }) {
                     <div key={i} style={{ background:C.bgDeep, borderRadius:10, padding:"8px 11px", marginBottom:7, fontSize:13, color:C.ink, lineHeight:1.5 }}>
                       {typeof k === "string" && k.includes(": ") ? (
                         <>
-                          <span style={{ fontWeight:800, color:C.inkMid }}>{k.split(": ")[0]}</span>
+                          <span style={{ fontWeight:600, color:C.inkMid }}>{k.split(": ")[0]}</span>
                           <span style={{ color:C.inkLight }}>{" • "}</span>
                           <span>{k.split(": ").slice(1).join(": ")}</span>
                         </>
@@ -1877,9 +1877,9 @@ function Price({ korisnik, price, setPrice, addBodovi }) {
                       onChange={e=>setKomentarTekst(prev=>({...prev,[p.id]:e.target.value}))}
                       onKeyDown={e=>e.key==="Enter"&&dodajKomentar(p.id)}
                       placeholder="Napiši komentar..."
-                      style={{ flex:1, background:C.bg, color:C.ink, border:`1.5px solid ${C.cardBorder}`, borderRadius:10, padding:"8px 11px", fontFamily:"'Nunito', sans-serif", fontSize:13, outline:"none" }}
+                      style={{ flex:1, background:C.bg, color:C.ink, border:`1px solid ${C.cardBorder}`, borderRadius:10, padding:"8px 11px", fontFamily:"'Inter', system-ui, sans-serif", fontSize:13, outline:"none" }}
                     />
-                    <button onClick={()=>dodajKomentar(p.id)} disabled={!komentarTekst[p.id]?.trim()} style={{ background:C.rose, color:C.card, border:"none", borderRadius:10, padding:"8px 13px", fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:13, cursor:"pointer", opacity:komentarTekst[p.id]?.trim()?1:0.4 }}>→</button>
+                    <button onClick={()=>dodajKomentar(p.id)} disabled={!komentarTekst[p.id]?.trim()} style={{ background:C.rose, color:C.card, border:"none", borderRadius:10, padding:"8px 13px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:13, cursor:"pointer", opacity:komentarTekst[p.id]?.trim()?1:0.4 }}>→</button>
                   </div>
                 </div>
               )}
@@ -1914,7 +1914,7 @@ function Kvizovi({ korisnik, addBodovi, onNotifikacija }) {
       <div>
         <div style={{ padding:"12px 16px 0", display:"flex", alignItems:"center", gap:10 }}>
           <button onClick={()=>{setKvizAktivan(false);setOdabranPredmet(null);setNacin(null);}} style={{ background:"none", border:"none", fontSize:20, cursor:"pointer", color:C.inkLight }}>←</button>
-          <div style={{ fontWeight:900, fontSize:16, color:C.ink, fontFamily:"'Nunito', sans-serif" }}>🧠 {odabranPredmet}</div>
+          <div style={{ fontWeight:700, fontSize:16, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif" }}>🧠 {odabranPredmet}</div>
           <Pill label={nacin==="kviz"?"Kviz (8 pit.)":"Vježba (12 pit.)"} color={nacin==="kviz"?C.plum:C.blue} bg={nacin==="kviz"?C.plumLight:C.blueLight} />
         </div>
         <KvizIgra predmet={odabranPredmet} nacin={nacin} onZavrsi={zavrsiKviz} />
@@ -1928,18 +1928,18 @@ function Kvizovi({ korisnik, addBodovi, onNotifikacija }) {
         <button onClick={()=>setOdabranPredmet(null)} style={{ background:"none", border:"none", fontSize:20, cursor:"pointer", color:C.inkLight, marginBottom:14 }}>← Natrag</button>
         <div style={{ textAlign:"center", marginBottom:24 }}>
           <div style={{ fontSize:64, marginBottom:8 }}>🧠</div>
-          <h2 style={{ color:C.ink, fontFamily:"'Nunito', sans-serif", fontWeight:900, margin:"0 0 6px" }}>{odabranPredmet}</h2>
+          <h2 style={{ color:C.ink, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, margin:"0 0 6px" }}>{odabranPredmet}</h2>
           <div style={{ color:C.inkMid, fontSize:13 }}>{(KVIZ_BANKA[odabranPredmet]||[]).length} pitanja u banci</div>
         </div>
         <div style={{ display:"flex", flexDirection:"column", gap:12 }}>
-          <button onClick={()=>{setNacin("kviz");setKvizAktivan(true);}} style={{ background:C.plum, color:C.card, border:"none", borderRadius:14, padding:"18px 20px", fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:15, cursor:"pointer", textAlign:"left" }}>
+          <button onClick={()=>{setNacin("kviz");setKvizAktivan(true);}} style={{ background:C.plum, color:C.card, border:"none", borderRadius:10, padding:"18px 20px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:15, cursor:"pointer", textAlign:"left" }}>
             <div style={{ fontSize:24, marginBottom:4 }}>⚡ Kviz</div>
-            <div style={{ fontWeight:700, opacity:0.85 }}>8 nasumičnih pitanja · 3 boda po točnom</div>
+            <div style={{ fontWeight:600, opacity:0.85 }}>8 nasumičnih pitanja · 3 boda po točnom</div>
             <div style={{ fontSize:12, opacity:0.7, marginTop:2 }}>Provjeri znanje brzo!</div>
           </button>
-          <button onClick={()=>{setNacin("vjezba");setKvizAktivan(true);}} style={{ background:C.blue, color:C.card, border:"none", borderRadius:14, padding:"18px 20px", fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:15, cursor:"pointer", textAlign:"left" }}>
+          <button onClick={()=>{setNacin("vjezba");setKvizAktivan(true);}} style={{ background:C.blue, color:C.card, border:"none", borderRadius:10, padding:"18px 20px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:15, cursor:"pointer", textAlign:"left" }}>
             <div style={{ fontSize:24, marginBottom:4 }}>📚 Vježba</div>
-            <div style={{ fontWeight:700, opacity:0.85 }}>12 nasumičnih pitanja · 2 boda po točnom</div>
+            <div style={{ fontWeight:600, opacity:0.85 }}>12 nasumičnih pitanja · 2 boda po točnom</div>
             <div style={{ fontSize:12, opacity:0.7, marginTop:2 }}>Temeljito ponovi gradivo</div>
           </button>
         </div>
@@ -1949,18 +1949,18 @@ function Kvizovi({ korisnik, addBodovi, onNotifikacija }) {
 
   return (
     <div style={{ padding:"0 16px 20px" }}>
-      <div style={{ background:`linear-gradient(135deg, ${C.plum}, #5b21b6)`, borderRadius:16, padding:20, marginBottom:20, color:C.card }}>
+      <div style={{ background:`${C.ink}`, borderRadius:10, padding:20, marginBottom:20, color:C.card }}>
         <div style={{ fontSize:32, marginBottom:6 }}>🧠</div>
-        <h2 style={{ margin:0, fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:20, marginBottom:6 }}>Kvizovi i vježbe</h2>
+        <h2 style={{ margin:0, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:20, marginBottom:6 }}>Kvizovi i vježbe</h2>
         <p style={{ margin:0, opacity:0.85, fontSize:13 }}>Provjeri znanje iz svih predmeta. Osvoji bodove!</p>
       </div>
-      <div style={{ fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1, marginBottom:12 }}>Odaberi predmet</div>
+      <div style={{ fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1, marginBottom:12 }}>Odaberi predmet</div>
       <div style={{ display:"grid", gridTemplateColumns:"repeat(2,1fr)", gap:10 }}>
         {PREDMETI.map(p=>{
           const banka = KVIZ_BANKA[p]||[];
           return (
-            <button key={p} onClick={()=>setOdabranPredmet(p)} style={{ background:C.card, border:`2px solid ${C.cardBorder}`, borderRadius:14, padding:"14px 12px", textAlign:"left", fontFamily:"'Nunito', sans-serif", cursor:"pointer", transition:"all 0.15s" }}>
-              <div style={{ fontWeight:900, fontSize:14, color:C.ink, marginBottom:4 }}>{p}</div>
+            <button key={p} onClick={()=>setOdabranPredmet(p)} style={{ background:C.card, border:`2px solid ${C.cardBorder}`, borderRadius:10, padding:"14px 12px", textAlign:"left", fontFamily:"'Inter', system-ui, sans-serif", cursor:"pointer", transition:"all 0.15s" }}>
+              <div style={{ fontWeight:700, fontSize:14, color:C.ink, marginBottom:4 }}>{p}</div>
               <div style={{ fontSize:11, color:C.inkLight }}>{banka.length} pitanja</div>
               <div style={{ marginTop:6, display:"flex", gap:4 }}>
                 <Pill label="Kviz" color={C.plum} bg={C.plumLight} style={{ fontSize:10 }} />
@@ -2067,11 +2067,11 @@ function Volontiranje({ korisnik, addBodovi, onNotifikacija, projekti = [], setP
         <div onClick={()=>setEvidencijaId(null)} style={{ position:"fixed", inset:0, background:"#1a161288", zIndex:600, display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
           <div onClick={e=>e.stopPropagation()} style={{ background:C.card, borderRadius:"20px 20px 0 0", padding:20, width:"100%", maxWidth:430, maxHeight:"88vh", overflowY:"auto" }}>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:14 }}>
-              <h3 style={{ margin:0, color:C.ink, fontFamily:"'Nunito', sans-serif", fontWeight:900 }}>📋 Evidencija dolaznosti</h3>
+              <h3 style={{ margin:0, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700 }}>📋 Evidencija dolaznosti</h3>
               <button onClick={()=>setEvidencijaId(null)} style={{ background:"none", border:"none", fontSize:20, cursor:"pointer", color:C.inkLight }}>✕</button>
             </div>
-            <div style={{ background:C.orangeLight, border:`1.5px solid ${C.orange}44`, borderRadius:12, padding:"10px 14px", marginBottom:16 }}>
-              <div style={{ fontWeight:900, color:C.ink, fontSize:14, marginBottom:2 }}>{evidencijaModal.ikona} {evidencijaModal.naslov}</div>
+            <div style={{ background:C.orangeLight, border:`1px solid ${C.orange}44`, borderRadius:10, padding:"10px 14px", marginBottom:16 }}>
+              <div style={{ fontWeight:700, color:C.ink, fontSize:14, marginBottom:2 }}>{evidencijaModal.ikona} {evidencijaModal.naslov}</div>
               {evidencijaModal.datum && <div style={{ color:C.inkMid, fontSize:12 }}>📅 {formatDatum(evidencijaModal.datum)}{evidencijaModal.vrijemeOd ? ` · ${evidencijaModal.vrijemeOd}–${evidencijaModal.vrijemeDo||"?"}` : ""}</div>}
               <div style={{ color:C.inkMid, fontSize:12 }}>🏅 Nagrada: {evidencijaModal.bodovi} bodova po učeniku</div>
             </div>
@@ -2079,19 +2079,19 @@ function Volontiranje({ korisnik, addBodovi, onNotifikacija, projekti = [], setP
               <div style={{ textAlign:"center", padding:24, color:C.inkLight, fontSize:13 }}>Nema prijavljenih učenika.</div>
             ) : (
               <div>
-                <div style={{ display:"grid", gridTemplateColumns:"1fr 80px 60px", gap:6, padding:"7px 12px", background:C.bgDeep, borderRadius:10, marginBottom:8, fontSize:11, color:C.inkLight, fontWeight:800, textTransform:"uppercase", letterSpacing:0.5 }}>
+                <div style={{ display:"grid", gridTemplateColumns:"1fr 80px 60px", gap:6, padding:"7px 12px", background:C.bgDeep, borderRadius:10, marginBottom:8, fontSize:11, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:0.5 }}>
                   <div>Učenik</div><div style={{ textAlign:"center" }}>Prisutan</div><div style={{ textAlign:"center" }}>Bodovi</div>
                 </div>
                 {evidencijaModal.prijavljeni.map((ime, i) => {
                   const prisutan = evidencijaModal.dolaznost?.[ime] || false;
                   const nagraden = evidencijaModal.nagrade?.[ime] || false;
                   return (
-                    <div key={i} style={{ display:"grid", gridTemplateColumns:"1fr 80px 60px", gap:6, padding:"10px 12px", background:prisutan?C.greenLight:C.bg, borderRadius:10, marginBottom:6, alignItems:"center", border:`1.5px solid ${prisutan?C.green:C.cardBorder}`, transition:"all 0.2s" }}>
-                      <div style={{ fontWeight:800, color:C.ink, fontSize:13 }}>{ime}</div>
-                      <button onClick={()=>toggloDolaznost(evidencijaModal.id, ime)} style={{ padding:"5px 10px", borderRadius:8, border:`2px solid ${prisutan?C.green:C.cardBorder}`, background:prisutan?C.green:"transparent", color:prisutan?"#fff":C.inkMid, fontFamily:"'Nunito',sans-serif", fontWeight:800, fontSize:12, cursor:"pointer", textAlign:"center" }}>
+                    <div key={i} style={{ display:"grid", gridTemplateColumns:"1fr 80px 60px", gap:6, padding:"10px 12px", background:prisutan?C.greenLight:C.bg, borderRadius:10, marginBottom:6, alignItems:"center", border:`1px solid ${prisutan?C.green:C.cardBorder}`, transition:"all 0.2s" }}>
+                      <div style={{ fontWeight:600, color:C.ink, fontSize:13 }}>{ime}</div>
+                      <button onClick={()=>toggloDolaznost(evidencijaModal.id, ime)} style={{ padding:"5px 10px", borderRadius:8, border:`2px solid ${prisutan?C.green:C.cardBorder}`, background:prisutan?C.green:"transparent", color:prisutan?"#fff":C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:12, cursor:"pointer", textAlign:"center" }}>
                         {prisutan ? "✓ Da" : "Ne"}
                       </button>
-                      <div style={{ fontSize:11, color:nagraden?C.green:prisutan?C.orange:C.inkLight, fontWeight:800, textAlign:"center" }}>
+                      <div style={{ fontSize:11, color:nagraden?C.green:prisutan?C.orange:C.inkLight, fontWeight:600, textAlign:"center" }}>
                         {nagraden ? `✓ +${evidencijaModal.bodovi}` : prisutan ? `+${evidencijaModal.bodovi}` : "—"}
                       </div>
                     </div>
@@ -2111,26 +2111,26 @@ function Volontiranje({ korisnik, addBodovi, onNotifikacija, projekti = [], setP
         <div onClick={()=>setNoviModal(false)} style={{ position:"fixed", inset:0, background:"#1a161288", zIndex:500, display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
           <div onClick={e=>e.stopPropagation()} style={{ background:C.card, borderRadius:"20px 20px 0 0", padding:20, width:"100%", maxWidth:430, maxHeight:"92vh", overflowY:"auto" }}>
             <div style={{ display:"flex", justifyContent:"space-between", marginBottom:14 }}>
-              <h3 style={{ margin:0, color:C.ink, fontFamily:"'Nunito', sans-serif", fontWeight:900 }}>📢 Nova aktivnost</h3>
+              <h3 style={{ margin:0, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700 }}>📢 Nova aktivnost</h3>
               <button onClick={()=>setNoviModal(false)} style={{ background:"none", border:"none", fontSize:20, cursor:"pointer", color:C.inkLight }}>✕</button>
             </div>
             <FInp label="Naziv aktivnosti" value={noviProjekt.naslov} onChange={e=>setNoviProjekt(p=>({...p,naslov:e.target.value}))} placeholder="npr. Pomoć u knjižnici..." />
-            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase" }}>Opis zadatka</p>
-            <textarea rows={3} value={noviProjekt.opis} onChange={e=>setNoviProjekt(p=>({...p,opis:e.target.value}))} placeholder="Što učenici rade, gdje se nalaze, što trebaju donijeti..." style={{ width:"100%", background:C.bg, color:C.ink, border:`1.5px solid ${C.cardBorder}`, borderRadius:10, padding:"9px 12px", fontFamily:"'Nunito', sans-serif", fontSize:13, resize:"none", boxSizing:"border-box", marginBottom:14, outline:"none" }} />
+            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase" }}>Opis zadatka</p>
+            <textarea rows={3} value={noviProjekt.opis} onChange={e=>setNoviProjekt(p=>({...p,opis:e.target.value}))} placeholder="Što učenici rade, gdje se nalaze, što trebaju donijeti..." style={{ width:"100%", background:C.bg, color:C.ink, border:`1px solid ${C.cardBorder}`, borderRadius:10, padding:"9px 12px", fontFamily:"'Inter', system-ui, sans-serif", fontSize:13, resize:"none", boxSizing:"border-box", marginBottom:14, outline:"none" }} />
             {/* DATE & TIME */}
-            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase" }}>📅 Datum i vrijeme</p>
+            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase" }}>📅 Datum i vrijeme</p>
             <div style={{ display:"flex", gap:8, marginBottom:14 }}>
               <div style={{ flex:2 }}>
-                <input type="date" value={noviProjekt.datum} onChange={e=>setNoviProjekt(p=>({...p,datum:e.target.value}))} style={{ width:"100%", background:C.bg, color:C.ink, border:`1.5px solid ${noviProjekt.datum?C.orange:C.cardBorder}`, borderRadius:10, padding:"10px 12px", fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:13, boxSizing:"border-box", outline:"none" }} />
+                <input type="date" value={noviProjekt.datum} onChange={e=>setNoviProjekt(p=>({...p,datum:e.target.value}))} style={{ width:"100%", background:C.bg, color:C.ink, border:`1px solid ${noviProjekt.datum?C.orange:C.cardBorder}`, borderRadius:10, padding:"10px 12px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:13, boxSizing:"border-box", outline:"none" }} />
               </div>
               <div style={{ flex:1 }}>
-                <input type="time" value={noviProjekt.vrijemeOd} onChange={e=>setNoviProjekt(p=>({...p,vrijemeOd:e.target.value}))} placeholder="Od" style={{ width:"100%", background:C.bg, color:C.ink, border:`1.5px solid ${noviProjekt.vrijemeOd?C.orange:C.cardBorder}`, borderRadius:10, padding:"10px 8px", fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:13, boxSizing:"border-box", outline:"none" }} />
+                <input type="time" value={noviProjekt.vrijemeOd} onChange={e=>setNoviProjekt(p=>({...p,vrijemeOd:e.target.value}))} placeholder="Od" style={{ width:"100%", background:C.bg, color:C.ink, border:`1px solid ${noviProjekt.vrijemeOd?C.orange:C.cardBorder}`, borderRadius:10, padding:"10px 8px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:13, boxSizing:"border-box", outline:"none" }} />
               </div>
               <div style={{ flex:1 }}>
-                <input type="time" value={noviProjekt.vrijemeDo} onChange={e=>setNoviProjekt(p=>({...p,vrijemeDo:e.target.value}))} placeholder="Do" style={{ width:"100%", background:C.bg, color:C.ink, border:`1.5px solid ${noviProjekt.vrijemeDo?C.orange:C.cardBorder}`, borderRadius:10, padding:"10px 8px", fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:13, boxSizing:"border-box", outline:"none" }} />
+                <input type="time" value={noviProjekt.vrijemeDo} onChange={e=>setNoviProjekt(p=>({...p,vrijemeDo:e.target.value}))} placeholder="Do" style={{ width:"100%", background:C.bg, color:C.ink, border:`1px solid ${noviProjekt.vrijemeDo?C.orange:C.cardBorder}`, borderRadius:10, padding:"10px 8px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:13, boxSizing:"border-box", outline:"none" }} />
               </div>
             </div>
-            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase" }}>Ikona</p>
+            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase" }}>Ikona</p>
             <div style={{ display:"flex", gap:8, marginBottom:14, flexWrap:"wrap" }}>
               {["🤝","📖","🌱","💻","📰","🧸","🎨","🏫"].map(ik=>(
                 <button key={ik} onClick={()=>setNoviProjekt(p=>({...p,ikona:ik}))} style={{ padding:"8px 10px", borderRadius:10, border:`2px solid ${noviProjekt.ikona===ik?C.orange:C.cardBorder}`, background:noviProjekt.ikona===ik?C.orangeLight:C.bg, fontSize:20, cursor:"pointer" }}>{ik}</button>
@@ -2138,18 +2138,18 @@ function Volontiranje({ korisnik, addBodovi, onNotifikacija, projekti = [], setP
             </div>
             <div style={{ display:"flex", gap:10, marginBottom:14 }}>
               <div style={{ flex:1 }}>
-                <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase" }}>Mjesta</p>
+                <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase" }}>Mjesta</p>
                 <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
                   {[2,3,5,8,10].map(n=>(
-                    <button key={n} onClick={()=>setNoviProjekt(p=>({...p,mjesta:n}))} style={{ padding:"7px 12px", borderRadius:9, border:`2px solid ${noviProjekt.mjesta===n?C.teal:C.cardBorder}`, background:noviProjekt.mjesta===n?C.tealLight:C.bg, color:noviProjekt.mjesta===n?C.teal:C.inkMid, fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:13, cursor:"pointer" }}>{n}</button>
+                    <button key={n} onClick={()=>setNoviProjekt(p=>({...p,mjesta:n}))} style={{ padding:"7px 12px", borderRadius:9, border:`2px solid ${noviProjekt.mjesta===n?C.teal:C.cardBorder}`, background:noviProjekt.mjesta===n?C.tealLight:C.bg, color:noviProjekt.mjesta===n?C.teal:C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:13, cursor:"pointer" }}>{n}</button>
                   ))}
                 </div>
               </div>
               <div style={{ flex:1 }}>
-                <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase" }}>Bodovi</p>
+                <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase" }}>Bodovi</p>
                 <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
                   {[10,15,20,25,30].map(b=>(
-                    <button key={b} onClick={()=>setNoviProjekt(p=>({...p,bodovi:b}))} style={{ padding:"7px 12px", borderRadius:9, border:`2px solid ${noviProjekt.bodovi===b?C.amber:C.cardBorder}`, background:noviProjekt.bodovi===b?C.amberLight:C.bg, color:noviProjekt.bodovi===b?C.amber:C.inkMid, fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:13, cursor:"pointer" }}>{b}</button>
+                    <button key={b} onClick={()=>setNoviProjekt(p=>({...p,bodovi:b}))} style={{ padding:"7px 12px", borderRadius:9, border:`2px solid ${noviProjekt.bodovi===b?C.amber:C.cardBorder}`, background:noviProjekt.bodovi===b?C.amberLight:C.bg, color:noviProjekt.bodovi===b?C.amber:C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:13, cursor:"pointer" }}>{b}</button>
                   ))}
                 </div>
               </div>
@@ -2159,9 +2159,9 @@ function Volontiranje({ korisnik, addBodovi, onNotifikacija, projekti = [], setP
         </div>
       )}
 
-      <div style={{ background:`linear-gradient(135deg, ${C.orange}, #c2410c)`, borderRadius:16, padding:20, marginBottom:20, color:C.card }}>
+      <div style={{ background:`${C.orange}`, borderRadius:10, padding:20, marginBottom:20, color:C.card }}>
         <div style={{ fontSize:32, marginBottom:6 }}>🤝</div>
-        <h2 style={{ margin:0, fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:20, marginBottom:6 }}>Volontiranje</h2>
+        <h2 style={{ margin:0, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:20, marginBottom:6 }}>Volontiranje</h2>
         <p style={{ margin:0, opacity:0.85, fontSize:13 }}>Pomozi školi, zaradi bodove i postani pravi školski heroj!</p>
       </div>
 
@@ -2173,16 +2173,16 @@ function Volontiranje({ korisnik, addBodovi, onNotifikacija, projekti = [], setP
 
       {!jeUcitelj && mojePrijave.length > 0 && (
         <div style={{ marginBottom:20 }}>
-          <div style={{ fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1, marginBottom:10 }}>Moje volonterske aktivnosti</div>
+          <div style={{ fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1, marginBottom:10 }}>Moje volonterske aktivnosti</div>
           {mojePrijave.map(p=>{
             const potvrden = p.dolaznost?.[mojeIme] === true;
             const nagraden = p.nagrade?.[mojeIme] === true;
             return (
-              <div key={p.id} style={{ background:nagraden?C.greenLight:potvrden?C.orangeLight:C.bgDeep, border:`1.5px solid ${nagraden?C.green:potvrden?C.orange:C.cardBorder}44`, borderRadius:12, padding:"10px 14px", marginBottom:8 }}>
+              <div key={p.id} style={{ background:nagraden?C.greenLight:potvrden?C.orangeLight:C.bgDeep, border:`1px solid ${nagraden?C.green:potvrden?C.orange:C.cardBorder}44`, borderRadius:10, padding:"10px 14px", marginBottom:8 }}>
                 <div style={{ display:"flex", gap:10, alignItems:"center" }}>
                   <div style={{ fontSize:24 }}>{p.ikona}</div>
                   <div style={{ flex:1 }}>
-                    <div style={{ fontWeight:800, fontSize:14, color:C.ink }}>{p.naslov}</div>
+                    <div style={{ fontWeight:600, fontSize:14, color:C.ink }}>{p.naslov}</div>
                     <div style={{ color:C.inkMid, fontSize:12 }}>{p.organizator}{p.datum ? ` · ${formatDatum(p.datum)}` : ""}</div>
                   </div>
                   {nagraden
@@ -2196,7 +2196,7 @@ function Volontiranje({ korisnik, addBodovi, onNotifikacija, projekti = [], setP
                   <div style={{ marginTop:8, paddingTop:8, borderTop:`1px dashed ${C.cardBorder}` }}>
                     {mozeSeoOdjaviti(p)
                       ? <Btn label="✖ Odjavi se" small color={C.rose} onClick={()=>odjaviSe(p.id)} />
-                      : <span style={{ fontSize:11, color:C.inkLight, fontWeight:700 }}>🔒 Odjava nije moguća — manje od 24h do akcije</span>
+                      : <span style={{ fontSize:11, color:C.inkLight, fontWeight:600 }}>🔒 Odjava nije moguća — manje od 24h do akcije</span>
                     }
                   </div>
                 )}
@@ -2206,7 +2206,7 @@ function Volontiranje({ korisnik, addBodovi, onNotifikacija, projekti = [], setP
         </div>
       )}
 
-      <div style={{ fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1, marginBottom:12 }}>Dostupne aktivnosti</div>
+      <div style={{ fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1, marginBottom:12 }}>Dostupne aktivnosti</div>
       {projekti.map(p=>{
         const slobodnoMjesta = p.mjesta - p.prijavljeni.length;
         const vecPrijavljen = p.prijavljeni.includes(mojeIme);
@@ -2217,11 +2217,11 @@ function Volontiranje({ korisnik, addBodovi, onNotifikacija, projekti = [], setP
               <div style={{ fontSize:36 }}>{p.ikona}</div>
               <div style={{ flex:1 }}>
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", gap:8 }}>
-                  <div style={{ fontWeight:900, fontSize:15, color:C.ink, fontFamily:"'Nunito', sans-serif", marginBottom:2, flex:1 }}>{p.naslov}</div>
+                  <div style={{ fontWeight:700, fontSize:15, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif", marginBottom:2, flex:1 }}>{p.naslov}</div>
                   <div style={{ display:"flex", gap:6, alignItems:"center", flexShrink:0 }}>
                     <Pill label={`+${p.bodovi} bod.`} color={C.orange} bg={C.orangeLight} />
                     {jeMojProjekt && (
-                      <button onClick={()=>ukloniProjekt(p.id)} style={{ background:C.roseLight, border:"none", borderRadius:8, padding:"3px 8px", color:C.rose, fontFamily:"'Nunito',sans-serif", fontWeight:800, fontSize:11, cursor:"pointer" }}>🗑</button>
+                      <button onClick={()=>ukloniProjekt(p.id)} style={{ background:C.roseLight, border:"none", borderRadius:8, padding:"3px 8px", color:C.rose, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:11, cursor:"pointer" }}>🗑</button>
                     )}
                   </div>
                 </div>
@@ -2236,8 +2236,8 @@ function Volontiranje({ korisnik, addBodovi, onNotifikacija, projekti = [], setP
                 <div style={{ display:"flex", alignItems:"center", gap:10 }}>
                   <div style={{ flex:1 }}>
                     <div style={{ fontSize:11, color:C.inkLight, marginBottom:4 }}>Mjesta: {p.prijavljeni.length}/{p.mjesta}</div>
-                    <div style={{ height:6, background:C.bgDeep, borderRadius:99, overflow:"hidden" }}>
-                      <div style={{ height:"100%", width:`${(p.prijavljeni.length/p.mjesta)*100}%`, background:slobodnoMjesta===0?C.rose:C.orange, borderRadius:99 }} />
+                    <div style={{ height:6, background:C.bgDeep, borderRadius:6, overflow:"hidden" }}>
+                      <div style={{ height:"100%", width:`${(p.prijavljeni.length/p.mjesta)*100}%`, background:slobodnoMjesta===0?C.rose:C.orange, borderRadius:6 }} />
                     </div>
                   </div>
                   {jeUcitelj ? (
@@ -2284,17 +2284,17 @@ function Bodovi({ korisnik, izazovi, setIzazovi, ljestvica, addBodovi, onNotifik
         <div onClick={()=>setNoviIzazovModal(false)} style={{ position:"fixed", inset:0, background:"#1a161288", zIndex:500, display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
           <div onClick={e=>e.stopPropagation()} style={{ background:C.card, borderRadius:"20px 20px 0 0", padding:20, width:"100%", maxWidth:430 }}>
             <div style={{ display:"flex", justifyContent:"space-between", marginBottom:14 }}>
-              <h3 style={{ margin:0, color:C.ink, fontFamily:"'Nunito', sans-serif", fontWeight:900 }}>⭐ Novi izazov</h3>
+              <h3 style={{ margin:0, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700 }}>⭐ Novi izazov</h3>
               <button onClick={()=>setNoviIzazovModal(false)} style={{ background:"none", border:"none", fontSize:20, cursor:"pointer", color:C.inkLight }}>✕</button>
             </div>
             <FInp label="Naziv izazova" value={noviIzazov.naslov} onChange={e=>setNoviIzazov(p=>({...p,naslov:e.target.value}))} placeholder="npr. Pomozi kolegi danas" />
-            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase" }}>Bodovi</p>
+            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase" }}>Bodovi</p>
             <div style={{ display:"flex", gap:6, marginBottom:14, flexWrap:"wrap" }}>
               {[5,8,10,15,20,25].map(b=>(
-                <button key={b} onClick={()=>setNoviIzazov(p=>({...p,bodovi:b}))} style={{ padding:"8px 14px", borderRadius:10, border:`2px solid ${noviIzazov.bodovi===b?C.amber:C.cardBorder}`, background:noviIzazov.bodovi===b?C.amberLight:C.bg, color:noviIzazov.bodovi===b?C.amber:C.inkMid, fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:13, cursor:"pointer" }}>{b}</button>
+                <button key={b} onClick={()=>setNoviIzazov(p=>({...p,bodovi:b}))} style={{ padding:"8px 14px", borderRadius:10, border:`2px solid ${noviIzazov.bodovi===b?C.amber:C.cardBorder}`, background:noviIzazov.bodovi===b?C.amberLight:C.bg, color:noviIzazov.bodovi===b?C.amber:C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:13, cursor:"pointer" }}>{b}</button>
               ))}
             </div>
-            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase" }}>Ikona</p>
+            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase" }}>Ikona</p>
             <div style={{ display:"flex", gap:8, marginBottom:16, flexWrap:"wrap" }}>
               {["⭐","🤝","📚","🏆","💡","🎯","🎨","🌱"].map(ik=>(
                 <button key={ik} onClick={()=>setNoviIzazov(p=>({...p,ikona:ik}))} style={{ padding:"8px 10px", borderRadius:10, border:`2px solid ${noviIzazov.ikona===ik?C.amber:C.cardBorder}`, background:noviIzazov.ikona===ik?C.amberLight:C.bg, fontSize:20, cursor:"pointer" }}>{ik}</button>
@@ -2306,21 +2306,21 @@ function Bodovi({ korisnik, izazovi, setIzazovi, ljestvica, addBodovi, onNotifik
       )}
 
       {/* Moja razina */}
-      <div style={{ background:`linear-gradient(135deg, ${razina.boja}, ${razina.boja}cc)`, borderRadius:16, padding:20, marginBottom:20, color:C.card }}>
+      <div style={{ background:`linear-gradient(135deg, ${razina.boja}, ${razina.boja}cc)`, borderRadius:10, padding:20, marginBottom:20, color:C.card }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
           <div>
-            <div style={{ fontSize:11, opacity:0.8, fontWeight:700, textTransform:"uppercase", marginBottom:2 }}>Moja razina</div>
-            <div style={{ fontSize:28, fontWeight:900, fontFamily:"'Nunito', sans-serif" }}>{razina.ikona} {razina.naziv}</div>
+            <div style={{ fontSize:11, opacity:0.8, fontWeight:600, textTransform:"uppercase", marginBottom:2 }}>Moja razina</div>
+            <div style={{ fontSize:28, fontWeight:700, fontFamily:"'Inter', system-ui, sans-serif" }}>{razina.ikona} {razina.naziv}</div>
           </div>
           <div style={{ textAlign:"right" }}>
-            <div style={{ fontSize:36, fontWeight:900, fontFamily:"'Nunito', sans-serif" }}>{korisnik.bodovi}</div>
+            <div style={{ fontSize:36, fontWeight:700, fontFamily:"'Inter', system-ui, sans-serif" }}>{korisnik.bodovi}</div>
             <div style={{ fontSize:12, opacity:0.8 }}>bodova</div>
           </div>
         </div>
         {sljedeca && (
           <>
-            <div style={{ height:8, background:"rgba(255,255,255,0.3)", borderRadius:99, marginBottom:6, overflow:"hidden" }}>
-              <div style={{ height:"100%", width:`${posto}%`, background:"rgba(255,255,255,0.9)", borderRadius:99, transition:"width 0.6s" }} />
+            <div style={{ height:8, background:"rgba(255,255,255,0.3)", borderRadius:6, marginBottom:6, overflow:"hidden" }}>
+              <div style={{ height:"100%", width:`${posto}%`, background:"rgba(255,255,255,0.9)", borderRadius:6, transition:"width 0.6s" }} />
             </div>
             <div style={{ fontSize:12, opacity:0.85 }}>{sljedeca.min - korisnik.bodovi} bodova do razine {sljedeca.ikona} {sljedeca.naziv}</div>
           </>
@@ -2330,15 +2330,15 @@ function Bodovi({ korisnik, izazovi, setIzazovi, ljestvica, addBodovi, onNotifik
 
       {/* Sve razine */}
       <div style={{ marginBottom:20 }}>
-        <div style={{ fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1, marginBottom:10 }}>Sustav razina</div>
+        <div style={{ fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1, marginBottom:10 }}>Sustav razina</div>
         <div style={{ display:"grid", gridTemplateColumns:"repeat(2,1fr)", gap:8 }}>
           {RAZINE.map(r=>{
             const je = korisnik.bodovi >= r.min && korisnik.bodovi <= r.max;
             return (
-              <div key={r.naziv} style={{ background:je?r.boja+"22":C.bgDeep, border:`2px solid ${je?r.boja:C.cardBorder}`, borderRadius:12, padding:"10px 12px", display:"flex", gap:8, alignItems:"center" }}>
+              <div key={r.naziv} style={{ background:je?r.boja+"22":C.bgDeep, border:`2px solid ${je?r.boja:C.cardBorder}`, borderRadius:10, padding:"10px 12px", display:"flex", gap:8, alignItems:"center" }}>
                 <div style={{ fontSize:22 }}>{r.ikona}</div>
                 <div>
-                  <div style={{ fontWeight:800, fontSize:13, color:je?r.boja:C.ink }}>{r.naziv}</div>
+                  <div style={{ fontWeight:600, fontSize:13, color:je?r.boja:C.ink }}>{r.naziv}</div>
                   <div style={{ fontSize:10, color:C.inkLight }}>{r.min}–{r.max=== 9999?"∞":r.max} bod.</div>
                 </div>
                 {je && <Pill label="Ti" color={r.boja} bg={r.boja+"33"} style={{ marginLeft:"auto" }} />}
@@ -2350,17 +2350,17 @@ function Bodovi({ korisnik, izazovi, setIzazovi, ljestvica, addBodovi, onNotifik
 
       {/* Tjedni izazovi */}
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
-        <div style={{ fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1 }}>Tjedni izazovi</div>
+        <div style={{ fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1 }}>Tjedni izazovi</div>
         {korisnik.uloga === "ucitelj" && (
           <Btn label="+ Dodaj" small color={C.amber} textColor={C.ink} onClick={()=>setNoviIzazovModal(true)} />
         )}
       </div>
       <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:24 }}>
         {izazovi.map(iz=>(
-          <div key={iz.id} style={{ background:iz.gotovo?C.greenLight:C.card, border:`1.5px solid ${iz.gotovo?C.green:C.cardBorder}`, borderRadius:12, padding:"12px 14px", display:"flex", alignItems:"center", gap:12 }}>
+          <div key={iz.id} style={{ background:iz.gotovo?C.greenLight:C.card, border:`1px solid ${iz.gotovo?C.green:C.cardBorder}`, borderRadius:10, padding:"12px 14px", display:"flex", alignItems:"center", gap:12 }}>
             <div style={{ fontSize:24 }}>{iz.ikona}</div>
             <div style={{ flex:1 }}>
-              <div style={{ fontWeight:800, fontSize:14, color:iz.gotovo?C.green:C.ink, fontFamily:"'Nunito', sans-serif" }}>{iz.naslov}</div>
+              <div style={{ fontWeight:600, fontSize:14, color:iz.gotovo?C.green:C.ink, fontFamily:"'Inter', system-ui, sans-serif" }}>{iz.naslov}</div>
               <div style={{ fontSize:11, color:C.inkLight, marginTop:2 }}>
                 {iz.kreirao && iz.kreirao!=="sustav" ? `Kreirao: ${iz.kreirao}` : "Tjedni izazov"}
               </div>
@@ -2375,22 +2375,22 @@ function Bodovi({ korisnik, izazovi, setIzazovi, ljestvica, addBodovi, onNotifik
       </div>
 
       {/* Ljestvica */}
-      <div style={{ fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1, marginBottom:12 }}>🏆 Ljestvica škole</div>
+      <div style={{ fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1, marginBottom:12 }}>🏆 Ljestvica škole</div>
       {ljestvica.map(l=>{
         const jaMojIme = l.id === korisnik.id || korisnik.ime === l.ime.split(" ")[0];
         return (
-          <div key={l.r} style={{ display:"flex", gap:10, alignItems:"center", background:jaMojIme?`${C.teal}18`:C.card, border:`1.5px solid ${jaMojIme?C.teal:C.cardBorder}`, borderRadius:12, padding:"11px 12px", marginBottom:8 }}>
-            <div style={{ fontWeight:900, fontSize:18, color:l.r<=3?C.amber:C.inkLight, width:26, textAlign:"center" }}>{l.bed||l.r}</div>
+          <div key={l.r} style={{ display:"flex", gap:10, alignItems:"center", background:jaMojIme?`${C.teal}18`:C.card, border:`1px solid ${jaMojIme?C.teal:C.cardBorder}`, borderRadius:10, padding:"11px 12px", marginBottom:8 }}>
+            <div style={{ fontWeight:700, fontSize:18, color:l.r<=3?C.amber:C.inkLight, width:26, textAlign:"center" }}>{l.bed||l.r}</div>
             <div style={{ fontSize:26 }}>{l.avatar}</div>
             <div style={{ flex:1, minWidth:0 }}>
-              <div style={{ fontWeight:800, fontSize:14, color:jaMojIme?C.teal:C.ink, display:"flex", alignItems:"center", gap:6 }}>
+              <div style={{ fontWeight:600, fontSize:14, color:jaMojIme?C.teal:C.ink, display:"flex", alignItems:"center", gap:6 }}>
                 {l.ime}
-                {jaMojIme && <span style={{ fontSize:10, background:C.teal, color:C.card, borderRadius:99, padding:"1px 7px", fontWeight:900 }}>Ti</span>}
+                {jaMojIme && <span style={{ fontSize:10, background:C.teal, color:C.card, borderRadius:6, padding:"1px 7px", fontWeight:700 }}>Ti</span>}
               </div>
               <div style={{ color:C.inkLight, fontSize:11, marginTop:1 }}>⏱ {l.sati}h · 🎁 {l.donacije} donacija</div>
             </div>
             <div style={{ textAlign:"right" }}>
-              <div style={{ fontWeight:900, fontSize:17, color:jaMojIme?C.teal:C.ink, fontFamily:"'Nunito', sans-serif" }}>{l.bodovi}</div>
+              <div style={{ fontWeight:700, fontSize:17, color:jaMojIme?C.teal:C.ink, fontFamily:"'Inter', system-ui, sans-serif" }}>{l.bodovi}</div>
               <div style={{ fontSize:10, color:C.inkLight }}>bodova</div>
             </div>
           </div>
@@ -2441,11 +2441,11 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
         <div onClick={()=>setProfEvidencijaId(null)} style={{ position:"fixed", inset:0, background:"#1a161288", zIndex:600, display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
           <div onClick={e=>e.stopPropagation()} style={{ background:C.card, borderRadius:"20px 20px 0 0", padding:20, width:"100%", maxWidth:430, maxHeight:"88vh", overflowY:"auto" }}>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:14 }}>
-              <h3 style={{ margin:0, color:C.ink, fontFamily:"'Nunito', sans-serif", fontWeight:900 }}>📋 Evidencija dolaznosti</h3>
+              <h3 style={{ margin:0, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700 }}>📋 Evidencija dolaznosti</h3>
               <button onClick={()=>setProfEvidencijaId(null)} style={{ background:"none", border:"none", fontSize:20, cursor:"pointer", color:C.inkLight }}>✕</button>
             </div>
-            <div style={{ background:C.orangeLight, border:`1.5px solid ${C.orange}44`, borderRadius:12, padding:"10px 14px", marginBottom:16 }}>
-              <div style={{ fontWeight:900, color:C.ink, fontSize:14, marginBottom:2 }}>{profEvidencijaModal.ikona} {profEvidencijaModal.naslov}</div>
+            <div style={{ background:C.orangeLight, border:`1px solid ${C.orange}44`, borderRadius:10, padding:"10px 14px", marginBottom:16 }}>
+              <div style={{ fontWeight:700, color:C.ink, fontSize:14, marginBottom:2 }}>{profEvidencijaModal.ikona} {profEvidencijaModal.naslov}</div>
               {profEvidencijaModal.datum && <div style={{ color:C.inkMid, fontSize:12 }}>📅 {profFormatDatum(profEvidencijaModal.datum)}{profEvidencijaModal.vrijemeOd ? ` · ${profEvidencijaModal.vrijemeOd}–${profEvidencijaModal.vrijemeDo||"?"}` : ""}</div>}
               <div style={{ color:C.inkMid, fontSize:12 }}>🏅 Nagrada: {profEvidencijaModal.bodovi} bod. po učeniku</div>
             </div>
@@ -2453,25 +2453,25 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
               <div style={{ textAlign:"center", padding:24, color:C.inkLight, fontSize:13 }}>Nema prijavljenih učenika.</div>
             ) : (
               <div>
-                <div style={{ display:"grid", gridTemplateColumns:"1fr 80px 60px", gap:6, padding:"7px 12px", background:C.bgDeep, borderRadius:10, marginBottom:8, fontSize:11, color:C.inkLight, fontWeight:800, textTransform:"uppercase", letterSpacing:0.5 }}>
+                <div style={{ display:"grid", gridTemplateColumns:"1fr 80px 60px", gap:6, padding:"7px 12px", background:C.bgDeep, borderRadius:10, marginBottom:8, fontSize:11, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:0.5 }}>
                   <div>Učenik</div><div style={{ textAlign:"center" }}>Prisutan</div><div style={{ textAlign:"center" }}>Bodovi</div>
                 </div>
                 {profEvidencijaModal.prijavljeni.map((ime, i) => {
                   const prisutan = profEvidencijaModal.dolaznost?.[ime] || false;
                   const nagraden = profEvidencijaModal.nagrade?.[ime] || false;
                   return (
-                    <div key={i} style={{ display:"grid", gridTemplateColumns:"1fr 80px 60px", gap:6, padding:"10px 12px", background:prisutan?C.greenLight:C.bg, borderRadius:10, marginBottom:6, alignItems:"center", border:`1.5px solid ${prisutan?C.green:C.cardBorder}`, transition:"all 0.2s" }}>
-                      <div style={{ fontWeight:800, color:C.ink, fontSize:13 }}>{ime}</div>
-                      <button onClick={()=>profToggloDolaznost(profEvidencijaModal.id, ime)} style={{ padding:"5px 10px", borderRadius:8, border:`2px solid ${prisutan?C.green:C.cardBorder}`, background:prisutan?C.green:"transparent", color:prisutan?"#fff":C.inkMid, fontFamily:"'Nunito',sans-serif", fontWeight:800, fontSize:12, cursor:"pointer", textAlign:"center" }}>
+                    <div key={i} style={{ display:"grid", gridTemplateColumns:"1fr 80px 60px", gap:6, padding:"10px 12px", background:prisutan?C.greenLight:C.bg, borderRadius:10, marginBottom:6, alignItems:"center", border:`1px solid ${prisutan?C.green:C.cardBorder}`, transition:"all 0.2s" }}>
+                      <div style={{ fontWeight:600, color:C.ink, fontSize:13 }}>{ime}</div>
+                      <button onClick={()=>profToggloDolaznost(profEvidencijaModal.id, ime)} style={{ padding:"5px 10px", borderRadius:8, border:`2px solid ${prisutan?C.green:C.cardBorder}`, background:prisutan?C.green:"transparent", color:prisutan?"#fff":C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:12, cursor:"pointer", textAlign:"center" }}>
                         {prisutan ? "✓ Da" : "Ne"}
                       </button>
-                      <div style={{ fontSize:11, color:nagraden?C.green:prisutan?C.orange:C.inkLight, fontWeight:800, textAlign:"center" }}>
+                      <div style={{ fontSize:11, color:nagraden?C.green:prisutan?C.orange:C.inkLight, fontWeight:600, textAlign:"center" }}>
                         {nagraden ? `✓ +${profEvidencijaModal.bodovi}` : prisutan ? `+${profEvidencijaModal.bodovi}` : "—"}
                       </div>
                     </div>
                   );
                 })}
-                <div style={{ marginTop:12, padding:"10px 14px", background:C.bgDeep, borderRadius:12, fontSize:12, color:C.inkMid, fontWeight:700 }}>
+                <div style={{ marginTop:12, padding:"10px 14px", background:C.bgDeep, borderRadius:10, fontSize:12, color:C.inkMid, fontWeight:600 }}>
                   💡 Bodovi se automatski dodjeljuju učenicima kad otvore Volontiranje tab.
                 </div>
               </div>
@@ -2481,9 +2481,9 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
       )}
 
       {/* Avatar & info */}
-      <div style={{ background:`linear-gradient(135deg, ${razina.boja}33, ${razina.boja}11)`, border:`2px solid ${razina.boja}44`, borderRadius:20, padding:20, marginBottom:16, textAlign:"center" }}>
+      <div style={{ background:`linear-gradient(135deg, ${razina.boja}33, ${razina.boja}11)`, border:`2px solid ${razina.boja}44`, borderRadius:10, padding:20, marginBottom:16, textAlign:"center" }}>
         <div style={{ fontSize:72, marginBottom:8 }}>{korisnik.avatar}</div>
-        <div style={{ fontWeight:900, fontSize:22, color:C.ink, fontFamily:"'Nunito', sans-serif" }}>{korisnik.ime} {korisnik.prezime}</div>
+        <div style={{ fontWeight:700, fontSize:22, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif" }}>{korisnik.ime} {korisnik.prezime}</div>
         <div style={{ color:C.inkMid, fontSize:14, marginBottom:10 }}>
           {korisnik.uloga==="ucenik"?`${korisnik.razred} razred`:`${korisnik.uloga==="ucitelj"?"Učitelj/ica":korisnik.uloga==="ravnatelj"?"Ravnatelj/ica":"Administrator"}`}
         </div>
@@ -2494,8 +2494,8 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
         {sljedeca && (
           <div style={{ textAlign:"left" }}>
             <div style={{ fontSize:11, color:C.inkLight, marginBottom:4 }}>Do razine {sljedeca.ikona} {sljedeca.naziv}: {sljedeca.min - korisnik.bodovi} bod.</div>
-            <div style={{ height:8, background:C.bgDeep, borderRadius:99, overflow:"hidden" }}>
-              <div style={{ height:"100%", width:`${posto}%`, background:razina.boja, borderRadius:99, transition:"width 0.6s" }} />
+            <div style={{ height:8, background:C.bgDeep, borderRadius:6, overflow:"hidden" }}>
+              <div style={{ height:"100%", width:`${posto}%`, background:razina.boja, borderRadius:6, transition:"width 0.6s" }} />
             </div>
           </div>
         )}
@@ -2504,27 +2504,27 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
       {/* Inbox */}
       <div style={{ marginBottom:20 }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:10 }}>
-          <div style={{ fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1 }}>
+          <div style={{ fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1 }}>
             📬 Inbox
-            {ukupnoNeprocitano > 0 && <span style={{ background:C.rose, color:C.card, borderRadius:99, padding:"1px 7px", fontSize:10, marginLeft:6 }}>{ukupnoNeprocitano} novo</span>}
+            {ukupnoNeprocitano > 0 && <span style={{ background:C.rose, color:C.card, borderRadius:6, padding:"1px 7px", fontSize:10, marginLeft:6 }}>{ukupnoNeprocitano} novo</span>}
           </div>
           {ukupnoNeprocitano > 0 && (
-            <button onClick={()=>notifikacije.forEach(n=>!n.procitana&&onProcitaj(n.id))} style={{ background:"none", border:"none", fontSize:11, color:C.teal, fontFamily:"'Nunito',sans-serif", fontWeight:800, cursor:"pointer", padding:0 }}>Označi sve pročitanim</button>
+            <button onClick={()=>notifikacije.forEach(n=>!n.procitana&&onProcitaj(n.id))} style={{ background:"none", border:"none", fontSize:11, color:C.teal, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, cursor:"pointer", padding:0 }}>Označi sve pročitanim</button>
           )}
         </div>
         <div style={{ display:"flex", gap:6, marginBottom:12 }}>
           {[["sve","Sve",notifikacije.filter(n=>!n.procitana).length],["rezervacije","🔒 Rezervacije",rezervacije.filter(n=>!n.procitana).length],["aktivnosti","⭐ Aktivnosti",aktivnosti.filter(n=>!n.procitana).length]].map(([id,label,count])=>(
-            <button key={id} onClick={()=>setInboxTab(id)} style={{ flex:1, padding:"6px 4px", borderRadius:10, border:`2px solid ${inboxTab===id?C.teal:C.cardBorder}`, background:inboxTab===id?C.tealLight:C.bg, color:inboxTab===id?C.teal:C.inkMid, fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:11, cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:2 }}>
+            <button key={id} onClick={()=>setInboxTab(id)} style={{ flex:1, padding:"6px 4px", borderRadius:10, border:`2px solid ${inboxTab===id?C.teal:C.cardBorder}`, background:inboxTab===id?C.tealLight:C.bg, color:inboxTab===id?C.teal:C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:11, cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:2 }}>
               <span>{label}</span>
-              {count>0 && <span style={{ background:C.rose, color:C.card, borderRadius:99, padding:"0 6px", fontSize:10, fontWeight:900 }}>{count}</span>}
+              {count>0 && <span style={{ background:C.rose, color:C.card, borderRadius:6, padding:"0 6px", fontSize:10, fontWeight:700 }}>{count}</span>}
             </button>
           ))}
         </div>
         {prikazane.length === 0 ? (
-          <div style={{ background:C.bgDeep, borderRadius:12, padding:16, textAlign:"center", color:C.inkLight, fontSize:13 }}>Nema {inboxTab==="rezervacije"?"rezervacija":inboxTab==="aktivnosti"?"aktivnosti":"obavijesti"}.</div>
+          <div style={{ background:C.bgDeep, borderRadius:10, padding:16, textAlign:"center", color:C.inkLight, fontSize:13 }}>Nema {inboxTab==="rezervacije"?"rezervacija":inboxTab==="aktivnosti"?"aktivnosti":"obavijesti"}.</div>
         ) : (
           prikazane.slice().reverse().map((n, i) => (
-            <div key={n.id||i} onClick={()=>!n.procitana&&onProcitaj(n.id)} style={{ background:n.procitana?C.bg:n.boja+"18", border:`1.5px solid ${n.procitana?C.cardBorder:n.boja+"66"}`, borderRadius:12, padding:"10px 14px", marginBottom:8, display:"flex", alignItems:"flex-start", gap:10, cursor:n.procitana?"default":"pointer", opacity:n.procitana?0.65:1, transition:"all 0.2s" }}>
+            <div key={n.id||i} onClick={()=>!n.procitana&&onProcitaj(n.id)} style={{ background:n.procitana?C.bg:n.boja+"18", border:`1px solid ${n.procitana?C.cardBorder:n.boja+"66"}`, borderRadius:10, padding:"10px 14px", marginBottom:8, display:"flex", alignItems:"flex-start", gap:10, cursor:n.procitana?"default":"pointer", opacity:n.procitana?0.65:1, transition:"all 0.2s" }}>
               <div style={{ width:8, height:8, borderRadius:"50%", background:n.procitana?C.inkLight:n.boja, flexShrink:0, marginTop:4, transition:"all 0.2s" }} />
               <div style={{ flex:1 }}>
                 <div style={{ color:C.ink, fontSize:13, fontWeight:n.procitana?600:800, lineHeight:1.5 }}>{n.tekst}</div>
@@ -2537,12 +2537,12 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
       {/* Moje aktivnosti — samo za učitelje/admin */}
       {jeUcitelj && (
         <div style={{ marginBottom:20 }}>
-          <div style={{ fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1, marginBottom:10 }}>
+          <div style={{ fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1, marginBottom:10 }}>
             🤝 Moje volonterske aktivnosti
-            <span style={{ background:C.orange, color:"#fff", borderRadius:99, padding:"1px 8px", fontSize:10, marginLeft:8 }}>{moje_aktivnosti.length}</span>
+            <span style={{ background:C.orange, color:"#fff", borderRadius:6, padding:"1px 8px", fontSize:10, marginLeft:8 }}>{moje_aktivnosti.length}</span>
           </div>
           {moje_aktivnosti.length === 0 ? (
-            <div style={{ background:C.bgDeep, borderRadius:12, padding:16, textAlign:"center", color:C.inkLight, fontSize:13 }}>
+            <div style={{ background:C.bgDeep, borderRadius:10, padding:16, textAlign:"center", color:C.inkLight, fontSize:13 }}>
               Nisi još objavio/la aktivnosti. Idi na Volontiranje tab i dodaj prvu!
             </div>
           ) : (
@@ -2551,18 +2551,18 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
                 const brojPrijava = (p.prijavljeni || []).length;
                 const brojPrisutnih = Object.values(p.dolaznost || {}).filter(Boolean).length;
                 return (
-                  <div key={p.id} style={{ background:C.card, border:`1.5px solid ${brojPrijava > 0 ? C.orange+"66" : C.cardBorder}`, borderRadius:14, padding:"12px 14px" }}>
+                  <div key={p.id} style={{ background:C.card, border:`1px solid ${brojPrijava > 0 ? C.orange+"66" : C.cardBorder}`, borderRadius:10, padding:"12px 14px" }}>
                     <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"space-between", gap:8, marginBottom:8 }}>
                       <div style={{ flex:1 }}>
-                        <div style={{ fontWeight:900, color:C.ink, fontSize:14 }}>{p.ikona} {p.naslov}</div>
+                        <div style={{ fontWeight:700, color:C.ink, fontSize:14 }}>{p.ikona} {p.naslov}</div>
                         {p.datum && <div style={{ fontSize:11, color:C.inkMid, marginTop:2 }}>📅 {profFormatDatum(p.datum)}{p.vrijemeOd ? ` · ${p.vrijemeOd}` : ""}</div>}
                       </div>
                       <div style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:4, flexShrink:0 }}>
-                        <div style={{ background:brojPrijava > 0 ? C.orangeLight : C.bgDeep, border:`1px solid ${brojPrijava > 0 ? C.orange : C.cardBorder}`, borderRadius:99, padding:"3px 10px", fontSize:11, fontWeight:900, color:brojPrijava > 0 ? C.orange : C.inkLight }}>
+                        <div style={{ background:brojPrijava > 0 ? C.orangeLight : C.bgDeep, border:`1px solid ${brojPrijava > 0 ? C.orange : C.cardBorder}`, borderRadius:6, padding:"3px 10px", fontSize:11, fontWeight:700, color:brojPrijava > 0 ? C.orange : C.inkLight }}>
                           👥 {brojPrijava}/{p.mjesta}
                         </div>
                         {brojPrisutnih > 0 && (
-                          <div style={{ background:C.greenLight, border:`1px solid ${C.green}`, borderRadius:99, padding:"3px 10px", fontSize:11, fontWeight:900, color:C.green }}>
+                          <div style={{ background:C.greenLight, border:`1px solid ${C.green}`, borderRadius:6, padding:"3px 10px", fontSize:11, fontWeight:700, color:C.green }}>
                             ✓ {brojPrisutnih} prisutno
                           </div>
                         )}
@@ -2575,7 +2575,7 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
                             const prisutan = p.dolaznost?.[ime] || false;
                             const nagraden = p.nagrade?.[ime] || false;
                             return (
-                              <div key={i} style={{ display:"flex", alignItems:"center", gap:5, background:nagraden ? C.greenLight : prisutan ? C.tealLight : C.bgDeep, border:`1.5px solid ${nagraden ? C.green : prisutan ? C.teal : C.cardBorder}`, borderRadius:99, padding:"4px 10px", fontSize:12, fontWeight:800, color:nagraden ? C.green : prisutan ? C.teal : C.inkMid }}>
+                              <div key={i} style={{ display:"flex", alignItems:"center", gap:5, background:nagraden ? C.greenLight : prisutan ? C.tealLight : C.bgDeep, border:`1px solid ${nagraden ? C.green : prisutan ? C.teal : C.cardBorder}`, borderRadius:6, padding:"4px 10px", fontSize:12, fontWeight:600, color:nagraden ? C.green : prisutan ? C.teal : C.inkMid }}>
                                 {nagraden ? "✓" : prisutan ? "🟢" : "⬜"} {ime}
                               </div>
                             );
@@ -2583,7 +2583,7 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
                         </div>
                         <button
                           onClick={() => setProfEvidencijaId(p.id)}
-                          style={{ width:"100%", padding:"8px 0", borderRadius:10, border:`2px solid ${C.orange}`, background:C.orangeLight, color:C.orange, fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:13, cursor:"pointer" }}
+                          style={{ width:"100%", padding:"8px 0", borderRadius:10, border:`2px solid ${C.orange}`, background:C.orangeLight, color:C.orange, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:13, cursor:"pointer" }}
                         >
                           📋 Otvori evidenciju ({brojPrijava} učenika)
                         </button>
@@ -2601,7 +2601,7 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
       )}
 
       {/* Statistike */}
-      <div style={{ fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1, marginBottom:10 }}>Statistike</div>
+      <div style={{ fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1, marginBottom:10 }}>Statistike</div>
       <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:20 }}>
         {[
           { label:"Ukupno bodova", v:korisnik.bodovi, ikona:"⭐" },
@@ -2609,9 +2609,9 @@ function Profil({ korisnik, notifikacije, onOdjaviSe, onProcitaj, projekti = [],
           { label:"Predmeti", v:korisnik.predmeti?.length||"—", ikona:"📚" },
           { label:korisnik.uloga==="ucenik"?"Razred":"Uloga", v:korisnik.razred||korisnik.uloga, ikona:"🏫" },
         ].map((s,i)=>(
-          <div key={i} style={{ background:C.card, border:`1.5px solid ${C.cardBorder}`, borderRadius:14, padding:14, textAlign:"center" }}>
+          <div key={i} style={{ background:C.card, border:`1px solid ${C.cardBorder}`, borderRadius:10, padding:14, textAlign:"center" }}>
             <div style={{ fontSize:28, marginBottom:4 }}>{s.ikona}</div>
-            <div style={{ fontWeight:900, fontSize:18, color:C.ink, fontFamily:"'Nunito', sans-serif" }}>{s.v}</div>
+            <div style={{ fontWeight:700, fontSize:18, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif" }}>{s.v}</div>
             <div style={{ fontSize:11, color:C.inkLight }}>{s.label}</div>
           </div>
         ))}
@@ -2755,12 +2755,12 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
   });
 
   return (
-    <div style={{ minHeight:"100vh", background:C.bg, fontFamily:"'Nunito', sans-serif" }}>
+    <div style={{ minHeight:"100vh", background:C.bg, fontFamily:"'Inter', system-ui, sans-serif" }}>
       {/* Header */}
-      <div style={{ background:`linear-gradient(135deg,${C.plum},#5b21b6)`, padding:"22px 16px 16px" }}>
+      <div style={{ background:`${C.ink}`, padding:"22px 16px 16px" }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
           <div>
-            <h2 style={{ margin:0, color:C.card, fontWeight:900, fontSize:20, fontFamily:"'Nunito', sans-serif" }}>⚙️ Admin Panel</h2>
+            <h2 style={{ margin:0, color:C.card, fontWeight:700, fontSize:20, fontFamily:"'Inter', system-ui, sans-serif" }}>⚙️ Admin Panel</h2>
             <div style={{ color:"rgba(255,255,255,0.7)", fontSize:12, marginTop:2 }}>🏫 {skola.naziv}{skola.grad ? `, ${skola.grad}` : ""}</div>
           </div>
           <Btn label="Odjava" small color={C.card} textColor={C.plum} onClick={onOdjava} />
@@ -2768,9 +2768,9 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
       </div>
 
       {/* Tabs */}
-      <div style={{ display:"flex", borderBottom:`1.5px solid ${C.cardBorder}`, background:C.card, overflowX:"auto" }}>
+      <div style={{ display:"flex", borderBottom:`1px solid ${C.cardBorder}`, background:C.card, overflowX:"auto" }}>
         {[["pregled","📊 Pregled"],["korisnici","👥 Korisnici"],["kodovi","🔑 Kodovi"],["generator","⚡ Generator"]].map(([k,l])=>(
-          <button key={k} onClick={()=>setTab(k)} style={{ flex:"0 0 auto", padding:"12px 14px", background:"none", border:"none", borderBottom:`3px solid ${tab===k?C.plum:"transparent"}`, fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:12, color:tab===k?C.plum:C.inkMid, cursor:"pointer", whiteSpace:"nowrap" }}>{l}</button>
+          <button key={k} onClick={()=>setTab(k)} style={{ flex:"0 0 auto", padding:"12px 14px", background:"none", border:"none", borderBottom:`3px solid ${tab===k?C.plum:"transparent"}`, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:12, color:tab===k?C.plum:C.inkMid, cursor:"pointer", whiteSpace:"nowrap" }}>{l}</button>
         ))}
       </div>
 
@@ -2786,20 +2786,20 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
                 {label:"Slobodnih",  v:slobodniKodovi,  c:C.green, bg:C.greenLight, ic:"🔑"},
                 {label:"Iskorišt.",  v:koristeniKodovi, c:C.amber, bg:C.amberLight, ic:"✅"},
               ].map(s=>(
-                <div key={s.label} style={{ background:s.bg, border:`1.5px solid ${s.c}33`, borderRadius:14, padding:16, textAlign:"center" }}>
+                <div key={s.label} style={{ background:s.bg, border:`1px solid ${s.c}33`, borderRadius:10, padding:16, textAlign:"center" }}>
                   <div style={{ fontSize:28, marginBottom:4 }}>{s.ic}</div>
-                  <div style={{ fontWeight:900, fontSize:26, color:s.c }}>{s.v}</div>
+                  <div style={{ fontWeight:700, fontSize:26, color:s.c }}>{s.v}</div>
                   <div style={{ fontSize:12, color:C.inkMid }}>{s.label}</div>
                 </div>
               ))}
             </div>
-            <div style={{ background:C.card, border:`1.5px solid ${C.cardBorder}`, borderRadius:14, padding:14 }}>
-              <div style={{ fontWeight:900, color:C.ink, marginBottom:8 }}>📊 Statistika škole</div>
+            <div style={{ background:C.card, border:`1px solid ${C.cardBorder}`, borderRadius:10, padding:14 }}>
+              <div style={{ fontWeight:700, color:C.ink, marginBottom:8 }}>📊 Statistika škole</div>
               <div style={{ display:"flex", flexDirection:"column", gap:6 }}>
                 {[["Ukupno korisnika", aktivniClanovi.length,"👥"],["Aktivnih korisnika", aktivniClanovi.filter(c=>c.aktivan).length,"✅"],["Ukupno kodova u bazi", kodovi.length,"🗄️"],["Slobodnih kodova", slobodniKodovi,"🔓"]].map(([l,v,ic])=>(
                   <div key={l} style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"6px 0", borderBottom:`1px solid ${C.bgDeep}` }}>
                     <span style={{ color:C.inkMid, fontSize:13 }}>{ic} {l}</span>
-                    <span style={{ fontWeight:900, color:C.ink, fontSize:14 }}>{v}</span>
+                    <span style={{ fontWeight:700, color:C.ink, fontSize:14 }}>{v}</span>
                   </div>
                 ))}
               </div>
@@ -2815,18 +2815,18 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
               <div onClick={()=>setNoviModal(false)} style={{ position:"fixed", inset:0, background:"#1a161288", zIndex:600, display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
                 <div onClick={e=>e.stopPropagation()} style={{ background:C.card, borderRadius:"20px 20px 0 0", padding:20, width:"100%", maxWidth:430, maxHeight:"88vh", overflowY:"auto" }}>
                   <div style={{ display:"flex", justifyContent:"space-between", marginBottom:14 }}>
-                    <h3 style={{ margin:0, color:C.ink, fontWeight:900, fontFamily:"'Nunito', sans-serif" }}>👤 Novi korisnik</h3>
+                    <h3 style={{ margin:0, color:C.ink, fontWeight:700, fontFamily:"'Inter', system-ui, sans-serif" }}>👤 Novi korisnik</h3>
                     <button onClick={()=>setNoviModal(false)} style={{ background:"none", border:"none", fontSize:20, cursor:"pointer", color:C.inkLight }}>✕</button>
                   </div>
                   <FInp label="Ime" value={noviKor.ime} onChange={e=>setNoviKor(p=>({...p,ime:e.target.value}))} />
                   <FInp label="Prezime" value={noviKor.prezime} onChange={e=>setNoviKor(p=>({...p,prezime:e.target.value}))} />
-                  <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase" }}>Uloga</p>
+                  <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase" }}>Uloga</p>
                   <div style={{ display:"flex", gap:8, marginBottom:14 }}>
                     {["ucenik","ucitelj"].map(u=>(
-                      <button key={u} onClick={()=>setNoviKor(p=>({...p,uloga:u}))} style={{ flex:1, padding:"9px 0", borderRadius:10, border:`2px solid ${noviKor.uloga===u?C.plum:C.cardBorder}`, background:noviKor.uloga===u?C.plumLight:C.bg, color:noviKor.uloga===u?C.plum:C.inkMid, fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:13, cursor:"pointer" }}>{u==="ucenik"?"🧑‍🎓 Učenik":"👩‍🏫 Učitelj"}</button>
+                      <button key={u} onClick={()=>setNoviKor(p=>({...p,uloga:u}))} style={{ flex:1, padding:"9px 0", borderRadius:10, border:`2px solid ${noviKor.uloga===u?C.plum:C.cardBorder}`, background:noviKor.uloga===u?C.plumLight:C.bg, color:noviKor.uloga===u?C.plum:C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:13, cursor:"pointer" }}>{u==="ucenik"?"🧑‍🎓 Učenik":"👩‍🏫 Učitelj"}</button>
                     ))}
                   </div>
-                  <div style={{ background:C.tealLight, border:`1.5px solid ${C.teal}33`, borderRadius:10, padding:"9px 12px", marginBottom:14, fontSize:12, color:C.teal, fontWeight:700 }}>
+                  <div style={{ background:C.tealLight, border:`1px solid ${C.teal}33`, borderRadius:10, padding:"9px 12px", marginBottom:14, fontSize:12, color:C.teal, fontWeight:600 }}>
                     💡 Korisnik će se prijaviti s pristupnim kodom koji mu dodijeli sustav — bez lozinke.
                   </div>
                   <Btn label="✅ Dodaj korisnika" color={C.plum} full disabled={!noviKor.ime||!noviKor.prezime} onClick={dodajKorisnika} />
@@ -2837,52 +2837,52 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
               <div style={{ textAlign:"center", padding:20, color:C.inkMid }}>⏳ Učitavam korisnike...</div>
             )}
             {apiKorisniciGreska && (
-              <div style={{ background:C.roseLight, border:`1.5px solid ${C.rose}33`, borderRadius:10, padding:12, marginTop:8, color:C.rose, fontSize:13 }}>⚠ {apiKorisniciGreska}</div>
+              <div style={{ background:C.roseLight, border:`1px solid ${C.rose}33`, borderRadius:10, padding:12, marginTop:8, color:C.rose, fontSize:13 }}>⚠ {apiKorisniciGreska}</div>
             )}
             <div style={{ marginTop:12 }}>
               {aktivniClanovi.map(c=>{
                 const ub = ulogaBoja(c.uloga);
                 return (
-                  <div key={c.id} style={{ background:c.zakljucan?C.roseLight:C.card, border:`1.5px solid ${c.zakljucan?C.rose+"66":C.cardBorder}`, borderRadius:12, padding:"12px 14px", marginBottom:8 }}>
+                  <div key={c.id} style={{ background:c.zakljucan?C.roseLight:C.card, border:`1px solid ${c.zakljucan?C.rose+"66":C.cardBorder}`, borderRadius:10, padding:"12px 14px", marginBottom:8 }}>
                     <div style={{ display:"flex", gap:10, alignItems:"center" }}>
                       <div style={{ fontSize:28 }}>{c.avatar}</div>
                       <div style={{ flex:1, minWidth:0 }}>
-                        <div style={{ fontWeight:800, color:C.ink, fontSize:14 }}>{c.ime || <em style={{color:C.inkLight}}>Nije postavljen profil</em>} {c.prezime}</div>
+                        <div style={{ fontWeight:600, color:C.ink, fontSize:14 }}>{c.ime || <em style={{color:C.inkLight}}>Nije postavljen profil</em>} {c.prezime}</div>
                         <div style={{ fontSize:11, color:C.inkLight, fontFamily:"monospace" }}>Kod: {c.kod}</div>
                         {c.razred && <div style={{ fontSize:11, color:C.inkMid }}>{c.razred} razred</div>}
-                        {c.zakljucan && <div style={{ fontSize:11, color:C.rose, fontWeight:800 }}>🔒 Zaključan — previše neuspjelih pokušaja</div>}
-                        {jeApiKorisnik && c.firstLogin && <div style={{ fontSize:10, color:C.amber, fontWeight:700 }}>⏳ Čeka prvu prijavu</div>}
+                        {c.zakljucan && <div style={{ fontSize:11, color:C.rose, fontWeight:600 }}>🔒 Zaključan — previše neuspjelih pokušaja</div>}
+                        {jeApiKorisnik && c.firstLogin && <div style={{ fontSize:10, color:C.amber, fontWeight:600 }}>⏳ Čeka prvu prijavu</div>}
                       </div>
                       <div style={{ display:"flex", flexDirection:"column", gap:4, alignItems:"flex-end" }}>
                         <Pill label={ub.label} color={ub.color} bg={ub.bg} />
                         {!c.zakljucan && c.id !== korisnik?.id && (
-                          <button onClick={()=>toggleAktivan(c)} title={c.aktivan?"Klikni za deaktivaciju korisnika":"Klikni za ponovnu aktivaciju korisnika"} style={{ fontSize:10, background:c.aktivan?C.greenLight:C.roseLight, border:"none", borderRadius:6, padding:"2px 8px", color:c.aktivan?C.green:C.rose, fontFamily:"'Nunito', sans-serif", fontWeight:700, cursor:"pointer" }}>{c.aktivan?"✅ Aktivan":"❌ Neaktivan"}</button>
+                          <button onClick={()=>toggleAktivan(c)} title={c.aktivan?"Klikni za deaktivaciju korisnika":"Klikni za ponovnu aktivaciju korisnika"} style={{ fontSize:10, background:c.aktivan?C.greenLight:C.roseLight, border:"none", borderRadius:6, padding:"2px 8px", color:c.aktivan?C.green:C.rose, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, cursor:"pointer" }}>{c.aktivan?"✅ Aktivan":"❌ Neaktivan"}</button>
                         )}
-                        {c.zakljucan && <button onClick={()=>odblokujKorisnika(c.id)} title="Odblokiraj korisnika" style={{ fontSize:10, background:C.amberLight, border:`1.5px solid ${C.amber}44`, borderRadius:6, padding:"3px 9px", color:C.amber, fontFamily:"'Nunito', sans-serif", fontWeight:800, cursor:"pointer" }}>🔓 Odblokiraj</button>}
+                        {c.zakljucan && <button onClick={()=>odblokujKorisnika(c.id)} title="Odblokiraj korisnika" style={{ fontSize:10, background:C.amberLight, border:`1px solid ${C.amber}44`, borderRadius:6, padding:"3px 9px", color:C.amber, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, cursor:"pointer" }}>🔓 Odblokiraj</button>}
                         {c.uloga !== "admin" && c.uloga !== "ravnatelj" && !c.zakljucan && (
-                          <button onClick={()=>ukloniKorisnika(c)} title="Trajno ukloni korisnika" style={{ fontSize:10, background:C.roseLight, border:"none", borderRadius:6, padding:"2px 8px", color:C.rose, fontFamily:"'Nunito', sans-serif", fontWeight:700, cursor:"pointer" }}>🗑 Ukloni</button>
+                          <button onClick={()=>ukloniKorisnika(c)} title="Trajno ukloni korisnika" style={{ fontSize:10, background:C.roseLight, border:"none", borderRadius:6, padding:"2px 8px", color:C.rose, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, cursor:"pointer" }}>🗑 Ukloni</button>
                         )}
                       </div>
                     </div>
                     {/* Actions row */}
                     <div style={{ marginTop:8, paddingTop:8, borderTop:`1px dashed ${c.zakljucan?C.rose+"44":C.cardBorder}`, display:"flex", gap:8, flexWrap:"wrap", alignItems:"center", justifyContent:"space-between" }}>
                       <div style={{ display:"flex", gap:8, flexWrap:"wrap", alignItems:"center" }}>
-                        {c.opomene > 0 && <span style={{ fontSize:10, color:C.amber, fontWeight:700 }}>⚠ {c.opomene} opomena</span>}
-                        {c.banan && <span style={{ fontSize:10, background:C.rose, color:C.card, borderRadius:6, padding:"2px 7px", fontWeight:800 }}>🚫 BLOKIRAN</span>}
+                        {c.opomene > 0 && <span style={{ fontSize:10, color:C.amber, fontWeight:600 }}>⚠ {c.opomene} opomena</span>}
+                        {c.banan && <span style={{ fontSize:10, background:C.rose, color:C.card, borderRadius:6, padding:"2px 7px", fontWeight:600 }}>🚫 BLOKIRAN</span>}
                       </div>
                       {!jeApiKorisnik && (
                       <div style={{ display:"flex", gap:5, flexWrap:"wrap" }}>
-                        <select value={c.uloga} onChange={e=>{ const novaUloga = e.target.value; if(c.id === korisnik?.id && novaUloga !== "admin") { if(!window.confirm("Mijenjate vlastitu ulogu s admin. Izgubit ćete pristup Admin panelu. Nastaviti?")) return; } setClanovi(prev=>prev.map(cc=>cc.id===c.id?{...cc,uloga:novaUloga,avatar:novaUloga==="admin"?cc.avatar:novaUloga==="ucitelj"?"👩‍🏫":"🧑‍🎓"}:cc)); if(c.id === korisnik?.id && setKorisnik) setKorisnik(prev=>({...prev,uloga:novaUloga})); }} style={{ fontSize:10, background:C.bgDeep, border:`1.5px solid ${C.cardBorder}`, borderRadius:6, padding:"3px 6px", color:C.inkMid, fontFamily:"'Nunito',sans-serif", fontWeight:800, cursor:"pointer" }}>
+                        <select value={c.uloga} onChange={e=>{ const novaUloga = e.target.value; if(c.id === korisnik?.id && novaUloga !== "admin") { if(!window.confirm("Mijenjate vlastitu ulogu s admin. Izgubit ćete pristup Admin panelu. Nastaviti?")) return; } setClanovi(prev=>prev.map(cc=>cc.id===c.id?{...cc,uloga:novaUloga,avatar:novaUloga==="admin"?cc.avatar:novaUloga==="ucitelj"?"👩‍🏫":"🧑‍🎓"}:cc)); if(c.id === korisnik?.id && setKorisnik) setKorisnik(prev=>({...prev,uloga:novaUloga})); }} style={{ fontSize:10, background:C.bgDeep, border:`1px solid ${C.cardBorder}`, borderRadius:6, padding:"3px 6px", color:C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, cursor:"pointer" }}>
                           <option value="ucenik">🧑‍🎓 Učenik</option>
                           <option value="ucitelj">👩‍🏫 Učitelj</option>
                           <option value="admin">⚙️ Admin</option>
                         </select>
                         {c.id !== korisnik?.id && (
                           <>
-                            <button onClick={()=>setClanovi(prev=>prev.map(cc=>cc.id===c.id?{...cc,opomene:(cc.opomene||0)+1}:cc))} style={{ fontSize:10, background:C.amberLight, border:`1.5px solid ${C.amber}44`, borderRadius:6, padding:"3px 8px", color:C.amber, fontFamily:"'Nunito',sans-serif", fontWeight:800, cursor:"pointer" }}>⚠ Opomena</button>
+                            <button onClick={()=>setClanovi(prev=>prev.map(cc=>cc.id===c.id?{...cc,opomene:(cc.opomene||0)+1}:cc))} style={{ fontSize:10, background:C.amberLight, border:`1px solid ${C.amber}44`, borderRadius:6, padding:"3px 8px", color:C.amber, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, cursor:"pointer" }}>⚠ Opomena</button>
                             {!c.banan
-                              ? <button onClick={()=>{ if(window.confirm(`Blokirati ${c.ime} ${c.prezime}? Korisnik više neće moći pristupiti aplikaciji.`)) setClanovi(prev=>prev.map(cc=>cc.id===c.id?{...cc,banan:true,aktivan:false}:cc)); }} style={{ fontSize:10, background:C.roseLight, border:`1.5px solid ${C.rose}44`, borderRadius:6, padding:"3px 8px", color:C.rose, fontFamily:"'Nunito',sans-serif", fontWeight:800, cursor:"pointer" }}>🚫 Blokiraj</button>
-                              : <button onClick={()=>setClanovi(prev=>prev.map(cc=>cc.id===c.id?{...cc,banan:false,aktivan:true}:cc))} style={{ fontSize:10, background:C.greenLight, border:`1.5px solid ${C.green}44`, borderRadius:6, padding:"3px 8px", color:C.green, fontFamily:"'Nunito',sans-serif", fontWeight:800, cursor:"pointer" }}>✅ Odblokiraj</button>
+                              ? <button onClick={()=>{ if(window.confirm(`Blokirati ${c.ime} ${c.prezime}? Korisnik više neće moći pristupiti aplikaciji.`)) setClanovi(prev=>prev.map(cc=>cc.id===c.id?{...cc,banan:true,aktivan:false}:cc)); }} style={{ fontSize:10, background:C.roseLight, border:`1px solid ${C.rose}44`, borderRadius:6, padding:"3px 8px", color:C.rose, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, cursor:"pointer" }}>🚫 Blokiraj</button>
+                              : <button onClick={()=>setClanovi(prev=>prev.map(cc=>cc.id===c.id?{...cc,banan:false,aktivan:true}:cc))} style={{ fontSize:10, background:C.greenLight, border:`1px solid ${C.green}44`, borderRadius:6, padding:"3px 8px", color:C.green, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, cursor:"pointer" }}>✅ Odblokiraj</button>
                             }
                           </>
                         )}
@@ -2890,7 +2890,7 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
                       )}
                     </div>
                     {odblokovanLoz[c.id] && (
-                      <div style={{ marginTop:8, background:C.amberLight, border:`1.5px solid ${C.amber}44`, borderRadius:8, padding:"7px 10px", fontSize:12 }}>
+                      <div style={{ marginTop:8, background:C.amberLight, border:`1px solid ${C.amber}44`, borderRadius:8, padding:"7px 10px", fontSize:12 }}>
                         🔑 Nova lozinka: <strong style={{ fontFamily:"monospace", color:C.plum }}>{odblokovanLoz[c.id]}</strong> — priopći korisniku!
                       </div>
                     )}
@@ -2906,33 +2906,33 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
           <>
             <div style={{ display:"flex", gap:6, overflowX:"auto", marginBottom:14, paddingBottom:2 }}>
               {[["svi","Svi"],["slobodni","Slobodni"],["koristeni","Iskorišteni"],["ucenik","Učenici"],["ucitelj","Učitelji"]].map(([k,l])=>(
-                <button key={k} onClick={()=>setFilterKodovi(k)} style={{ flexShrink:0, padding:"5px 12px", borderRadius:99, background:filterKodovi===k?C.plum:C.bgDeep, color:filterKodovi===k?C.card:C.inkMid, border:`1.5px solid ${filterKodovi===k?C.plum:C.cardBorder}`, fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:12, cursor:"pointer" }}>{l}</button>
+                <button key={k} onClick={()=>setFilterKodovi(k)} style={{ flexShrink:0, padding:"5px 12px", borderRadius:6, background:filterKodovi===k?C.plum:C.bgDeep, color:filterKodovi===k?C.card:C.inkMid, border:`1px solid ${filterKodovi===k?C.plum:C.cardBorder}`, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:12, cursor:"pointer" }}>{l}</button>
               ))}
             </div>
             <div style={{ color:C.inkLight, fontSize:12, marginBottom:10 }}>{prikazaniKodovi.length} kod(ova)</div>
             {prikazaniKodovi.map(k=>(
-              <div key={k.id} style={{ background:C.card, border:`1.5px solid ${k.koristen?C.cardBorder:C.green}33`, borderRadius:12, padding:"10px 12px", marginBottom:6, display:"flex", gap:8, alignItems:"center" }}>
+              <div key={k.id} style={{ background:C.card, border:`1px solid ${k.koristen?C.cardBorder:C.green}33`, borderRadius:10, padding:"10px 12px", marginBottom:6, display:"flex", gap:8, alignItems:"center" }}>
                 <div style={{ flex:1, minWidth:0 }}>
                   <div style={{ display:"flex", gap:6, alignItems:"center", marginBottom:3 }}>
-                    <span style={{ fontFamily:"monospace", fontWeight:900, fontSize:13, color:k.koristen?C.inkMid:C.ink }}>{k.kod}</span>
-                    <span title={k.koristen ? "Kod je iskorišten" : "Kod još nitko nije iskoristio"} style={{ background: k.koristen && k.koristenGodina===tekucaGodina ? C.bgDeep : k.koristen ? C.amberLight : C.greenLight, color: k.koristen && k.koristenGodina===tekucaGodina ? C.inkLight : k.koristen ? C.amber : C.green, fontSize:10, fontWeight:700, borderRadius:6, padding:"1px 7px" }}>{k.koristen && k.koristenGodina===tekucaGodina ? `Korišten ${tekucaGodina}` : k.koristen ? `Prošla god.` : "Slobodan"}</span>
+                    <span style={{ fontFamily:"monospace", fontWeight:700, fontSize:13, color:k.koristen?C.inkMid:C.ink }}>{k.kod}</span>
+                    <span title={k.koristen ? "Kod je iskorišten" : "Kod još nitko nije iskoristio"} style={{ background: k.koristen && k.koristenGodina===tekucaGodina ? C.bgDeep : k.koristen ? C.amberLight : C.greenLight, color: k.koristen && k.koristenGodina===tekucaGodina ? C.inkLight : k.koristen ? C.amber : C.green, fontSize:10, fontWeight:600, borderRadius:6, padding:"1px 7px" }}>{k.koristen && k.koristenGodina===tekucaGodina ? `Korišten ${tekucaGodina}` : k.koristen ? `Prošla god.` : "Slobodan"}</span>
                   </div>
                   <div style={{ fontSize:11, color:C.inkLight }}>
                     {k.uloga==="ucenik"?"🧑‍🎓":"👩‍🏫"} {k.uloga==="ucenik"?`${k.razred} razred`:"Učitelj"}{k.lozinka ? <> · Lozinka: <span style={{ fontFamily:"monospace", color:C.inkMid }}>{k.lozinka}</span></> : null}{k.ime ? ` · ${k.ime} ${k.prezime ?? ""}` : ""}
                   </div>
                   <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginTop:2 }}>
                     {k.identifikator && (
-                      <span style={{ fontSize:11, color:C.plum, fontWeight:700 }}>🏷 {k.identifikator}</span>
+                      <span style={{ fontSize:11, color:C.plum, fontWeight:600 }}>🏷 {k.identifikator}</span>
                     )}
                     {k.skola && !jeApiKorisnik && (
-                      <span style={{ fontSize:10, color:C.inkLight, fontWeight:700 }}>🏫 {k.skola}</span>
+                      <span style={{ fontSize:10, color:C.inkLight, fontWeight:600 }}>🏫 {k.skola}</span>
                     )}
                   </div>
                 </div>
                 <div style={{ display:"flex", gap:5 }}>
-                  <button onClick={()=>kopirajKod(k)} title={kopiran===k.id?"Kopirano!":"Kopiraj kod"} aria-label="Kopiraj kod" style={{ background:kopiran===k.id?C.greenLight:C.bgDeep, border:"none", borderRadius:8, padding:"5px 9px", fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:11, cursor:"pointer", color:kopiran===k.id?C.green:C.inkMid }}>{kopiran===k.id?"✅":"📋"}</button>
+                  <button onClick={()=>kopirajKod(k)} title={kopiran===k.id?"Kopirano!":"Kopiraj kod"} aria-label="Kopiraj kod" style={{ background:kopiran===k.id?C.greenLight:C.bgDeep, border:"none", borderRadius:8, padding:"5px 9px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:11, cursor:"pointer", color:kopiran===k.id?C.green:C.inkMid }}>{kopiran===k.id?"✅":"📋"}</button>
                   {k.koristen && k.koristenGodina === tekucaGodina && <span title={k.ime ? `Kod je iskorišten — prijavio/la se: ${k.ime} ${k.prezime ?? ""}` : "Kod je iskorišten"} aria-label="Kod je iskorišten" style={{ background:C.greenLight, borderRadius:8, padding:"5px 9px", fontSize:11, cursor:"help" }}>✅</span>}
-                  {(!k.koristen || k.koristenGodina !== tekucaGodina) && <button onClick={()=>obrisiKod(k.id)} title="Obriši" aria-label="Obriši kod" style={{ background:C.roseLight, border:"none", borderRadius:8, padding:"5px 9px", fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:11, cursor:"pointer", color:C.rose }}>🗑</button>}
+                  {(!k.koristen || k.koristenGodina !== tekucaGodina) && <button onClick={()=>obrisiKod(k.id)} title="Obriši" aria-label="Obriši kod" style={{ background:C.roseLight, border:"none", borderRadius:8, padding:"5px 9px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:11, cursor:"pointer", color:C.rose }}>🗑</button>}
                 </div>
               </div>
             ))}
@@ -2942,24 +2942,24 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
         {/* ── GENERATOR KODOVA ── */}
         {tab==="generator" && (
           <>
-            <div style={{ background:C.amberLight, border:`1.5px solid ${C.amber}44`, borderRadius:12, padding:14, marginBottom:20 }}>
-              <div style={{ fontWeight:900, color:C.amber, marginBottom:4 }}>⚡ Generator pristupnih kodova</div>
+            <div style={{ background:C.amberLight, border:`1px solid ${C.amber}44`, borderRadius:10, padding:14, marginBottom:20 }}>
+              <div style={{ fontWeight:700, color:C.amber, marginBottom:4 }}>⚡ Generator pristupnih kodova</div>
               <div style={{ fontSize:13, color:C.inkMid }}>Generiraj kodove za učenike ili učitelje. Svaki korisnik dobiva kod i lozinku za prvu prijavu. Vezani su isključivo uz ovu školu.</div>
             </div>
 
-            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase" }}>Uloga</p>
+            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase" }}>Uloga</p>
             <div style={{ display:"flex", gap:8, marginBottom:16 }}>
               {["ucenik","ucitelj"].map(u=>(
-                <button key={u} onClick={()=>setGenUloga(u)} style={{ flex:1, padding:"12px 0", borderRadius:12, border:`2px solid ${genUloga===u?C.plum:C.cardBorder}`, background:genUloga===u?C.plumLight:C.bg, color:genUloga===u?C.plum:C.inkMid, fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:14, cursor:"pointer" }}>{u==="ucenik"?"🧑‍🎓 Učenici":"👩‍🏫 Učitelji"}</button>
+                <button key={u} onClick={()=>setGenUloga(u)} style={{ flex:1, padding:"12px 0", borderRadius:10, border:`2px solid ${genUloga===u?C.plum:C.cardBorder}`, background:genUloga===u?C.plumLight:C.bg, color:genUloga===u?C.plum:C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, cursor:"pointer" }}>{u==="ucenik"?"🧑‍🎓 Učenici":"👩‍🏫 Učitelji"}</button>
               ))}
             </div>
 
             {genUloga === "ucenik" && (
               <>
-                <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase" }}>Razred</p>
+                <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase" }}>Razred</p>
                 <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginBottom:16 }}>
                   {RAZREDI.map(r=>(
-                    <button key={r} onClick={()=>setGenRazred(r)} style={{ padding:"7px 14px", borderRadius:10, border:`2px solid ${genRazred===r?C.teal:C.cardBorder}`, background:genRazred===r?C.tealLight:C.bg, color:genRazred===r?C.teal:C.inkMid, fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:13, cursor:"pointer" }}>{r}</button>
+                    <button key={r} onClick={()=>setGenRazred(r)} style={{ padding:"7px 14px", borderRadius:10, border:`2px solid ${genRazred===r?C.teal:C.cardBorder}`, background:genRazred===r?C.tealLight:C.bg, color:genRazred===r?C.teal:C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:13, cursor:"pointer" }}>{r}</button>
                   ))}
                 </div>
               </>
@@ -2967,14 +2967,14 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
 
             <FInp label="Identifikator (nije obavezan)" value={genIdentifikator} onChange={e=>setGenIdentifikator(e.target.value)} placeholder="npr. Ana K., 5.b razred..." />
 
-            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase" }}>Broj kodova</p>
+            <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase" }}>Broj kodova</p>
             <div style={{ display:"flex", gap:8, marginBottom:20 }}>
               {[5,10,20,30].map(n=>(
-                <button key={n} onClick={()=>setGenBroj(n)} style={{ flex:1, padding:"10px 0", borderRadius:10, border:`2px solid ${genBroj===n?C.blue:C.cardBorder}`, background:genBroj===n?C.blueLight:C.bg, color:genBroj===n?C.blue:C.inkMid, fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:15, cursor:"pointer" }}>{n}</button>
+                <button key={n} onClick={()=>setGenBroj(n)} style={{ flex:1, padding:"10px 0", borderRadius:10, border:`2px solid ${genBroj===n?C.blue:C.cardBorder}`, background:genBroj===n?C.blueLight:C.bg, color:genBroj===n?C.blue:C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:15, cursor:"pointer" }}>{n}</button>
               ))}
             </div>
 
-            <div style={{ background:C.bgDeep, borderRadius:12, padding:14, marginBottom:16 }}>
+            <div style={{ background:C.bgDeep, borderRadius:10, padding:14, marginBottom:16 }}>
               <div style={{ fontSize:13, color:C.inkMid }}>
                 Generirat će se <strong style={{ color:C.ink }}>{genBroj} novih kodova</strong> za <strong style={{ color:C.ink }}>{genUloga==="ucenik"?`učenike ${genRazred} razreda`:"učitelje"}</strong>.
                 {genIdentifikator.trim() && <> Identifikator: <strong style={{ color:C.plum }}>{genIdentifikator.trim()}</strong>.</>}
@@ -2983,7 +2983,7 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
 
             <Btn label={`⚡ Generiraj ${genBroj} kodova`} color={C.plum} full onClick={generirajKodove} />
             <div style={{ marginTop:10, textAlign:"center" }}>
-              <button onClick={()=>setTab("kodovi")} style={{ background:"none", border:"none", color:C.teal, fontFamily:"'Nunito', sans-serif", fontWeight:700, fontSize:13, cursor:"pointer" }}>→ Pogledaj sve kodove</button>
+              <button onClick={()=>setTab("kodovi")} style={{ background:"none", border:"none", color:C.teal, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:13, cursor:"pointer" }}>→ Pogledaj sve kodove</button>
             </div>
           </>
         )}
@@ -3076,10 +3076,10 @@ function EkranRegistracijaSkole({ setSkola, onUspjeh, onNatrag }) {
   };
 
   if (gotovo) return (
-    <div style={{ minHeight:"100vh", background:`linear-gradient(135deg, #1a8a72, #0e6b58)`, display:"flex", alignItems:"center", justifyContent:"center", padding:24, textAlign:"center" }}>
+    <div style={{ minHeight:"100vh", background:`#1a8a72`, display:"flex", alignItems:"center", justifyContent:"center", padding:24, textAlign:"center" }}>
       <div style={{ maxWidth:360 }}>
         <div style={{ fontSize:80, marginBottom:16 }}>🏫</div>
-        <h2 style={{ fontFamily:"'Nunito',sans-serif", fontWeight:900, color:"#fff", margin:"0 0 10px", fontSize:26 }}>PeerUp aktiviran!</h2>
+        <h2 style={{ fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, color:"#fff", margin:"0 0 10px", fontSize:26 }}>PeerUp aktiviran!</h2>
         <p style={{ color:"rgba(255,255,255,0.85)", fontSize:15, margin:"0 0 20px" }}>Dobrodošli, <strong>{ime} {prezime}</strong>!</p>
         <p style={{ color:"rgba(255,255,255,0.7)", fontSize:13 }}>Ulaz u aplikaciju...</p>
       </div>
@@ -3087,26 +3087,26 @@ function EkranRegistracijaSkole({ setSkola, onUspjeh, onNatrag }) {
   );
 
   const BtnToggle = ({ val, label }) => (
-    <button onClick={()=>setUlogaPrikaz(val)} style={{ flex:1, padding:"10px 8px", borderRadius:10, border:`2px solid ${ulogaPrikaz===val?C.teal:C.cardBorder}`, background:ulogaPrikaz===val?C.tealLight:"#fff", color:ulogaPrikaz===val?C.teal:C.inkMid, fontFamily:"'Nunito',sans-serif", fontWeight:800, fontSize:13, cursor:"pointer", transition:"all 0.15s" }}>{label}</button>
+    <button onClick={()=>setUlogaPrikaz(val)} style={{ flex:1, padding:"10px 8px", borderRadius:10, border:`2px solid ${ulogaPrikaz===val?C.teal:C.cardBorder}`, background:ulogaPrikaz===val?C.tealLight:"#fff", color:ulogaPrikaz===val?C.teal:C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:13, cursor:"pointer", transition:"all 0.15s" }}>{label}</button>
   );
 
   return (
     <div style={{ minHeight:"100vh", background:C.bg, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:24 }}>
       <div style={{ width:"100%", maxWidth:420 }}>
-        <button onClick={korak===1 ? onNatrag : ()=>{ setKorak(1); setGreska(""); }} style={{ background:"none", border:"none", color:C.teal, fontFamily:"'Nunito',sans-serif", fontWeight:800, fontSize:14, cursor:"pointer", padding:0, marginBottom:20 }}>← Natrag</button>
+        <button onClick={korak===1 ? onNatrag : ()=>{ setKorak(1); setGreska(""); }} style={{ background:"none", border:"none", color:C.teal, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, cursor:"pointer", padding:0, marginBottom:20 }}>← Natrag</button>
 
         <div style={{ textAlign:"center", marginBottom:16 }}>
           <div style={{ fontSize:44 }}>🏫</div>
-          <h2 style={{ margin:"8px 0 2px", fontFamily:"'Nunito',sans-serif", fontWeight:900, fontSize:24, color:C.ink }}>Registracija škole</h2>
+          <h2 style={{ margin:"8px 0 2px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:24, color:C.ink }}>Registracija škole</h2>
           <p style={{ margin:0, color:C.inkLight, fontSize:12, fontWeight:600 }}>Korak {korak} od 2</p>
         </div>
 
         <div style={{ display:"flex", gap:6, marginBottom:20 }}>
-          {[1,2].map(k=><div key={k} style={{ flex:1, height:4, borderRadius:99, background:k<=korak?C.teal:C.cardBorder, transition:"background 0.3s" }} />)}
+          {[1,2].map(k=><div key={k} style={{ flex:1, height:4, borderRadius:6, background:k<=korak?C.teal:C.cardBorder, transition:"background 0.3s" }} />)}
         </div>
 
-        <div style={{ background:C.amberLight, border:`1.5px solid ${C.amber}66`, borderRadius:12, padding:"12px 14px", marginBottom:16 }}>
-          <p style={{ margin:0, fontSize:13, color:C.ink, fontWeight:700, lineHeight:1.5 }}>📧 Registracija je moguća samo sa službenom <strong>@skole.hr</strong> email adresom (CARNET).</p>
+        <div style={{ background:C.amberLight, border:`1px solid ${C.amber}66`, borderRadius:10, padding:"12px 14px", marginBottom:16 }}>
+          <p style={{ margin:0, fontSize:13, color:C.ink, fontWeight:600, lineHeight:1.5 }}>📧 Registracija je moguća samo sa službenom <strong>@skole.hr</strong> email adresom (CARNET).</p>
         </div>
 
         {/* ── KORAK 1: podaci o školi ── */}
@@ -3116,7 +3116,7 @@ function EkranRegistracijaSkole({ setSkola, onUspjeh, onNatrag }) {
             <FInp label="Mjesto (grad)" value={mjesto} onChange={e=>setMjesto(e.target.value)} placeholder="npr. Rijeka" icon="📍" />
             <FInp label="Šifra škole" value={sifraSkole} onChange={e=>setSifraSkole(formatSifraSkole(e.target.value))} placeholder="npr. 01-001-001" icon="🔢" maxLength={10} />
             <FInp label="OIB škole" value={oib} onChange={e=>setOib(e.target.value.replace(/\D/g,""))} placeholder="11 znamenki" icon="🪪" maxLength={11} />
-            {greska && <p style={{ color:C.red, fontSize:13, fontWeight:700, marginBottom:10 }}>⚠ {greska}</p>}
+            {greska && <p style={{ color:C.red, fontSize:13, fontWeight:600, marginBottom:10 }}>⚠ {greska}</p>}
             <Btn label="Nastavi →" color={C.teal} full disabled={!nazivSkole||!mjesto||!sifraSkole||!oib} onClick={nastavi} />
           </Card>
         )}
@@ -3124,11 +3124,11 @@ function EkranRegistracijaSkole({ setSkola, onUspjeh, onNatrag }) {
         {/* ── KORAK 2: podaci o administratoru ── */}
         {korak===2 && (
           <Card>
-            <div style={{ background:C.tealLight, border:`1.5px solid ${C.teal}44`, borderRadius:10, padding:"10px 12px", marginBottom:16 }}>
-              <p style={{ margin:0, fontSize:12, color:C.teal, fontWeight:800 }}>🏫 {nazivSkole}, {mjesto} · Šifra: {sifraSkole}</p>
+            <div style={{ background:C.tealLight, border:`1px solid ${C.teal}44`, borderRadius:10, padding:"10px 12px", marginBottom:16 }}>
+              <p style={{ margin:0, fontSize:12, color:C.teal, fontWeight:600 }}>🏫 {nazivSkole}, {mjesto} · Šifra: {sifraSkole}</p>
             </div>
 
-            <p style={{ margin:"0 0 10px", fontSize:11, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1.2 }}>Uloga</p>
+            <p style={{ margin:"0 0 10px", fontSize:11, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1.2 }}>Uloga</p>
             <div style={{ display:"flex", gap:10, marginBottom:14 }}>
               <BtnToggle val="admin" label="🛡️ Admin" />
               <BtnToggle val="ravnatelj" label="🏛️ Ravnatelj/ica" />
@@ -3142,7 +3142,7 @@ function EkranRegistracijaSkole({ setSkola, onUspjeh, onNatrag }) {
             <FInp label="Lozinka" type="password" value={loz} onChange={e=>setLoz(e.target.value)} placeholder="Min. 8 znakova" icon="🔒" />
             <FInp label="Potvrda lozinke" type="password" value={loz2} onChange={e=>setLoz2(e.target.value)} placeholder="Ponovi lozinku" icon="🔒" error={loz2&&loz!==loz2?"Lozinke se ne podudaraju":""} />
 
-            {greska && <p style={{ color:C.red, fontSize:13, fontWeight:700, marginBottom:10 }}>⚠ {greska}</p>}
+            {greska && <p style={{ color:C.red, fontSize:13, fontWeight:600, marginBottom:10 }}>⚠ {greska}</p>}
             <Btn label={ucitavam ? "Registriram..." : "Registriraj →"} color={C.teal} full disabled={!ime||!prezime||!adminEmail||!loz||!loz2||ucitavam} onClick={registriraj} />
           </Card>
         )}
@@ -3155,7 +3155,7 @@ function PrijavaSustav({ clanovi, onPrijava, skola, setSkola }) {
   const [ekran, setEkran] = useState("dobrodoslica");
 
   return (
-    <div style={{ minHeight:"100vh", background:C.bg, fontFamily:"'Nunito', sans-serif" }}>
+    <div style={{ minHeight:"100vh", background:C.bg, fontFamily:"'Inter', system-ui, sans-serif" }}>
       {ekran==="dobrodoslica"     && <EkranDobrodoslica onLogin={()=>setEkran("prijava")} onRegister={()=>setEkran("registracija")} onDemo={()=>setEkran("demo")} onRegistracijaSkole={()=>setEkran("registracijaskole")} />}
       {ekran==="prijava"          && <EkranPrijava onUspjeh={onPrijava} onNatrag={()=>setEkran("dobrodoslica")} />}
       {ekran==="registracija"     && <EkranRegistracija onUspjeh={onPrijava} onNatrag={()=>setEkran("dobrodoslica")} />}
@@ -3253,12 +3253,12 @@ function EkranDobrodoslica({ onLogin, onRegister, onDemo, onRegistracijaSkole })
         {/* Logo */}
         <div style={{ display:"flex", alignItems:"center", gap:9 }}>
           <img src="/favicon.svg" alt="" width={30} height={30} style={{ borderRadius:7 }} />
-          <span style={{ fontWeight:700, fontSize:19, color:C.ink, letterSpacing:-0.6 }}>Peer<span style={{ color:C.teal }}>Up</span></span>
+          <span style={{ fontWeight:600, fontSize:19, color:C.ink, letterSpacing:-0.6 }}>Peer<span style={{ color:C.teal }}>Up</span></span>
         </div>
 
         {/* Glavna poruka */}
         <div style={{ marginTop:"min(9vh, 64px)" }}>
-          <h1 style={{ margin:0, fontWeight:700, fontSize:"clamp(34px, 9.5vw, 44px)", lineHeight:1.05, color:C.ink, letterSpacing:-1.8 }}>
+          <h1 style={{ margin:0, fontWeight:600, fontSize:"clamp(34px, 9.5vw, 44px)", lineHeight:1.05, color:C.ink, letterSpacing:-1.8 }}>
             Učimo jedni<br/>od <span style={{ color:C.teal, borderBottom:`4px solid ${ZLATNA}` }}>drugih</span>
           </h1>
           <p style={{ margin:"18px 0 0", color:C.inkMid, fontSize:16, lineHeight:1.5, fontWeight:400, maxWidth:360, letterSpacing:-0.1 }}>
@@ -3352,17 +3352,17 @@ function EkranPrijava({ onUspjeh, onNatrag }) {
   return (
     <div style={{ minHeight:"100vh", background:C.bg, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:24 }}>
       <div style={{ width:"100%", maxWidth:400 }}>
-        <button onClick={prviLogin ? ()=>{ setPrviLogin(false); setGreska(""); } : onNatrag} style={{ background:"none", border:"none", color:C.teal, fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:14, cursor:"pointer", padding:0, marginBottom:24 }}>← Natrag</button>
+        <button onClick={prviLogin ? ()=>{ setPrviLogin(false); setGreska(""); } : onNatrag} style={{ background:"none", border:"none", color:C.teal, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, cursor:"pointer", padding:0, marginBottom:24 }}>← Natrag</button>
         <div style={{ textAlign:"center", marginBottom:20 }}>
           <div style={{ fontSize:48 }}>{prviLogin ? "✏️" : "🔑"}</div>
-          <h2 style={{ margin:"8px 0 4px", fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:26, color:C.ink }}>{prviLogin ? "Postavi profil" : "Prijava"}</h2>
-          {prviLogin && skolaNaziv && <p style={{ margin:0, fontSize:12, color:C.plum, fontWeight:700 }}>🏫 {skolaNaziv}</p>}
+          <h2 style={{ margin:"8px 0 4px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:26, color:C.ink }}>{prviLogin ? "Postavi profil" : "Prijava"}</h2>
+          {prviLogin && skolaNaziv && <p style={{ margin:0, fontSize:12, color:C.plum, fontWeight:600 }}>🏫 {skolaNaziv}</p>}
         </div>
 
         {!prviLogin && (
           <div style={{ display:"flex", gap:6, marginBottom:16 }}>
             {[["kod","🪪 S kodom"],["admin","👨‍💼 Administrator"]].map(([k,l])=>(
-              <button key={k} onClick={()=>{setTab(k);setGreska("");}} style={{ flex:1, padding:"9px 8px", borderRadius:12, border:`2px solid ${tab===k?C.teal:C.cardBorder}`, background:tab===k?C.tealLight:C.bg, color:tab===k?C.teal:C.inkMid, fontFamily:"'Nunito',sans-serif", fontWeight:800, fontSize:12, cursor:"pointer" }}>{l}</button>
+              <button key={k} onClick={()=>{setTab(k);setGreska("");}} style={{ flex:1, padding:"9px 8px", borderRadius:10, border:`2px solid ${tab===k?C.teal:C.cardBorder}`, background:tab===k?C.tealLight:C.bg, color:tab===k?C.teal:C.inkMid, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:12, cursor:"pointer" }}>{l}</button>
             ))}
           </div>
         )}
@@ -3373,7 +3373,7 @@ function EkranPrijava({ onUspjeh, onNatrag }) {
             <>
               <FInp label="Pristupni kod" value={kod} onChange={e=>setKod(e.target.value)} placeholder="npr. UCE-7-K7M2QX" icon="🪪" onKeyDown={e=>e.key==="Enter"&&kod&&prijavaKodom()} />
               <p style={{ margin:"0 0 14px", fontSize:12, color:C.inkLight }}>Kod dobivaš od administratora škole. Upiši ga i prijavi se.</p>
-              {greska && <div style={{ background:C.redLight, border:`1.5px solid ${C.red}44`, borderRadius:10, padding:"10px 12px", marginBottom:14 }}><p style={{ margin:0, color:C.red, fontSize:13, fontWeight:700 }}>⚠ {greska}</p></div>}
+              {greska && <div style={{ background:C.redLight, border:`1px solid ${C.red}44`, borderRadius:10, padding:"10px 12px", marginBottom:14 }}><p style={{ margin:0, color:C.red, fontSize:13, fontWeight:600 }}>⚠ {greska}</p></div>}
               <Btn label={ucitavam ? "Provjeravam..." : "Prijavi se →"} color={C.teal} full disabled={!kod||ucitavam} onClick={prijavaKodom} />
             </>
           )}
@@ -3381,14 +3381,14 @@ function EkranPrijava({ onUspjeh, onNatrag }) {
           {/* ── S kodom: prvi login — unos imena i prezimena (korak 2) ── */}
           {tab==="kod" && prviLogin && (
             <>
-              <div style={{ background:C.tealLight, border:`1.5px solid ${C.teal}44`, borderRadius:10, padding:"10px 12px", marginBottom:14 }}>
-                <p style={{ margin:0, fontSize:12, color:C.teal, fontWeight:800 }}>✅ Kod je valjan! Dobrodošao/la prvi put — upiši ime i prezime.</p>
+              <div style={{ background:C.tealLight, border:`1px solid ${C.teal}44`, borderRadius:10, padding:"10px 12px", marginBottom:14 }}>
+                <p style={{ margin:0, fontSize:12, color:C.teal, fontWeight:600 }}>✅ Kod je valjan! Dobrodošao/la prvi put — upiši ime i prezime.</p>
               </div>
               <div style={{ display:"flex", gap:10 }}>
                 <div style={{ flex:1 }}><FInp label="Ime" value={ime} onChange={e=>setIme(e.target.value)} placeholder="Ime" onKeyDown={e=>e.key==="Enter"&&ime&&prezime&&postaviProfil()} /></div>
                 <div style={{ flex:1 }}><FInp label="Prezime" value={prezime} onChange={e=>setPrezime(e.target.value)} placeholder="Prezime" onKeyDown={e=>e.key==="Enter"&&ime&&prezime&&postaviProfil()} /></div>
               </div>
-              {greska && <div style={{ background:C.redLight, border:`1.5px solid ${C.red}44`, borderRadius:10, padding:"10px 12px", marginBottom:14 }}><p style={{ margin:0, color:C.red, fontSize:13, fontWeight:700 }}>⚠ {greska}</p></div>}
+              {greska && <div style={{ background:C.redLight, border:`1px solid ${C.red}44`, borderRadius:10, padding:"10px 12px", marginBottom:14 }}><p style={{ margin:0, color:C.red, fontSize:13, fontWeight:600 }}>⚠ {greska}</p></div>}
               <Btn label={ucitavam ? "Postavljam profil..." : "Postavi profil →"} color={C.teal} full disabled={!ime||!prezime||ucitavam} onClick={postaviProfil} />
             </>
           )}
@@ -3397,10 +3397,10 @@ function EkranPrijava({ onUspjeh, onNatrag }) {
             <>
               <FInp label="Email administratora" value={email} onChange={e=>setEmail(e.target.value)} placeholder="ime.prezime@skole.hr" icon="📧" onKeyDown={e=>e.key==="Enter"&&loz&&prijavaAdmina()} />
               <FInp label="Lozinka" type="password" value={loz} onChange={e=>setLoz(e.target.value)} placeholder="Vaša lozinka" icon="🔒" onKeyDown={e=>e.key==="Enter"&&email&&prijavaAdmina()} />
-              {greska && <div style={{ background:C.redLight, border:`1.5px solid ${C.red}44`, borderRadius:10, padding:"10px 12px", marginBottom:14 }}><p style={{ margin:0, color:C.red, fontSize:13, fontWeight:700 }}>⚠ {greska}</p></div>}
+              {greska && <div style={{ background:C.redLight, border:`1px solid ${C.red}44`, borderRadius:10, padding:"10px 12px", marginBottom:14 }}><p style={{ margin:0, color:C.red, fontSize:13, fontWeight:600 }}>⚠ {greska}</p></div>}
               <Btn label={ucitavam ? "Prijavljujem..." : "Prijavi se →"} color={C.plum} full disabled={!email||!loz||ucitavam} onClick={prijavaAdmina} />
               <div style={{ textAlign:"center", marginTop:12 }}>
-                <button onClick={()=>setTab("zaboravljena")} style={{ background:"none", border:"none", color:C.teal, fontFamily:"'Nunito',sans-serif", fontWeight:700, fontSize:13, cursor:"pointer", textDecoration:"underline" }}>
+                <button onClick={()=>setTab("zaboravljena")} style={{ background:"none", border:"none", color:C.teal, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:13, cursor:"pointer", textDecoration:"underline" }}>
                   Zaboravili ste lozinku?
                 </button>
               </div>
@@ -3450,7 +3450,7 @@ function EkranRegistracija({ onUspjeh, onNatrag }) {
     <div style={{ minHeight:"100vh", background:C.bg, display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
       <div style={{ textAlign:"center" }}>
         <div style={{ fontSize:72 }}>🎉</div>
-        <h2 style={{ fontFamily:"'Nunito', sans-serif", fontWeight:900, color:C.teal, margin:"12px 0 8px" }}>Dobrodošao/la, {ime}!</h2>
+        <h2 style={{ fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, color:C.teal, margin:"12px 0 8px" }}>Dobrodošao/la, {ime}!</h2>
         <p style={{ color:C.inkMid }}>Profil je postavljen. Prijavljujem te...</p>
       </div>
     </div>
@@ -3459,36 +3459,36 @@ function EkranRegistracija({ onUspjeh, onNatrag }) {
   return (
     <div style={{ minHeight:"100vh", background:C.bg, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:24 }}>
       <div style={{ width:"100%", maxWidth:400 }}>
-        <button onClick={korak===1?onNatrag:()=>setKorak(1)} style={{ background:"none", border:"none", color:C.teal, fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:14, cursor:"pointer", padding:0, marginBottom:24 }}>← Natrag</button>
+        <button onClick={korak===1?onNatrag:()=>setKorak(1)} style={{ background:"none", border:"none", color:C.teal, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, cursor:"pointer", padding:0, marginBottom:24 }}>← Natrag</button>
         <div style={{ textAlign:"center", marginBottom:20 }}>
           <div style={{ fontSize:48 }}>{korak===1?"✏️":"📋"}</div>
-          <h2 style={{ margin:"8px 0 4px", fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:26, color:C.ink }}>Registracija korisnika</h2>
-          {korak===2 && skolaNaziv && <p style={{ margin:0, fontSize:12, color:C.plum, fontWeight:700 }}>🏫 {skolaNaziv}</p>}
+          <h2 style={{ margin:"8px 0 4px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:26, color:C.ink }}>Registracija korisnika</h2>
+          {korak===2 && skolaNaziv && <p style={{ margin:0, fontSize:12, color:C.plum, fontWeight:600 }}>🏫 {skolaNaziv}</p>}
         </div>
         <div style={{ display:"flex", gap:6, marginBottom:20 }}>
-          {[1,2].map(k=><div key={k} style={{ flex:1, height:4, borderRadius:99, background:k<=korak?C.teal:C.cardBorder, transition:"background 0.3s" }} />)}
+          {[1,2].map(k=><div key={k} style={{ flex:1, height:4, borderRadius:6, background:k<=korak?C.teal:C.cardBorder, transition:"background 0.3s" }} />)}
         </div>
         <Card>
           {korak===1 && (
             <>
               <FInp label="Pristupni kod" value={kod} onChange={e=>setKod(e.target.value)} placeholder="npr. UCE-5-K7M2QX" icon="🪪" onKeyDown={e=>e.key==="Enter"&&kod&&provjeriKod()} />
-              <div style={{ background:C.amberLight, border:`1.5px solid ${C.amber}44`, borderRadius:10, padding:"10px 12px", marginBottom:14 }}>
-                <p style={{ margin:0, fontSize:12, color:C.amber, fontWeight:700 }}>💡 Kod dobivaš od administratora škole. Svaki kod se koristi samo jednom za postavljanje profila.</p>
+              <div style={{ background:C.amberLight, border:`1px solid ${C.amber}44`, borderRadius:10, padding:"10px 12px", marginBottom:14 }}>
+                <p style={{ margin:0, fontSize:12, color:C.amber, fontWeight:600 }}>💡 Kod dobivaš od administratora škole. Svaki kod se koristi samo jednom za postavljanje profila.</p>
               </div>
-              {greska && <p style={{ color:C.red, fontSize:13, fontWeight:700, marginBottom:10 }}>⚠ {greska}</p>}
+              {greska && <p style={{ color:C.red, fontSize:13, fontWeight:600, marginBottom:10 }}>⚠ {greska}</p>}
               <Btn label={ucitavam?"Provjeravam...":"Provjeri kod →"} color={C.teal} full disabled={!kod||ucitavam} onClick={provjeriKod} />
             </>
           )}
           {korak===2 && (
             <>
-              <div style={{ background:C.tealLight, border:`1.5px solid ${C.teal}44`, borderRadius:10, padding:"10px 12px", marginBottom:14 }}>
-                <p style={{ margin:0, fontSize:12, color:C.teal, fontWeight:800 }}>✅ Kod je valjan — upiši svoje ime i prezime za postavljanje profila.</p>
+              <div style={{ background:C.tealLight, border:`1px solid ${C.teal}44`, borderRadius:10, padding:"10px 12px", marginBottom:14 }}>
+                <p style={{ margin:0, fontSize:12, color:C.teal, fontWeight:600 }}>✅ Kod je valjan — upiši svoje ime i prezime za postavljanje profila.</p>
               </div>
               <div style={{ display:"flex", gap:10 }}>
                 <div style={{ flex:1 }}><FInp label="Ime" value={ime} onChange={e=>setIme(e.target.value)} placeholder="Ime" /></div>
                 <div style={{ flex:1 }}><FInp label="Prezime" value={prezime} onChange={e=>setPrezime(e.target.value)} placeholder="Prezime" /></div>
               </div>
-              {greska && <p style={{ color:C.red, fontSize:13, fontWeight:700, marginBottom:10 }}>⚠ {greska}</p>}
+              {greska && <p style={{ color:C.red, fontSize:13, fontWeight:600, marginBottom:10 }}>⚠ {greska}</p>}
               <Btn label={ucitavam?"Postavljam profil...":"Postavi profil →"} color={C.teal} full disabled={!ime||!prezime||ucitavam} onClick={registriraj} />
             </>
           )}
@@ -3502,17 +3502,17 @@ function EkranDemo({ clanovi, onUspjeh, onNatrag }) {
   return (
     <div style={{ minHeight:"100vh", background:C.bg, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:24 }}>
       <div style={{ width:"100%", maxWidth:400 }}>
-        <button onClick={onNatrag} style={{ background:"none", border:"none", color:C.teal, fontFamily:"'Nunito', sans-serif", fontWeight:800, fontSize:14, cursor:"pointer", padding:0, marginBottom:24 }}>← Natrag</button>
+        <button onClick={onNatrag} style={{ background:"none", border:"none", color:C.teal, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, cursor:"pointer", padding:0, marginBottom:24 }}>← Natrag</button>
         <div style={{ textAlign:"center", marginBottom:24 }}>
           <div style={{ fontSize:48 }}>🎭</div>
-          <h2 style={{ margin:"8px 0 4px", fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:26, color:C.ink }}>Demo prikaz</h2>
+          <h2 style={{ margin:"8px 0 4px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:26, color:C.ink }}>Demo prikaz</h2>
           <p style={{ margin:0, color:C.inkLight, fontSize:13 }}>Isprobaj aplikaciju bez registracije</p>
         </div>
         <Card>
           <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
             {[{id:5,label:"🧑‍🎓 Učenik – Luka Marić",sub:"7. razred · 142 boda"},{id:2,label:"👩‍🏫 Učiteljica – Ivana Kovač",sub:"Matematika · Fizika"},{id:1,label:"👨‍💼 Administrator – Marko Horvat",sub:"Upravljačka ploča"}].map(d=>(
-              <button key={d.id} onClick={()=>{ const u=INIT_CLANOVI.find(c=>c.id===d.id)||clanovi.find(c=>c.id===d.id); if(u) onUspjeh({...u, sessionToken:"demo", sessionYear:getSchoolYear()}); }} style={{ width:"100%", padding:"13px 16px", borderRadius:12, border:`1.5px solid ${C.cardBorder}`, background:C.bg, fontFamily:"'Nunito', sans-serif", cursor:"pointer", textAlign:"left" }}>
-                <div style={{ fontWeight:800, color:C.ink, fontSize:14 }}>{d.label}</div>
+              <button key={d.id} onClick={()=>{ const u=INIT_CLANOVI.find(c=>c.id===d.id)||clanovi.find(c=>c.id===d.id); if(u) onUspjeh({...u, sessionToken:"demo", sessionYear:getSchoolYear()}); }} style={{ width:"100%", padding:"13px 16px", borderRadius:10, border:`1px solid ${C.cardBorder}`, background:C.bg, fontFamily:"'Inter', system-ui, sans-serif", cursor:"pointer", textAlign:"left" }}>
+                <div style={{ fontWeight:600, color:C.ink, fontSize:14 }}>{d.label}</div>
                 <div style={{ fontWeight:600, color:C.inkLight, fontSize:12, marginTop:2 }}>{d.sub}</div>
               </button>
             ))}
@@ -3525,20 +3525,20 @@ function EkranDemo({ clanovi, onUspjeh, onNatrag }) {
 
 // ---- POSTAVKE MODAL ----
 function PostavkeModal({ postavke, onZmijeni, onClose }) {
-  const btnBase = { fontFamily:"'Nunito',sans-serif", fontWeight:800, cursor:"pointer", borderRadius:12, border:"2px solid", transition:"all .15s" };
+  const btnBase = { fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, cursor:"pointer", borderRadius:10, border:"2px solid", transition:"all .15s" };
   const sel = (active) => active
     ? { ...btnBase, background:C.teal, borderColor:C.teal, color:"#fff" }
     : { ...btnBase, background:C.bg, borderColor:C.cardBorder, color:C.inkMid };
   return (
     <div onClick={onClose} style={{ position:"fixed", inset:0, background:"#00000055", zIndex:600, display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
-      <div onClick={e=>e.stopPropagation()} style={{ background:C.card, borderRadius:"20px 20px 0 0", padding:24, width:"100%", maxWidth:560, boxShadow:"0 -8px 32px #00000022", border:`1.5px solid ${C.cardBorder}` }}>
+      <div onClick={e=>e.stopPropagation()} style={{ background:C.card, borderRadius:"20px 20px 0 0", padding:24, width:"100%", maxWidth:560, boxShadow:"0 -8px 32px #00000022", border:`1px solid ${C.cardBorder}` }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:20 }}>
-          <h3 style={{ margin:0, color:C.ink, fontFamily:"'Nunito',sans-serif", fontWeight:900, fontSize:18 }}>⚙️ Postavke</h3>
+          <h3 style={{ margin:0, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:18 }}>⚙️ Postavke</h3>
           <button onClick={onClose} style={{ background:"none", border:"none", fontSize:22, cursor:"pointer", color:C.inkLight }}>✕</button>
         </div>
 
         {/* Tema */}
-        <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1 }}>Izgled aplikacije</p>
+        <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1 }}>Izgled aplikacije</p>
         <div style={{ display:"flex", gap:10, marginBottom:20 }}>
           {[{id:"svjetlo",ikona:"☀️",label:"Svjetlo"},{id:"tamno",ikona:"🌙",label:"Tamno"}].map(t=>(
             <button key={t.id} onClick={()=>onZmijeni("tema",t.id)} style={{ ...sel(postavke.tema===t.id), flex:1, padding:"12px 0", fontSize:14, display:"flex", flexDirection:"column", alignItems:"center", gap:4 }}>
@@ -3549,7 +3549,7 @@ function PostavkeModal({ postavke, onZmijeni, onClose }) {
         </div>
 
         {/* Tekst */}
-        <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1 }}>Veličina teksta</p>
+        <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1 }}>Veličina teksta</p>
         <div style={{ display:"flex", gap:10, marginBottom:20 }}>
           {[{id:"mali",label:"A",fs:13,desc:"Mali"},{id:"normalni",label:"A",fs:17,desc:"Normalni"},{id:"veliki",label:"A",fs:22,desc:"Veliki"}].map(t=>(
             <button key={t.id} onClick={()=>onZmijeni("tekst",t.id)} style={{ ...sel(postavke.tekst===t.id), flex:1, padding:"10px 0", display:"flex", flexDirection:"column", alignItems:"center", gap:3 }}>
@@ -3560,7 +3560,7 @@ function PostavkeModal({ postavke, onZmijeni, onClose }) {
         </div>
 
         {/* Sirina */}
-        <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:700, textTransform:"uppercase", letterSpacing:1 }}>Širina sučelja</p>
+        <p style={{ margin:"0 0 8px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1 }}>Širina sučelja</p>
         <div style={{ display:"flex", gap:10, marginBottom:8 }}>
           {[{id:"auto",ikona:"📱💻",label:"Auto"},{id:"usko",ikona:"📱",label:"Mobitel"},{id:"siroko",ikona:"💻",label:"Desktop"}].map(s=>(
             <button key={s.id} onClick={()=>onZmijeni("sirina",s.id)} style={{ ...sel(postavke.sirina===s.id), flex:1, padding:"10px 4px", fontSize:12, display:"flex", flexDirection:"column", alignItems:"center", gap:4 }}>
@@ -3733,31 +3733,31 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
   const jeAdmin = korisnik.uloga === "admin" || korisnik.uloga === "ravnatelj";
 
   return (
-    <div style={{ minHeight:"100vh", background:C.bg, fontFamily:"'Nunito', sans-serif", maxWidth:maxSirina, margin:"0 auto", display:"flex", flexDirection:"column", transition:"max-width 0.3s ease" }}>
+    <div style={{ minHeight:"100vh", background:C.bg, fontFamily:"'Inter', system-ui, sans-serif", maxWidth:maxSirina, margin:"0 auto", display:"flex", flexDirection:"column", transition:"max-width 0.3s ease" }}>
       {postavkeModal && <PostavkeModal postavke={postavke} onZmijeni={zmijeniPostavku} onClose={()=>setPostavkeModal(false)} />}
 
       {/* Modal neaktivnosti */}
       {pokaziUpozorenje && (
-        <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.55)", zIndex:99999, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"'Nunito',sans-serif" }}>
-          <div style={{ background:"#fff", borderRadius:20, padding:"32px 28px", maxWidth:340, width:"90%", textAlign:"center", boxShadow:"0 8px 40px rgba(0,0,0,0.25)" }}>
+        <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.55)", zIndex:99999, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"'Inter', system-ui, sans-serif" }}>
+          <div style={{ background:"#fff", borderRadius:10, padding:"32px 28px", maxWidth:340, width:"90%", textAlign:"center", boxShadow:"0 8px 40px rgba(0,0,0,0.25)" }}>
             <div style={{ fontSize:52, marginBottom:8 }}>⏱️</div>
-            <h3 style={{ margin:"0 0 6px", fontWeight:900, fontSize:20, color:"#1a1a2e" }}>Još ste tu?</h3>
+            <h3 style={{ margin:"0 0 6px", fontWeight:700, fontSize:20, color:"#1a1a2e" }}>Još ste tu?</h3>
             <p style={{ margin:"0 0 6px", color:"#666", fontSize:14, lineHeight:1.5 }}>
               Niste bili aktivni duže vrijeme.<br/>
               Automatska odjava za:
             </p>
-            <div style={{ fontSize:42, fontWeight:900, color: odjavZa <= 10 ? "#e03e5c" : "#d97706", margin:"8px 0 20px", letterSpacing:-1 }}>
+            <div style={{ fontSize:42, fontWeight:700, color: odjavZa <= 10 ? "#e03e5c" : "#d97706", margin:"8px 0 20px", letterSpacing:-1 }}>
               {odjavZa}s
             </div>
             <button
               onClick={() => ostaniRef.current?.()}
-              style={{ width:"100%", padding:"12px 0", borderRadius:12, border:"none", background:"#1a8a72", color:"#fff", fontFamily:"'Nunito',sans-serif", fontWeight:800, fontSize:16, cursor:"pointer" }}
+              style={{ width:"100%", padding:"12px 0", borderRadius:10, border:"none", background:"#1a8a72", color:"#fff", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:16, cursor:"pointer" }}
             >
               Ostani prijavljen →
             </button>
             <button
               onClick={onOdjava}
-              style={{ marginTop:10, width:"100%", padding:"10px 0", borderRadius:12, border:"1.5px solid #e5e0d8", background:"transparent", color:"#888", fontFamily:"'Nunito',sans-serif", fontWeight:700, fontSize:14, cursor:"pointer" }}
+              style={{ marginTop:10, width:"100%", padding:"10px 0", borderRadius:10, border:"1px solid #e5e0d8", background:"transparent", color:"#888", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, cursor:"pointer" }}
             >
               Odjavi me
             </button>
@@ -3766,31 +3766,31 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
       )}
 
       {/* Header */}
-      <div style={{ background:`linear-gradient(135deg, #1a8a72 0%, #0e6b58 100%)`, padding:"12px 16px 10px", display:"flex", justifyContent:"space-between", alignItems:"center", position:"sticky", top:0, zIndex:100, boxShadow:"0 2px 16px #1a8a7233" }}>
+      <div style={{ background:`#1a8a72`, padding:"12px 16px 10px", display:"flex", justifyContent:"space-between", alignItems:"center", position:"sticky", top:0, zIndex:100, boxShadow:"0 2px 16px #1a8a7233" }}>
         <div style={{ display:"flex", alignItems:"center", gap:10 }}>
-          <button onClick={onOdjava} title="Početna stranica" style={{ background:"rgba(255,255,255,0.2)", border:"1.5px solid rgba(255,255,255,0.3)", borderRadius:10, padding:"5px 8px", fontSize:16, cursor:"pointer", lineHeight:1, color:"#fff", backdropFilter:"blur(4px)" }}>🏠</button>
+          <button onClick={onOdjava} title="Početna stranica" style={{ background:"rgba(255,255,255,0.2)", border:"1px solid rgba(255,255,255,0.3)", borderRadius:10, padding:"5px 8px", fontSize:16, cursor:"pointer", lineHeight:1, color:"#fff", backdropFilter:"blur(4px)" }}>🏠</button>
           <div>
-            <div style={{ fontWeight:900, fontSize:17, color:"#fff", fontFamily:"'Nunito', sans-serif", letterSpacing:-0.5 }}>Peer<span style={{ color:"#a7f3d0" }}>Up</span></div>
+            <div style={{ fontWeight:700, fontSize:17, color:"#fff", fontFamily:"'Inter', system-ui, sans-serif", letterSpacing:-0.5 }}>Peer<span style={{ color:"#a7f3d0" }}>Up</span></div>
             <div style={{ fontSize:10, color:"rgba(255,255,255,0.75)" }}>🏫 {skola.naziv} · {korisnik.ime}</div>
           </div>
         </div>
         <div style={{ display:"flex", alignItems:"center", gap:8 }}>
-          <div style={{ background:"rgba(255,255,255,0.2)", border:"1.5px solid rgba(255,255,255,0.3)", borderRadius:999, padding:"4px 12px", display:"flex", gap:5, alignItems:"center", backdropFilter:"blur(4px)" }}>
+          <div style={{ background:"rgba(255,255,255,0.2)", border:"1px solid rgba(255,255,255,0.3)", borderRadius:10, padding:"4px 12px", display:"flex", gap:5, alignItems:"center", backdropFilter:"blur(4px)" }}>
             <span style={{ fontSize:13 }}>{razina.ikona}</span>
-            <span style={{ fontWeight:900, fontSize:13, color:"#fff" }}>{korisnik.bodovi}</span>
+            <span style={{ fontWeight:700, fontSize:13, color:"#fff" }}>{korisnik.bodovi}</span>
           </div>
-          <button onClick={()=>setAktTab("profil")} title="Obavijesti" style={{ position:"relative", background:"rgba(255,255,255,0.2)", border:"1.5px solid rgba(255,255,255,0.3)", borderRadius:999, width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#fff", fontSize:15 }}>
+          <button onClick={()=>setAktTab("profil")} title="Obavijesti" style={{ position:"relative", background:"rgba(255,255,255,0.2)", border:"1px solid rgba(255,255,255,0.3)", borderRadius:10, width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#fff", fontSize:15 }}>
             🔔
-            {neprocitane > 0 && <span style={{ position:"absolute", top:-3, right:-3, background:C.rose, color:"#fff", borderRadius:"50%", fontSize:9, fontWeight:900, width:16, height:16, display:"flex", alignItems:"center", justifyContent:"center" }}>{neprocitane}</span>}
+            {neprocitane > 0 && <span style={{ position:"absolute", top:-3, right:-3, background:C.rose, color:"#fff", borderRadius:"50%", fontSize:9, fontWeight:700, width:16, height:16, display:"flex", alignItems:"center", justifyContent:"center" }}>{neprocitane}</span>}
           </button>
-          <button onClick={()=>setAktTab("profil")} title="Profil" style={{ background:aktTab==="profil"?"rgba(255,255,255,0.35)":"rgba(255,255,255,0.2)", border:`1.5px solid ${aktTab==="profil"?"rgba(255,255,255,0.7)":"rgba(255,255,255,0.3)"}`, borderRadius:999, width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#fff", fontSize:15 }}>
+          <button onClick={()=>setAktTab("profil")} title="Profil" style={{ background:aktTab==="profil"?"rgba(255,255,255,0.35)":"rgba(255,255,255,0.2)", border:`1px solid ${aktTab==="profil"?"rgba(255,255,255,0.7)":"rgba(255,255,255,0.3)"}`, borderRadius:10, width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#fff", fontSize:15 }}>
             👤
           </button>
-          <button onClick={()=>setPostavkeModal(true)} title="Postavke" style={{ background:postavkeModal?"rgba(255,255,255,0.35)":"rgba(255,255,255,0.2)", border:`1.5px solid ${postavkeModal?"rgba(255,255,255,0.7)":"rgba(255,255,255,0.3)"}`, borderRadius:999, width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#fff", fontSize:15 }}>
+          <button onClick={()=>setPostavkeModal(true)} title="Postavke" style={{ background:postavkeModal?"rgba(255,255,255,0.35)":"rgba(255,255,255,0.2)", border:`1px solid ${postavkeModal?"rgba(255,255,255,0.7)":"rgba(255,255,255,0.3)"}`, borderRadius:10, width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#fff", fontSize:15 }}>
             ⚙️
           </button>
           {jeAdmin && (
-            <button onClick={()=>setAktTab("adminpanel")} title="Admin panel" style={{ background:aktTab==="adminpanel"?"rgba(255,255,255,0.35)":"rgba(255,255,255,0.2)", border:`1.5px solid ${aktTab==="adminpanel"?"rgba(255,255,255,0.7)":"rgba(255,255,255,0.3)"}`, borderRadius:999, width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#fff", fontSize:15 }}>
+            <button onClick={()=>setAktTab("adminpanel")} title="Admin panel" style={{ background:aktTab==="adminpanel"?"rgba(255,255,255,0.35)":"rgba(255,255,255,0.2)", border:`1px solid ${aktTab==="adminpanel"?"rgba(255,255,255,0.7)":"rgba(255,255,255,0.3)"}`, borderRadius:10, width:34, height:34, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", color:"#fff", fontSize:15 }}>
               🛡️
             </button>
           )}
@@ -3814,10 +3814,10 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
         {TABOVI.map(t=>(
           <button key={t.id} onClick={()=>setAktTab(t.id)} style={{ flex:1, minWidth:0, padding:"8px 4px 10px", background:"none", border:"none", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:2, cursor:"pointer", position:"relative", transition:"all 0.15s" }}>
             <span style={{ fontSize:aktTab===t.id?20:17, transition:"font-size 0.15s" }}>{t.ikona}</span>
-            <span style={{ fontSize:9, fontWeight:800, color:aktTab===t.id?C.teal:C.inkLight, fontFamily:"'Nunito', sans-serif", whiteSpace:"nowrap" }}>{t.label}</span>
+            <span style={{ fontSize:9, fontWeight:600, color:aktTab===t.id?C.teal:C.inkLight, fontFamily:"'Inter', system-ui, sans-serif", whiteSpace:"nowrap" }}>{t.label}</span>
             {aktTab===t.id && <span style={{ position:"absolute", bottom:0, left:"50%", transform:"translateX(-50%)", width:24, height:3, background:C.teal, borderRadius:"3px 3px 0 0" }} />}
             {t.id==="profil" && neprocitane > 0 && (
-              <span style={{ position:"absolute", top:4, right:"50%", marginRight:-18, background:C.rose, color:C.card, borderRadius:"50%", fontSize:8, fontWeight:900, width:14, height:14, display:"flex", alignItems:"center", justifyContent:"center" }}>{neprocitane}</span>
+              <span style={{ position:"absolute", top:4, right:"50%", marginRight:-18, background:C.rose, color:C.card, borderRadius:"50%", fontSize:8, fontWeight:700, width:14, height:14, display:"flex", alignItems:"center", justifyContent:"center" }}>{neprocitane}</span>
             )}
           </button>
         ))}
@@ -3844,21 +3844,21 @@ function EkranZaboravljenaLozinka({ onNatrag }) {
   if (poslano) return (
     <div style={{ textAlign:"center", padding:"8px 0" }}>
       <div style={{ fontSize:48, marginBottom:8 }}>📬</div>
-      <p style={{ fontWeight:800, fontSize:15, color:C.ink, margin:"0 0 6px" }}>Provjerite email!</p>
+      <p style={{ fontWeight:600, fontSize:15, color:C.ink, margin:"0 0 6px" }}>Provjerite email!</p>
       <p style={{ fontSize:13, color:C.inkLight, margin:"0 0 16px", lineHeight:1.6 }}>Ako email postoji u sustavu, poslali smo link za resetiranje lozinke. Vrijedi 60 minuta.</p>
-      <button onClick={onNatrag} style={{ background:"none", border:"none", color:C.teal, fontFamily:"'Nunito',sans-serif", fontWeight:700, fontSize:13, cursor:"pointer", textDecoration:"underline" }}>← Natrag na prijavu</button>
+      <button onClick={onNatrag} style={{ background:"none", border:"none", color:C.teal, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:13, cursor:"pointer", textDecoration:"underline" }}>← Natrag na prijavu</button>
     </div>
   );
 
   return (
     <div style={{ padding:"4px 0" }}>
-      <p style={{ margin:"0 0 4px", fontWeight:800, fontSize:15, color:C.ink }}>🔑 Zaboravili ste lozinku?</p>
+      <p style={{ margin:"0 0 4px", fontWeight:600, fontSize:15, color:C.ink }}>🔑 Zaboravili ste lozinku?</p>
       <p style={{ margin:"0 0 14px", fontSize:13, color:C.inkLight, lineHeight:1.5 }}>Unesite email administratorskog računa — poslat ćemo link za resetiranje.</p>
       <FInp label="Email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="ime.prezime@skole.hr" icon="📧" onKeyDown={e=>e.key==="Enter"&&email&&posalji()} />
-      {greska && <p style={{ color:C.red, fontSize:13, fontWeight:700, marginBottom:10 }}>⚠ {greska}</p>}
+      {greska && <p style={{ color:C.red, fontSize:13, fontWeight:600, marginBottom:10 }}>⚠ {greska}</p>}
       <Btn label={ucitavam?"Šaljem...":"Pošalji reset link →"} color={C.teal} full disabled={!email||ucitavam} onClick={posalji} />
       <div style={{ textAlign:"center", marginTop:10 }}>
-        <button onClick={onNatrag} style={{ background:"none", border:"none", color:C.inkLight, fontFamily:"'Nunito',sans-serif", fontWeight:700, fontSize:12, cursor:"pointer" }}>← Natrag</button>
+        <button onClick={onNatrag} style={{ background:"none", border:"none", color:C.inkLight, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:12, cursor:"pointer" }}>← Natrag</button>
       </div>
     </div>
   );
@@ -3888,21 +3888,21 @@ function EkranResetLozinke({ token, onUspjeh }) {
       <div style={{ width:"100%", maxWidth:400 }}>
         <div style={{ textAlign:"center", marginBottom:24 }}>
           <div style={{ fontSize:52 }}>🔐</div>
-          <h2 style={{ margin:"8px 0 4px", fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:26, color:C.ink }}>Nova lozinka</h2>
+          <h2 style={{ margin:"8px 0 4px", fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:26, color:C.ink }}>Nova lozinka</h2>
           <p style={{ margin:0, color:C.inkLight, fontSize:13 }}>Unesite svoju novu lozinku</p>
         </div>
         <Card>
           {gotovo ? (
             <div style={{ textAlign:"center", padding:"8px 0" }}>
               <div style={{ fontSize:48, marginBottom:8 }}>✅</div>
-              <p style={{ fontWeight:800, fontSize:15, color:C.teal, margin:"0 0 6px" }}>Lozinka promijenjena!</p>
+              <p style={{ fontWeight:600, fontSize:15, color:C.teal, margin:"0 0 6px" }}>Lozinka promijenjena!</p>
               <p style={{ fontSize:13, color:C.inkLight }}>Preusmjeravam na prijavu...</p>
             </div>
           ) : (
             <>
               <FInp label="Nova lozinka" type="password" value={loz} onChange={e=>setLoz(e.target.value)} placeholder="Min. 8 znakova" icon="🔒" />
               <FInp label="Potvrda lozinke" type="password" value={loz2} onChange={e=>setLoz2(e.target.value)} placeholder="Ista lozinka" icon="🔒" error={loz2&&loz!==loz2?"Lozinke se ne podudaraju":""} />
-              {greska && <p style={{ color:C.red, fontSize:13, fontWeight:700, marginBottom:10 }}>⚠ {greska}</p>}
+              {greska && <p style={{ color:C.red, fontSize:13, fontWeight:600, marginBottom:10 }}>⚠ {greska}</p>}
               <Btn label={ucitavam?"Spremate...":"Spremi novu lozinku →"} color={C.teal} full disabled={!loz||!loz2||ucitavam} onClick={resetiraj} />
             </>
           )}
