@@ -5,13 +5,13 @@ const C = {
   bg:"#f7f3ee", bgDeep:"#efe9e0", card:"#ffffff", cardBorder:"#e8e0d5",
   ink:"#1a1612", inkMid:"#5c5146", inkLight:"#9e9184",
   teal:"#1a8a72", tealLight:"#d4f0e8",
-  amber:"#d97706", amberLight:"#fef3c7",
+  amber:"#b98a2e", amberLight:"#fbf1d9",
   rose:"#e03e5c", roseLight:"#ffe4ea",
-  blue:"#4a7076", blueLight:"#e2ecec",
+  blue:"#226b5f", blueLight:"#dcece8",
   plum:"#3d342b", plumLight:"#efe9e0",
   red:"#dc2626", redLight:"#fee2e2",
   green:"#16a34a", greenLight:"#dcfce7",
-  orange:"#ea580c", orangeLight:"#ffedd5",
+  orange:"#5f9478", orangeLight:"#e5f0e9",
 };
 const C_INICIAL = { ...C };
 const C_TAMNO = {
@@ -24,7 +24,7 @@ const C_TAMNO = {
   plum:"#a78bfa", plumLight:"#1e1040",
   red:"#f87171", redLight:"#2d0e0e",
   green:"#4ade80", greenLight:"#082e14",
-  orange:"#fb923c", orangeLight:"#2d1500",
+  orange:"#d9b25c", orangeLight:"#2d1500",
 };
 
 // ---- API HELPER ----
@@ -380,7 +380,7 @@ const DEMO_MATERIJALI = [
       grane:[
         { boja:"#1a8a72", naslov:"Linearne", listice:["ax + b = 0","Izolirati x na jednu stranu","x = −b/a","Primjer: 2x + 4 = 0 → x = −2","Provjera: 2·(−2)+4 = 0 ✓"] },
         { boja:"#7c3aed", naslov:"Kvadratne", listice:["ax² + bx + c = 0","D = b² − 4ac","x = (−b ± √D) / 2a","D > 0 → dva rješenja","D = 0 → jedno rješenje","D < 0 → nema rješenja"] },
-        { boja:"#d97706", naslov:"Provjera", listice:["Uvrstiti x natrag u jednadžbu","Lijeva strana = Desna strana","Zaključak je točan ✓"] },
+        { boja:"#b98a2e", naslov:"Provjera", listice:["Uvrstiti x natrag u jednadžbu","Lijeva strana = Desna strana","Zaključak je točan ✓"] },
       ]
     }
   },
@@ -3750,7 +3750,7 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
               Niste bili aktivni duže vrijeme.<br/>
               Automatska odjava za:
             </p>
-            <div style={{ fontSize:42, fontWeight:700, color: odjavZa <= 10 ? "#e03e5c" : "#d97706", margin:"8px 0 20px", letterSpacing:-1 }}>
+            <div style={{ fontSize:42, fontWeight:700, color: odjavZa <= 10 ? "#e03e5c" : "#b98a2e", margin:"8px 0 20px", letterSpacing:-1 }}>
               {odjavZa}s
             </div>
             <button
