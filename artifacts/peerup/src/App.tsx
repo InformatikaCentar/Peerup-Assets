@@ -3105,7 +3105,7 @@ function EkranDobrodoslica({ onLogin, onRegister, onDemo, onRegistracijaSkole })
             <span style={{ color:C.inkLight, fontSize:12, fontWeight:700 }}>ili</span>
             <div style={{ flex:1, height:1, background:C.cardBorder }} />
           </div>
-          <button onClick={onRegistracijaSkole} style={{ width:"100%", background:`linear-gradient(135deg,${C.plum},#5b21b6)`, color:"#fff", border:"none", borderRadius:999, padding:"13px 20px", fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:14, cursor:"pointer", boxShadow:`0 4px 16px ${C.plum}44`, letterSpacing:0.2 }}>
+          <button onClick={onRegistracijaSkole} style={{ width:"100%", background:C.card, color:C.teal, border:`2px solid ${C.teal}`, borderRadius:999, padding:"11px 20px", fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:14, cursor:"pointer", boxShadow:`0 4px 16px ${C.teal}22`, letterSpacing:0.2 }}>
             🏫 Registracija škole (za djelatnike)
           </button>
           <button onClick={onDemo} style={{ width:"100%", background:`linear-gradient(135deg,${C.amber},#f59e0b)`, color:C.card, border:"none", borderRadius:999, padding:"13px 20px", fontFamily:"'Nunito', sans-serif", fontWeight:900, fontSize:14, cursor:"pointer", boxShadow:`0 4px 16px ${C.amber}44`, letterSpacing:0.2 }}>
