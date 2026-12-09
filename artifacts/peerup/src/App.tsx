@@ -4057,9 +4057,11 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
   const zadnjeRef = useRef({});
   const naCekanjuRef = useRef(0);
   const [sadrzajUcitan, setSadrzajUcitan] = useState(!jeApi);
+  const sadrzajUcitanRef = useRef(false);
   const [sinkGreska, setSinkGreska] = useState("");
   const ucitajSadrzaj = async () => {
     if (!jeApi || naCekanjuRef.current > 0) return;
+    if (sadrzajUcitanRef.current && typeof document !== "undefined" && document.hidden) return; // ne osvježava dok je aplikacija u pozadini
     const { ok, data } = await apiFetch("/sadrzaj");
     if (!ok || naCekanjuRef.current > 0) return;
     Object.entries(sinkPodaci).forEach(([vrsta, [, postavi]]) => {
@@ -4070,11 +4072,12 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
       postavi(lista);
     });
     setSadrzajUcitan(true);
+    sadrzajUcitanRef.current = true;
   };
   useEffect(() => {
     if (!jeApi) return;
     ucitajSadrzaj();
-    const iv = setInterval(ucitajSadrzaj, 20000);
+    const iv = setInterval(ucitajSadrzaj, 30000);
     const vidljivo = () => { if (!document.hidden) ucitajSadrzaj(); };
     document.addEventListener("visibilitychange", vidljivo);
     return () => { clearInterval(iv); document.removeEventListener("visibilitychange", vidljivo); };
