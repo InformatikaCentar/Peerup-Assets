@@ -1414,7 +1414,7 @@ function UcimoZajedno({ korisnik, ponude, setPonude, onNotifikacija, addBodovi }
                   <div style={{ display:"flex", alignItems:"center", gap:2 }}>
                     <Pill label={p.tip==="nudi"?"Nudi pomoć":"Traži pomoć"} color={p.tip==="nudi"?C.teal:C.goldInk} bg={p.tip==="nudi"?C.tealLight:C.goldLight} />
                     <PrijaviGumb korisnik={korisnik} vrsta="ponude" stavkaId={p.id} opis={`${p.ime}: ${p.lekcija} – ${p.opis}`} />
-                    {smijeBrisati(p, korisnik, "ime") && <ObrisiObjavu onObrisi={()=>setPonude(prev=>prev.filter(x=>x.id!==p.id))} />}
+                    {smijeBrisati(p, korisnik, "ime") && <ObrisiObjavu onObrisi={()=>{ if (jeMojaObjava(p, korisnik, "ime")) addBodovi(-8); setPonude(prev=>prev.filter(x=>x.id!==p.id)); }} />}
                   </div>
                 </div>
                 <div style={{ marginTop:8, background:C.bgDeep, borderRadius:8, padding:"7px 10px" }}>
@@ -1453,8 +1453,13 @@ function KvizModal({ materijal, onClose, addBodovi, onNotifikacija }) {
   const generiranoIzMaterijala = filtriranaPitanja.length >= 4;
 
   const zavrsi = (bodovi, ponoviIsto) => {
-    addBodovi(bodovi);
-    onNotifikacija({ tekst:`🧠 Kviz "${materijal.lekcija}" završen! +${bodovi} bodova`, boja:C.plum });
+    if (kvizVecRijesen(materijal.id)) {
+      onNotifikacija({ tekst:`🧠 Kviz "${materijal.lekcija}" ponovljen. Bodovi se dobivaju samo prvi put, a ponavljanje je odlično za vježbu!`, boja:C.plum });
+    } else {
+      oznaciKvizRijesen(materijal.id);
+      addBodovi(bodovi);
+      onNotifikacija({ tekst:`🧠 Kviz "${materijal.lekcija}" završen! +${bodovi} bodova`, boja:C.plum });
+    }
     if (ponoviIsto) { setKljuc(k=>k+1); }
     else { setGotov(true); setTimeout(onClose, 1400); }
   };
@@ -1631,7 +1636,7 @@ function Biljeske({ korisnik, materijali, setMaterijali, addBodovi, onNotifikaci
                   <div style={{ display:"flex", alignItems:"center", gap:2 }}>
                     <Pill label={m.tip} color={C.plum} bg={C.plumLight} />
                     <PrijaviGumb korisnik={korisnik} vrsta="materijali" stavkaId={m.id} opis={`${m.autor}: ${m.lekcija} – ${m.opis}`} />
-                    {smijeBrisati(m, korisnik, "autor") && <ObrisiObjavu onObrisi={()=>setMaterijali(prev=>prev.filter(x=>x.id!==m.id))} />}
+                    {smijeBrisati(m, korisnik, "autor") && <ObrisiObjavu onObrisi={()=>{ if (jeMojaObjava(m, korisnik, "autor")) addBodovi(-12); setMaterijali(prev=>prev.filter(x=>x.id!==m.id)); }} />}
                   </div>
                 </div>
                 {m.opis && <div style={{ marginTop:6, color:C.inkMid, fontSize:12, lineHeight:1.5 }}>{m.opis.slice(0,80)}{m.opis.length>80?"...":""}</div>}
@@ -1739,7 +1744,20 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
     onNotifikacija({ tekst:`🎁 Predmet "${r.predmet}" uspješno uručen! +15 bodova`, boja:C.teal });
   };
 
-  const slobodneZaZamjenu = razmjena.filter(r => r.tip==="Razmjena" && !r.rezerviran && r.korisnik !== mojeIme && zamjenaZa && r.id !== zamjenaZa.id);
+  // U zamjenu se nude vlastiti slobodni predmeti (ne hrana)
+  const slobodneZaZamjenu = zamjenaZa ? razmjena.filter(r => jeMojaObjava(r, korisnik, "korisnik") && !r.rezerviran && r.kat !== "Hrana" && !istekla(r) && r.id !== zamjenaZa.id) : [];
+  const predloziZamjenu = (cilj, ponuda) => {
+    const prijedlog = { od:mojeIme, odId:korisnik.id, predmet:ponuda.predmet, predmetId:ponuda.id, ikona:ponuda.ikona, vrijeme:new Date().toLocaleDateString("hr-HR") };
+    setRazmjena(prev=>prev.map(item=>item.id===cilj.id ? {...item, prijedlozi:[...(item.prijedlozi||[]).filter(x=>x.odId!==korisnik.id), prijedlog]} : item));
+    onNotifikacija({ tekst:`🔄 Prijedlog zamjene poslan: "${ponuda.predmet}" za "${cilj.predmet}". Vlasnik ga vidi na svom oglasu.`, boja:C.blue });
+    setZamjenaZa(null);
+  };
+  const prihvatiZamjenu = (r, pr) => {
+    const expStr = add3WorkingDays(new Date()).toLocaleDateString("hr-HR");
+    setRazmjena(prev=>prev.map(item=>item.id===r.id ? {...item, prijedlozi:[], rezerviran:{ korisnik:pr.od, do:expStr, zamjena:pr.predmet }} : item));
+    onNotifikacija({ tekst:`🤝 Prihvatili ste zamjenu s ${pr.od}: "${pr.predmet}" za "${r.predmet}". Dogovorite primopredaju do ${expStr}.`, boja:C.teal });
+  };
+  const odbijZamjenu = (r, pr) => setRazmjena(prev=>prev.map(item=>item.id===r.id ? {...item, prijedlozi:(item.prijedlozi||[]).filter(x=>x!==pr && x.odId!==pr.odId)} : item));
 
   return (
     <div>
@@ -1828,10 +1846,10 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
               <button onClick={()=>setZamjenaZa(null)} style={{ background:"none", border:"none", fontSize:20, cursor:"pointer", color:C.inkLight }}>✕</button>
             </div>
             <div style={{ background:C.blueLight, border:`1px solid ${C.blue}33`, borderRadius:10, padding:"10px 14px", marginBottom:16, fontSize:13, color:C.inkMid }}>
-              Odaberi što nudiš u zamjenu za <strong style={{ color:C.ink }}>{zamjenaZa.predmet}</strong> (@{zamjenaZa.korisnik}):
+              Odaberi što od svojih stvari nudiš u zamjenu za <strong style={{ color:C.ink }}>{zamjenaZa.predmet}</strong> (@{zamjenaZa.korisnik}):
             </div>
             {slobodneZaZamjenu.length === 0
-              ? <div style={{ textAlign:"center", padding:24, color:C.inkLight, fontSize:13 }}>Nema slobodnih predmeta za razmjenu.</div>
+              ? <div style={{ textAlign:"center", padding:24, color:C.inkLight, fontSize:13, lineHeight:1.5 }}>Nemaš slobodnih predmeta za ponuditi.<br />Prvo dodaj predmet u buvljak, pa ga ponudi u zamjenu.</div>
               : slobodneZaZamjenu.map(r=>(
                 <div key={r.id} style={{ background:C.card, border:`1px solid ${C.cardBorder}`, borderRadius:10, padding:"12px 14px", marginBottom:8, display:"flex", gap:10, alignItems:"center" }}>
                   <div style={{ fontSize:28 }}>{r.ikona}</div>
@@ -1839,7 +1857,7 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
                     <div style={{ fontWeight:600, color:C.ink, fontSize:14 }}>{r.predmet}</div>
                     <div style={{ fontSize:12, color:C.inkMid }}>@{r.korisnik} · {r.kat}</div>
                   </div>
-                  <Btn label="Predloži" small color={C.blue} onClick={()=>{ onNotifikacija({ tekst:`🔄 Poslali ste prijedlog zamjene za "${r.predmet}"`, boja:C.blue }); setZamjenaZa(null); }} />
+                  <Btn label="Predloži" small color={C.blue} onClick={()=>predloziZamjenu(zamjenaZa, r)} />
                 </div>
               ))
             }
@@ -1898,7 +1916,7 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
                   <Pill label={r.kat} color={C.amber} bg={C.amberLight} />
                   <div style={{ display:"flex", alignItems:"center" }}>
                     <PrijaviGumb korisnik={korisnik} vrsta="razmjena" stavkaId={r.id} opis={`${r.korisnik}: ${r.predmet} – ${r.opis}`} />
-                    {smijeBrisati(r, korisnik, "korisnik") && <ObrisiObjavu onObrisi={()=>setRazmjena(prev=>prev.filter(x=>x.id!==r.id))} />}
+                    {smijeBrisati(r, korisnik, "korisnik") && <ObrisiObjavu onObrisi={()=>{ if (jeMojaObjava(r, korisnik, "korisnik") && !r.uruceno) addBodovi(-10); setRazmjena(prev=>prev.filter(x=>x.id!==r.id)); }} />}
                   </div>
                 </div>
               </div>
@@ -1930,13 +1948,27 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
                     <Btn label="🔒 REZERVIRAJ" small color={C.teal} onClick={()=>rezerviraj(r)} />
                   )}
                   {r.tip==="Razmjena" && !r.rezerviran && (
-                    <Btn label="🔄 Predloži zamjenu" small color={C.blue} onClick={()=>setZamjenaZa(r)} />
+                    (r.prijedlozi||[]).some(x=>x.odId===korisnik.id)
+                      ? <Pill label="🔄 Prijedlog poslan" color={C.blue} bg={C.blueLight} />
+                      : <Btn label="🔄 Predloži zamjenu" small color={C.blue} onClick={()=>setZamjenaZa(r)} />
                   )}
+                </div>
+              )}
+              {jeVlasnik && !r.rezerviran && (r.prijedlozi||[]).length > 0 && (
+                <div style={{ marginTop:10, background:C.blueLight, borderRadius:10, padding:"8px 10px" }}>
+                  <div style={{ fontSize:12, fontWeight:700, color:C.ink, marginBottom:6 }}>🔄 Prijedlozi zamjene</div>
+                  {r.prijedlozi.map((pr,i)=>(
+                    <div key={i} style={{ display:"flex", alignItems:"center", gap:8, padding:"4px 0", flexWrap:"wrap" }}>
+                      <span style={{ flex:1, fontSize:12.5, color:C.inkMid, minWidth:140 }}><strong style={{ color:C.ink }}>{pr.od}</strong> nudi {pr.ikona} {pr.predmet}</span>
+                      <Btn label="Prihvati" small color={C.teal} onClick={()=>prihvatiZamjenu(r, pr)} />
+                      <button onClick={()=>odbijZamjenu(r, pr)} style={{ background:"none", border:"none", color:C.inkLight, fontSize:12, fontWeight:600, cursor:"pointer", fontFamily:"'Inter', system-ui, sans-serif" }}>Odbij</button>
+                    </div>
+                  ))}
                 </div>
               )}
               {jeVlasnik && r.rezerviran && (
                 <div style={{ marginTop:10, display:"flex", flexWrap:"wrap", gap:8, alignItems:"center" }}>
-                  <Pill label={`📩 ${r.rezerviran.korisnik} · do ${r.rezerviran.do}`} color={C.teal} bg={C.tealLight} />
+                  <Pill label={`📩 ${r.rezerviran.korisnik}${r.rezerviran.zamjena ? ` (zamjena: ${r.rezerviran.zamjena})` : ""} · do ${r.rezerviran.do}`} color={C.teal} bg={C.tealLight} />
                   <Btn label={`✅ Označi kao uručeno${JE_UCENIK ? " (+15)" : ""}`} small color={C.teal} onClick={()=>uruceno(r)} />
                 </div>
               )}
@@ -2032,7 +2064,7 @@ function Price({ korisnik, price, setPrice, addBodovi }) {
                 <div style={{ display:"flex", alignItems:"center", gap:2 }}>
                   <Pill label={p.tag} color={C.teal} bg={C.tealLight} />
                   <PrijaviGumb korisnik={korisnik} vrsta="price" stavkaId={p.id} opis={`${p.korisnik}: ${p.naslov}`} />
-                  {smijeBrisati(p, korisnik, "korisnik") && <ObrisiObjavu onObrisi={()=>setPrice(prev=>prev.filter(x=>x.id!==p.id))} />}
+                  {smijeBrisati(p, korisnik, "korisnik") && <ObrisiObjavu onObrisi={()=>{ if (jeMojaObjava(p, korisnik, "korisnik")) addBodovi(-5); setPrice(prev=>prev.filter(x=>x.id!==p.id)); }} />}
                 </div>
               </div>
               <div style={{ fontWeight:700, fontSize:16, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif", marginBottom:6 }}>{p.naslov}</div>
@@ -2936,6 +2968,10 @@ function ObrisiObjavu({ onObrisi }) {
 
 // Bodove skupljaju samo učenici; za ostale uloge tekstovi o bodovima se ne prikazuju
 let JE_UCENIK = true;
+let TRENUTNI_KORISNIK_ID = null;
+// Bodovi za kviz dobivaju se samo prvi put za svaki materijal (ponavljanje je za vježbu)
+const kvizVecRijesen = (materijalId) => { try { return localStorage.getItem(`peerup-kviz-${TRENUTNI_KORISNIK_ID}-${materijalId}`) === "1"; } catch { return false; } };
+const oznaciKvizRijesen = (materijalId) => { try { localStorage.setItem(`peerup-kviz-${TRENUTNI_KORISNIK_ID}-${materijalId}`, "1"); } catch {} };
 const plusBod = (n) => JE_UCENIK ? ` (+${n} bodova)` : "";
 const bezBodova = (tekst) => JE_UCENIK || typeof tekst !== "string" ? tekst : tekst.replace(/\s*\+\d+\s*bodova!?/g, "").trim();
 
@@ -4424,6 +4460,7 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
   }, []);
 
   JE_UCENIK = korisnik.uloga === "ucenik";
+  TRENUTNI_KORISNIK_ID = korisnik.id;
   /* Ljestvica škole s poslužitelja */
   const [apiLjestvica, setApiLjestvica] = useState([]);
   useEffect(() => {
@@ -4434,14 +4471,14 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
   const addBodovi = (n) => {
     if (korisnik.uloga !== "ucenik") return; // bodove dobivaju samo učenici
     if (jeApi) {
-      setKorisnik(prev => ({ ...prev, bodovi: prev.bodovi + n }));
+      setKorisnik(prev => ({ ...prev, bodovi: Math.max(0, prev.bodovi + n) }));
       apiFetch("/bodovi", { method:"POST", body:{ bodovi:n } }).then(({ ok, data }) => {
         if (ok && typeof data.bodovi === "number") setKorisnik(prev => ({ ...prev, bodovi: data.bodovi }));
       });
       return;
     }
-    setKorisnik(prev => ({ ...prev, bodovi: prev.bodovi + n }));
-    setClanovi(prev => prev.map(c => c.id === korisnik.id ? { ...c, bodovi: c.bodovi + n } : c));
+    setKorisnik(prev => ({ ...prev, bodovi: Math.max(0, prev.bodovi + n) }));
+    setClanovi(prev => prev.map(c => c.id === korisnik.id ? { ...c, bodovi: Math.max(0, c.bodovi + n) } : c));
   };
   const ljestvica = useMemo(() => jeApi ? apiLjestvica.map((c, i) => ({
       r: i+1, id: c.id,

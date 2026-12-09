@@ -152,9 +152,10 @@ router.get("/datoteka/:id", prijavljeni, async (req: any, res) => {
 router.post("/bodovi", prijavljeni, async (req: any, res) => {
   if (req.korisnik.uloga !== "ucenik") return res.json({ bodovi: 0 }); // bodove skupljaju samo učenici
   const n = Number(req.body?.bodovi);
-  if (!Number.isInteger(n) || n < 1 || n > 60) return res.status(400).json({ greska: "Neispravan broj bodova." });
+  // Negativni bodovi oduzimaju se kad učenik obriše svoju objavu (bodovi ne idu ispod nule)
+  if (!Number.isInteger(n) || n === 0 || n < -60 || n > 60) return res.status(400).json({ greska: "Neispravan broj bodova." });
   try {
-    const { rows } = await pool.query(`UPDATE users SET bodovi = bodovi + $1 WHERE id = $2 RETURNING bodovi`, [n, req.korisnik.id]);
+    const { rows } = await pool.query(`UPDATE users SET bodovi = GREATEST(0, bodovi + $1) WHERE id = $2 RETURNING bodovi`, [n, req.korisnik.id]);
     return res.json({ bodovi: rows[0]?.bodovi ?? req.korisnik.bodovi });
   } catch (err) {
     logger.error(err, "Greška pri dodavanju bodova");
