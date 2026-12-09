@@ -3289,6 +3289,7 @@ function EkranRegistracijaSkole({ setSkola, onUspjeh, onNatrag }) {
             <FInp label="Lozinka" type="password" value={loz} onChange={e=>setLoz(e.target.value)} placeholder="Min. 8 znakova" icon="🔒" />
             <FInp label="Potvrda lozinke" type="password" value={loz2} onChange={e=>setLoz2(e.target.value)} placeholder="Ponovi lozinku" icon="🔒" error={loz2&&loz!==loz2?"Lozinke se ne podudaraju":""} />
 
+            <p style={{ fontSize:12, color:C.inkLight, lineHeight:1.5, margin:"0 0 10px" }}>Registracijom škola prihvaća pravila korištenja i izjavu o privatnosti te potvrđuje da će o korištenju PeerUp-a obavijestiti učenike i roditelje.</p>
             {greska && <p style={{ color:C.red, fontSize:13, fontWeight:600, marginBottom:10 }}>⚠ {greska}</p>}
             <Btn label={ucitavam ? "Registriram..." : "Registriraj →"} color={C.teal} full disabled={!ime||!prezime||!adminEmail||!loz||!loz2||ucitavam} onClick={registriraj} />
           </Card>
@@ -3385,6 +3386,7 @@ const IkonaZnacajke = ({ vrsta }) => {
 };
 
 function EkranDobrodoslica({ onLogin, onRegister, onDemo, onRegistracijaSkole }) {
+  const [privatnost, setPrivatnost] = useState(false);
   const ZLATNA = "#f4b740";
   const F = "'Inter', system-ui, sans-serif";
   const znacajke = [
@@ -3445,6 +3447,8 @@ function EkranDobrodoslica({ onLogin, onRegister, onDemo, onRegistracijaSkole })
         <p style={{ margin:"14px 0 0", fontSize:11.5, color:C.inkLight, lineHeight:1.6, textAlign:"center", fontWeight:400 }}>
           Učenici i učitelji prijavljuju se kodom koji dobiju od administratora škole.
         </p>
+        <button onClick={()=>setPrivatnost(true)} style={{ margin:"8px auto 0", display:"block", background:"none", border:"none", color:C.inkMid, fontSize:11.5, cursor:"pointer", textDecoration:"underline", textUnderlineOffset:3, fontFamily:F }}>Privatnost i pravila korištenja</button>
+        {privatnost && <PrivatnostModal onClose={()=>setPrivatnost(false)} />}
       </div>
     </div>
   );
@@ -3676,6 +3680,7 @@ function EkranDemo({ clanovi, onUspjeh, onNatrag }) {
 
 // ---- POSTAVKE MODAL ----
 function PostavkeModal({ postavke, onZmijeni, onClose }) {
+  const [privatnost, setPrivatnost] = useState(false);
   const btnBase = { fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, cursor:"pointer", borderRadius:10, border:"2px solid", transition:"all .15s" };
   const sel = (active) => active
     ? { ...btnBase, background:C.teal, borderColor:C.teal, color:"#fff" }
@@ -3721,7 +3726,9 @@ function PostavkeModal({ postavke, onZmijeni, onClose }) {
           ))}
         </div>
         <p style={{ margin:"4px 0 0", fontSize:11, color:C.inkLight, fontStyle:"italic", textAlign:"center" }}>Auto — automatski prilagođava širinu ovisno o veličini ekrana</p>
+        <button onClick={()=>setPrivatnost(true)} style={{ display:"block", margin:"16px auto 0", background:"none", border:"none", color:C.teal, fontSize:13, fontWeight:600, cursor:"pointer", textDecoration:"underline", textUnderlineOffset:3 }}>Privatnost i pravila korištenja</button>
       </div>
+      {privatnost && <PrivatnostModal onClose={()=>setPrivatnost(false)} />}
     </div>
   );
 }
@@ -3740,6 +3747,79 @@ const NavIkona = ({ id, aktivna }) => {
     default: return (<svg {...p}><path d="M12 3.5l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" fill={aktivna?Z:"none"} stroke={aktivna?Z:"currentColor"} /></svg>);
   }
 };
+
+// ── Izjava o privatnosti i pravila korištenja ──
+const PRAVILA = [
+  "Budi pristojan/pristojna i poštuj druge. Vrijeđanje, ruganje i neprimjeren sadržaj nisu dopušteni.",
+  "Ne objavljuj osobne podatke – svoje ni tuđe (adresu, broj mobitela, fotografije drugih bez dopuštenja).",
+  "Objavljuj samo ono što je tvoje ili smiješ dijeliti (svoje bilješke, svoje fotografije).",
+  "Svoj pristupni kod čuvaj kao lozinku i ne daj ga nikome.",
+  "Neprimjeren sadržaj prijavi gumbom ⚑ – administrator škole će ga pregledati.",
+];
+function TekstPrivatnosti() {
+  const H = ({ children }) => <h3 style={{ margin:"18px 0 6px", fontSize:15, color:C.ink, fontWeight:600 }}>{children}</h3>;
+  const P = ({ children }) => <p style={{ margin:"0 0 8px", fontSize:13.5, color:C.inkMid, lineHeight:1.6 }}>{children}</p>;
+  return (
+    <div>
+      <H>Pravila korištenja</H>
+      <ol style={{ margin:"0 0 8px", paddingLeft:20, listStyle:"decimal", fontSize:13.5, color:C.inkMid, lineHeight:1.6 }}>{PRAVILA.map(p=><li key={p}>{p}</li>)}</ol>
+      <H>Tko je odgovoran za podatke</H>
+      <P>Za podatke učenika i djelatnika odgovorna je škola koja koristi PeerUp (voditelj obrade). PeerUp tehnički pohranjuje podatke u ime škole. Za pitanja o podacima obrati se školi ili njezinom službeniku za zaštitu podataka.</P>
+      <H>Koje podatke prikupljamo</H>
+      <P>Ime i prezime, razred, ulogu (učenik, učitelj, administrator), pristupni kod, bodove te sadržaj koji korisnik sam objavi (ponude poduke, bilješke, objave u buvljaku, priče, komentare, prijave na volontiranje). Za administratore još službenu email adresu @skole.hr i šifriranu lozinku.</P>
+      <P>Ne prikupljamo adresu, broj mobitela, OIB učenika ni lokaciju. Ne koristimo oglase niti alate za praćenje.</P>
+      <H>Zašto</H>
+      <P>Isključivo da bi aplikacija radila: prijava u školu, prikaz objava drugim učenicima iste škole, bodovi i ljestvica. Podaci se ne dijele s drugim školama, ne prodaju se i ne koriste se u druge svrhe.</P>
+      <H>Gdje se podaci čuvaju</H>
+      <P>Podaci se čuvaju u bazi podataka u Europskoj uniji (Frankfurt, Njemačka). Aplikaciju poslužuje Vercel, a emailove za promjenu lozinke šalje Brevo (EU). Veza je uvijek šifrirana (https).</P>
+      <H>Kolačići</H>
+      <P>Koristimo samo jedan nužni kolačić koji te drži prijavljenim. Nema kolačića za oglašavanje ni analitiku.</P>
+      <H>Koliko dugo</H>
+      <P>Dok je korisnički račun aktivan. Kad administrator škole ukloni korisnika, brišu se i njegovi podaci za prijavu.</P>
+      <H>Tvoja prava</H>
+      <P>Imaš pravo znati koje podatke o tebi imamo, ispraviti ih ili zatražiti brisanje. Za učenike mlađe od 16 godina to pravo ostvaruju i roditelji ili skrbnici. Zahtjev se šalje administratoru škole. Pritužbu možeš podnijeti i Agenciji za zaštitu osobnih podataka (azop.hr).</P>
+    </div>
+  );
+}
+function PrivatnostModal({ onClose }) {
+  return (
+    <div onClick={onClose} style={{ position:"fixed", inset:0, background:"#1a161288", zIndex:4000, display:"flex", alignItems:"center", justifyContent:"center", padding:16 }}>
+      <div onClick={e=>e.stopPropagation()} style={{ background:C.card, borderRadius:12, width:"100%", maxWidth:520, maxHeight:"88vh", overflowY:"auto", padding:"20px 20px 24px", border:`1px solid ${C.cardBorder}` }}>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
+          <h2 style={{ margin:0, fontSize:19, color:C.ink, fontWeight:700 }}>Privatnost i pravila</h2>
+          <button onClick={onClose} aria-label="Zatvori" style={{ background:"none", border:"none", fontSize:18, cursor:"pointer", color:C.inkMid }}>✕</button>
+        </div>
+        <TekstPrivatnosti />
+      </div>
+    </div>
+  );
+}
+function PrihvatiUvjete({ korisnik, onPrihvaceno }) {
+  const [oznaceno, setOznaceno] = useState(false);
+  const [saljem, setSaljem] = useState(false);
+  const prihvati = async () => {
+    setSaljem(true);
+    const { ok } = await apiFetch("/prihvati-uvjete", { method:"POST" });
+    setSaljem(false);
+    if (ok) onPrihvaceno();
+  };
+  const jeUcenik = korisnik.uloga === "ucenik";
+  return (
+    <div style={{ position:"fixed", inset:0, background:C.bg, zIndex:5000, overflowY:"auto", display:"flex", justifyContent:"center", padding:"28px 20px" }}>
+      <div style={{ width:"100%", maxWidth:520 }}>
+        <img src="/favicon.svg" alt="" width={40} height={40} style={{ borderRadius:9 }} />
+        <h1 style={{ margin:"14px 0 6px", fontSize:26, color:C.ink, fontWeight:700, letterSpacing:-0.8 }}>Dobrodošao/la, {korisnik.ime}!</h1>
+        <p style={{ margin:0, fontSize:15, color:C.inkMid, lineHeight:1.55 }}>Prije početka pročitaj pravila korištenja i kako čuvamo tvoje podatke.</p>
+        <div style={{ background:C.card, border:`1px solid ${C.cardBorder}`, borderRadius:12, padding:"4px 16px 12px", marginTop:18 }}><TekstPrivatnosti /></div>
+        <label style={{ display:"flex", gap:10, alignItems:"flex-start", marginTop:16, fontSize:14, color:C.ink, lineHeight:1.5, cursor:"pointer" }}>
+          <input type="checkbox" checked={oznaceno} onChange={e=>setOznaceno(e.target.checked)} style={{ marginTop:3, width:18, height:18 }} />
+          <span>{jeUcenik ? "Pročitao/la sam pravila i pridržavat ću ih se. Moji roditelji/skrbnici upoznati su s korištenjem PeerUp-a u školi." : "Pročitao/la sam pravila korištenja i izjavu o privatnosti."}</span>
+        </label>
+        <div style={{ marginTop:16 }}><Btn label={saljem ? "Spremam…" : "Prihvaćam i nastavljam"} full disabled={!oznaceno || saljem} onClick={prihvati} /></div>
+      </div>
+    </div>
+  );
+}
 
 function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, setKodovi, skola = { naziv: SKOLA_NAZIV, grad: SKOLA_GRAD, mzoKod: "", oib: "" }, setSkola, onOdjava }) {
   const [aktTab, setAktTab] = useState("ucimo");
@@ -3984,9 +4064,11 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
     { id:"bodovi",      label:"Bodovi",   ikona:"⭐" },
   ];
   const razina = getRazina(korisnik.bodovi);
+  const [privatnostOtvorena, setPrivatnostOtvorena] = useState(false);
   const neprocitane = notifikacije.filter(n=>!n.procitana).length;
   const jeAdmin = korisnik.uloga === "admin" || korisnik.uloga === "ravnatelj";
 
+  if (jeApi && !korisnik.prihvatioUvjete) return <PrihvatiUvjete korisnik={korisnik} onPrihvaceno={()=>setKorisnik(prev=>({ ...prev, prihvatioUvjete:true }))} />;
   return (
     <div style={{ minHeight:"100vh", background:C.bg, fontFamily:"'Inter', system-ui, sans-serif", maxWidth:maxSirina, margin:"0 auto", display:"flex", flexDirection:"column", transition:"max-width 0.3s ease" }}>
       {postavkeModal && <PostavkeModal postavke={postavke} onZmijeni={zmijeniPostavku} onClose={()=>setPostavkeModal(false)} />}
