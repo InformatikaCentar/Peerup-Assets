@@ -66,6 +66,36 @@ router.get("/vlasnik/skole", samoVlasnik, async (_req, res) => {
   res.json({ skole: rows });
 });
 
+// DELETE /api/vlasnik/skole/:id — trajno briše školu (npr. testnu) sa svim korisnicima i objavama. Vlastitu školu nije moguće obrisati.
+router.delete("/vlasnik/skole/:id", samoVlasnik, async (req: any, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ greska: "Neispravna škola." });
+  if (id === req.session.schoolId) return res.status(400).json({ greska: "Ne možeš obrisati vlastitu školu." });
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const { rows } = await client.query(`SELECT naziv FROM schools WHERE id = $1`, [id]);
+    if (!rows.length) { await client.query("ROLLBACK"); return res.status(404).json({ greska: "Škola nije pronađena." }); }
+    await client.query(`DELETE FROM sadrzaj WHERE school_id = $1`, [id]);
+    await client.query(`DELETE FROM datoteke WHERE school_id = $1`, [id]);
+    await client.query(`DELETE FROM sadrzaj_verzija WHERE school_id = $1`, [id]);
+    await client.query(`UPDATE pozivni_kodovi SET iskoristen_skola_id = NULL WHERE iskoristen_skola_id = $1`, [id]);
+    await client.query(`DELETE FROM obavijesti WHERE user_id IN (SELECT id FROM users WHERE school_id = $1)`, [id]);
+    await client.query(`DELETE FROM password_reset_tokens WHERE user_id IN (SELECT id FROM users WHERE school_id = $1)`, [id]);
+    await client.query(`DELETE FROM users WHERE school_id = $1`, [id]);
+    await client.query(`DELETE FROM schools WHERE id = $1`, [id]);
+    await client.query("COMMIT");
+    logger.info({ schoolId: id }, "Vlasnica obrisala školu");
+    return res.json({ ok: true, naziv: rows[0].naziv });
+  } catch (err) {
+    await client.query("ROLLBACK").catch(() => {});
+    logger.error(err, "Greška pri brisanju škole");
+    return res.status(500).json({ greska: "Školu nije moguće obrisati." });
+  } finally {
+    client.release();
+  }
+});
+
 router.post("/vlasnik/kodovi", samoVlasnik, async (req, res) => {
   const napomena = String(req.body?.napomena || "").trim().slice(0, 120) || null;
   for (let i = 0; i < 5; i++) {

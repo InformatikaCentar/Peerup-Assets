@@ -2981,6 +2981,14 @@ function PilotKodovi() {
   const [kopiran, setKopiran] = useState("");
   const [radim, setRadim] = useState(false);
   const [skole, setSkole] = useState([]);
+  const [mojaSkolaId, setMojaSkolaId] = useState(null);
+  useEffect(() => { apiFetch("/auth/me").then(({ ok, data }) => { if (ok) setMojaSkolaId(data?.korisnik?.skolaId ?? null); }); }, []);
+  const obrisiSkolu = async (s) => {
+    if (!window.confirm(`Trajno obrisati školu „${s.naziv}”?\n\nObrisat će se svi njezini korisnici (${s.korisnika}), objave i datoteke. To se ne može poništiti.`)) return;
+    const { ok, data } = await apiFetch(`/vlasnik/skole/${s.id}`, { method:"DELETE" });
+    if (!ok) { alert(data?.greska || "Školu nije moguće obrisati."); return; }
+    ucitaj();
+  };
   const ucitaj = async () => {
     const { ok, data } = await apiFetch("/vlasnik/kodovi"); if (ok) setPodaci(data);
     const s = await apiFetch("/vlasnik/skole"); if (s.ok) setSkole(s.data.skole || []);
@@ -3021,6 +3029,9 @@ function PilotKodovi() {
             <div style={{ fontWeight:700, fontSize:14, color:C.ink }}>🏫 {s.naziv}</div>
             <div style={{ fontSize:12, color:C.inkMid, marginTop:2 }}>Šifra {s.sifra_skole} · registrirana {new Date(s.created_at).toLocaleDateString("hr-HR")} · {s.korisnika} korisnika</div>
             <div style={{ fontSize:12, color:C.inkLight, marginTop:2, wordBreak:"break-all" }}>Administrator: {s.administratori || "—"}{s.pozivni_kod ? ` · kod ${s.pozivni_kod}` : ""}</div>
+            {s.id !== mojaSkolaId && (
+              <button onClick={()=>obrisiSkolu(s)} style={{ marginTop:8, background:C.roseLight, border:"none", borderRadius:8, padding:"5px 10px", color:C.rose, fontWeight:600, fontSize:12, cursor:"pointer", fontFamily:"'Inter', system-ui, sans-serif" }}>🗑 Obriši školu</button>
+            )}
           </div>
         ))}
       </div>
