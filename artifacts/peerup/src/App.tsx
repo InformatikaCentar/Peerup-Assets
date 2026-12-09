@@ -3185,13 +3185,10 @@ function InstalirajAplikaciju() {
   };
   return (
     <div style={{ marginTop:14 }}>
-      <button onClick={instaliraj} style={{ width:"100%", display:"flex", alignItems:"center", gap:12, background:C.tealLight, border:"none", borderRadius:16, padding:"12px 14px", cursor:"pointer", fontFamily:"'Nunito', sans-serif", textAlign:"left" }}>
-        <img src="/favicon.svg" alt="" width={32} height={32} style={{ borderRadius:9, flexShrink:0 }} />
-        <span style={{ flex:1 }}>
-          <span style={{ display:"block", fontWeight:900, fontSize:14, color:C.ink }}>Instaliraj PeerUp na mobitel</span>
-          <span style={{ display:"block", fontWeight:700, fontSize:12, color:C.inkMid }}>Otvaraj ga jednim dodirom, kao pravu aplikaciju</span>
-        </span>
-        <span style={{ fontSize:18, color:C.teal, fontWeight:900 }}>↓</span>
+      <button onClick={instaliraj} style={{ margin:"0 auto", display:"flex", alignItems:"center", gap:8, background:C.tealLight, border:"none", borderRadius:999, padding:"7px 14px 7px 8px", cursor:"pointer", fontFamily:"'Nunito', sans-serif" }}>
+        <img src="/favicon.svg" alt="" width={22} height={22} style={{ borderRadius:6, flexShrink:0 }} />
+        <span style={{ fontWeight:800, fontSize:13, color:C.teal }}>Instaliraj PeerUp na mobitel</span>
+        <span style={{ fontSize:13, color:C.teal, fontWeight:900 }}>↓</span>
       </button>
       {uputeIOS && (
         <div style={{ marginTop:8, background:C.card, border:`1.5px solid ${C.cardBorder}`, borderRadius:14, padding:"12px 14px", fontSize:13, color:C.inkMid, lineHeight:1.6, fontWeight:600 }}>
@@ -3229,7 +3226,7 @@ function EkranDobrodoslica({ onLogin, onRegister, onDemo, onRegistracijaSkole })
             Učimo jedni<br/>od <span style={{ color:C.teal, background:`linear-gradient(transparent 62%, ${ZLATNA}66 62%)` }}>drugih</span>.
           </h1>
           <p style={{ margin:"14px 0 0", color:C.inkMid, fontSize:16, lineHeight:1.55, fontWeight:600, maxWidth:380 }}>
-            Školska platforma na kojoj učenici pomažu učenicima, uz podršku učitelja.
+            Školska platforma na kojoj učenici pomažu jedni drugima, uz podršku učitelja.
           </p>
         </div>
 
