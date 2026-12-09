@@ -4,6 +4,16 @@ import { Router } from "express";
 import { db, pool, usersTable } from "@workspace/db";
 import { and, eq, desc } from "drizzle-orm";
 import { logger } from "../lib/logger";
+import crypto from "crypto";
+
+// Svaka promjena sadržaja škole povećava njezin broj verzije — klijenti tako jeftino provjeravaju ima li novosti
+async function povecajVerziju(schoolId: number) {
+  await pool.query(
+    `INSERT INTO sadrzaj_verzija (school_id, verzija) VALUES ($1, 1)
+     ON CONFLICT (school_id) DO UPDATE SET verzija = sadrzaj_verzija.verzija + 1`,
+    [schoolId],
+  );
+}
 
 const router = Router();
 
@@ -25,6 +35,18 @@ async function prijavljeni(req: any, res: any, next: any) {
 
 const jeDjelatnik = (k: any) => ["admin", "ravnatelj", "ucitelj"].includes(k.uloga);
 
+// GET /api/sadrzaj/verzija — samo broj verzije (vrlo brzo)
+router.get("/sadrzaj/verzija", prijavljeni, async (req: any, res) => {
+  try {
+    const { rows } = await pool.query(`SELECT verzija FROM sadrzaj_verzija WHERE school_id = $1`, [req.korisnik.schoolId]);
+    res.setHeader("Cache-Control", "no-store");
+    return res.json({ verzija: Number(rows[0]?.verzija ?? 0) });
+  } catch (err) {
+    logger.error(err, "Greška pri provjeri verzije");
+    return res.status(500).json({ greska: "Interna greška servera." });
+  }
+});
+
 // GET /api/sadrzaj — sve vrste odjednom
 router.get("/sadrzaj", prijavljeni, async (req: any, res) => {
   try {
@@ -32,9 +54,10 @@ router.get("/sadrzaj", prijavljeni, async (req: any, res) => {
       `SELECT vrsta, podaci FROM sadrzaj WHERE school_id = $1 ORDER BY created_at DESC`,
       [req.korisnik.schoolId],
     );
-    const odgovor: Record<string, unknown[]> = {};
+    const ver = await pool.query(`SELECT verzija FROM sadrzaj_verzija WHERE school_id = $1`, [req.korisnik.schoolId]);
+    const odgovor: Record<string, any> = { _verzija: Number(ver.rows[0]?.verzija ?? 0) };
     for (const v of VRSTE) odgovor[v] = [];
-    for (const r of rows) if (odgovor[r.vrsta]) odgovor[r.vrsta].push(r.podaci);
+    for (const r of rows) if (Array.isArray(odgovor[r.vrsta])) odgovor[r.vrsta].push(r.podaci);
     return res.json(odgovor);
   } catch (err) {
     logger.error(err, "Greška pri dohvatu sadržaja");
@@ -62,6 +85,7 @@ router.put("/sadrzaj/:vrsta/:kljuc", prijavljeni, async (req: any, res) => {
        ON CONFLICT (school_id, vrsta, kljuc) DO UPDATE SET podaci = EXCLUDED.podaci, updated_at = now()`,
       [req.korisnik.schoolId, vrsta, String(kljuc).slice(0, 80), json, req.korisnik.id],
     );
+    await povecajVerziju(req.korisnik.schoolId);
     return res.json({ ok: true });
   } catch (err) {
     logger.error(err, "Greška pri spremanju sadržaja");
@@ -83,10 +107,44 @@ router.delete("/sadrzaj/:vrsta/:kljuc", prijavljeni, async (req: any, res) => {
       return res.status(403).json({ greska: "Ovu objavu može obrisati samo autor ili učitelj." });
     }
     await pool.query(`DELETE FROM sadrzaj WHERE school_id=$1 AND vrsta=$2 AND kljuc=$3`, [req.korisnik.schoolId, vrsta, kljuc]);
+    await povecajVerziju(req.korisnik.schoolId);
     return res.json({ ok: true });
   } catch (err) {
     logger.error(err, "Greška pri brisanju sadržaja");
     return res.status(500).json({ greska: "Interna greška servera." });
+  }
+});
+
+// POST /api/datoteka — sprema sliku ili datoteku (šalje se kao data URL), vraća adresu za prikaz
+const DOPUSTENE = /^(image\/(jpeg|png|gif|webp)|application\/pdf|text\/plain|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document)$/;
+router.post("/datoteka", prijavljeni, async (req: any, res) => {
+  const dataUrl = String(req.body?.dataUrl || "");
+  const m = dataUrl.match(/^data:([^;,]+);base64,(.+)$/);
+  if (!m || !DOPUSTENE.test(m[1])) return res.status(400).json({ greska: "Ova vrsta datoteke nije dopuštena." });
+  const buf = Buffer.from(m[2], "base64");
+  if (buf.length > 2_700_000) return res.status(413).json({ greska: "Datoteka je prevelika (najviše 2,5 MB)." });
+  try {
+    const id = crypto.randomBytes(16).toString("hex");
+    await pool.query(`INSERT INTO datoteke (id, school_id, vrsta, podaci, autor_id) VALUES ($1, $2, $3, $4, $5)`,
+      [id, req.korisnik.schoolId, m[1], buf, req.korisnik.id]);
+    return res.json({ url: `/api/datoteka/${id}` });
+  } catch (err) {
+    logger.error(err, "Greška pri spremanju datoteke");
+    return res.status(500).json({ greska: "Interna greška servera." });
+  }
+});
+
+// GET /api/datoteka/:id — prikaz datoteke (samo korisnicima iste škole); preglednik je pamti
+router.get("/datoteka/:id", prijavljeni, async (req: any, res) => {
+  try {
+    const { rows } = await pool.query(`SELECT vrsta, podaci FROM datoteke WHERE id = $1 AND school_id = $2`, [String(req.params.id), req.korisnik.schoolId]);
+    if (!rows.length) return res.status(404).end();
+    res.setHeader("Content-Type", rows[0].vrsta);
+    res.setHeader("Cache-Control", "private, max-age=31536000, immutable");
+    return res.end(rows[0].podaci);
+  } catch (err) {
+    logger.error(err, "Greška pri dohvatu datoteke");
+    return res.status(500).end();
   }
 });
 

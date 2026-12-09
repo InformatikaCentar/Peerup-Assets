@@ -46,6 +46,18 @@ CREATE TABLE IF NOT EXISTS sadrzaj (
 );
 CREATE INDEX IF NOT EXISTS "IDX_sadrzaj_skola_vrsta" ON sadrzaj (school_id, vrsta);
 ALTER TABLE users ADD COLUMN IF NOT EXISTS prihvatio_uvjete timestamptz;
+CREATE TABLE IF NOT EXISTS datoteke (
+  id text PRIMARY KEY,
+  school_id integer NOT NULL REFERENCES schools(id) ON DELETE CASCADE,
+  vrsta text NOT NULL,
+  podaci bytea NOT NULL,
+  autor_id integer REFERENCES users(id) ON DELETE SET NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS sadrzaj_verzija (
+  school_id integer PRIMARY KEY REFERENCES schools(id) ON DELETE CASCADE,
+  verzija bigint NOT NULL DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS password_reset_tokens (
   id SERIAL PRIMARY KEY,
   user_id integer NOT NULL REFERENCES users(id) ON DELETE CASCADE,

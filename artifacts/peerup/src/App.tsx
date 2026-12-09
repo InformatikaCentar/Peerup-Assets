@@ -917,15 +917,26 @@ async function smanjiSliku(file, max = 1000, kvaliteta = 0.8) {
   c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
   return c.toDataURL("image/jpeg", kvaliteta);
 }
+// Za prave korisnike datoteka se sprema na poslužitelj, a u objavi ostaje samo njezina adresa (manje podataka za prijenos)
+async function spremiNaPosluzitelj(dataUrl) {
+  if (typeof window === "undefined" || !window.__peerupApi) return { dataUrl };
+  const { ok, data } = await apiFetch("/datoteka", { method:"POST", body:{ dataUrl } });
+  if (!ok) throw new Error(data?.greska || "Datoteku nije moguće spremiti.");
+  return { url: data.url };
+}
 async function pripremiDatoteku(file) {
   if (file.type?.startsWith("image/")) {
     const dataUrl = await smanjiSliku(file, 1400, 0.82);
-    return { name: file.name, type: "image/jpeg", size: Math.round(dataUrl.length * 0.75), dataUrl };
+    return { name: file.name, type: "image/jpeg", size: Math.round(dataUrl.length * 0.75), ...(await spremiNaPosluzitelj(dataUrl)) };
   }
   if (file.size > MAX_DATOTEKA) throw new Error("Datoteka je prevelika (najviše 2,5 MB).");
-  return { name: file.name, type: file.type, size: file.size, dataUrl: await procitajKaoDataUrl(file) };
+  return { name: file.name, type: file.type, size: file.size, ...(await spremiNaPosluzitelj(await procitajKaoDataUrl(file))) };
 }
-const urlDatoteke = (d) => d?.dataUrl || (typeof Blob !== "undefined" && d instanceof Blob ? URL.createObjectURL(d) : "");
+async function pripremiSliku(file) {
+  const r = await spremiNaPosluzitelj(await smanjiSliku(file, 900, 0.75));
+  return r.url || r.dataUrl;
+}
+const urlDatoteke = (d) => d?.url || d?.dataUrl || (typeof Blob !== "undefined" && d instanceof Blob ? URL.createObjectURL(d) : "");
 
 function PregledDatotekeModal({ materijal, onClose }) {
   const [tekstSadrzaj, setTekstSadrzaj] = useState(null);
@@ -935,8 +946,8 @@ function PregledDatotekeModal({ materijal, onClose }) {
 
   useEffect(() => {
     if (isTekst) {
-      if (materijal.datoteka?.dataUrl) {
-        fetch(materijal.datoteka.dataUrl).then(r => r.text()).then(setTekstSadrzaj).catch(() => {});
+      if (materijal.datoteka?.url || materijal.datoteka?.dataUrl) {
+        fetch(urlDatoteke(materijal.datoteka), { credentials:"include" }).then(r => r.text()).then(setTekstSadrzaj).catch(() => {});
       } else {
         const reader = new FileReader();
         reader.onload = e => setTekstSadrzaj(e.target.result);
@@ -1679,10 +1690,10 @@ function SkolskiBuvljak({ korisnik, razmjena, setRazmjena, addBodovi, onNotifika
   const handleSlikeChange = async (e) => {
     const files = Array.from(e.target.files).slice(0, 4);
     try {
-      const slike = await Promise.all(files.map(fl => smanjiSliku(fl, 900, 0.75)));
+      const slike = await Promise.all(files.map(fl => pripremiSliku(fl)));
       setNovaStvar(p=>({...p, slike}));
       setSlika_urls(slike);
-    } catch { alert("Fotografije nije moguće učitati."); }
+    } catch (err) { alert(err?.message || "Fotografije nije moguće učitati."); }
   };
 
   const potvrdiDonaciju = () => {
@@ -4059,11 +4070,20 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
   const [sadrzajUcitan, setSadrzajUcitan] = useState(!jeApi);
   const sadrzajUcitanRef = useRef(false);
   const [sinkGreska, setSinkGreska] = useState("");
-  const ucitajSadrzaj = async () => {
+  const verzijaRef = useRef(-1);
+  const [osvjezavam, setOsvjezavam] = useState(false);
+  const [zadnjeOsvjezeno, setZadnjeOsvjezeno] = useState(null);
+  const ucitajSadrzaj = async (prisilno = false) => {
     if (!jeApi || naCekanjuRef.current > 0) return;
-    if (sadrzajUcitanRef.current && typeof document !== "undefined" && document.hidden) return; // ne osvježava dok je aplikacija u pozadini
+    if (!prisilno && sadrzajUcitanRef.current && typeof document !== "undefined" && document.hidden) return; // ne osvježava dok je aplikacija u pozadini
+    if (!prisilno && sadrzajUcitanRef.current) {
+      const v = await apiFetch("/sadrzaj/verzija");
+      if (v.ok && v.data?.verzija === verzijaRef.current) { setZadnjeOsvjezeno(new Date()); return; }
+    }
     const { ok, data } = await apiFetch("/sadrzaj");
     if (!ok || naCekanjuRef.current > 0) return;
+    verzijaRef.current = data._verzija ?? -1;
+    setZadnjeOsvjezeno(new Date());
     Object.entries(sinkPodaci).forEach(([vrsta, [, postavi]]) => {
       const lista = Array.isArray(data?.[vrsta]) ? data[vrsta] : [];
       const mapa = {};
@@ -4077,10 +4097,11 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
   useEffect(() => {
     if (!jeApi) return;
     ucitajSadrzaj();
-    const iv = setInterval(ucitajSadrzaj, 30000);
+    window.__peerupApi = true;
+    const iv = setInterval(() => ucitajSadrzaj(), 120000);
     const vidljivo = () => { if (!document.hidden) ucitajSadrzaj(); };
     document.addEventListener("visibilitychange", vidljivo);
-    return () => { clearInterval(iv); document.removeEventListener("visibilitychange", vidljivo); };
+    return () => { clearInterval(iv); document.removeEventListener("visibilitychange", vidljivo); window.__peerupApi = false; };
   }, []);
   const posaljiPromjene = (vrsta, lista) => {
     if (!jeApi || !sadrzajUcitan) return;
@@ -4115,6 +4136,9 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
     if (komentarIdx != null) setter(prev => prev.map(x => x.id === stavkaId ? { ...x, komentari:(x.komentari||[]).filter((_, i) => i !== komentarIdx) } : x));
     else setter(prev => prev.filter(x => x.id !== stavkaId));
   };
+
+  useEffect(() => { if (jeApi && sadrzajUcitanRef.current) ucitajSadrzaj(); }, [aktTab]);
+  const osvjeziRucno = async () => { setOsvjezavam(true); await ucitajSadrzaj(true); setOsvjezavam(false); };
 
   /* Ljestvica škole s poslužitelja */
   const [apiLjestvica, setApiLjestvica] = useState([]);
@@ -4247,6 +4271,15 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
           <div role="alert" style={{ margin:"10px 16px 4px", background:C.roseLight, border:`1px solid ${C.rose}55`, color:C.ink, borderRadius:10, padding:"10px 12px", fontSize:13, display:"flex", gap:8, alignItems:"center" }}>
             <span style={{ flex:1 }}>⚠ {sinkGreska}</span>
             <button onClick={()=>setSinkGreska("")} aria-label="Zatvori" style={{ background:"none", border:"none", cursor:"pointer", color:C.inkMid, fontSize:14 }}>✕</button>
+          </div>
+        )}
+        {jeApi && sadrzajUcitan && ["ucimo","biljeske","buvljak","price","volontiranje","bodovi"].includes(aktTab) && (
+          <div style={{ display:"flex", justifyContent:"flex-end", alignItems:"center", gap:8, padding:"8px 16px 0" }}>
+            {zadnjeOsvjezeno && <span style={{ fontSize:11, color:C.inkLight }}>Ažurirano u {zadnjeOsvjezeno.toLocaleTimeString("hr-HR", { hour:"2-digit", minute:"2-digit" })}</span>}
+            <button onClick={osvjeziRucno} disabled={osvjezavam} title="Dohvati najnovije objave" style={{ display:"flex", alignItems:"center", gap:5, background:C.card, border:`1px solid ${C.cardBorder}`, borderRadius:8, padding:"5px 10px", fontSize:12, fontWeight:600, color:C.teal, cursor:osvjezavam?"default":"pointer", fontFamily:"'Inter', system-ui, sans-serif" }}>
+              <span style={{ display:"inline-block", animation: osvjezavam ? "peerupVrti 0.8s linear infinite" : "none" }}>↻</span> {osvjezavam ? "Osvježavam…" : "Osvježi"}
+            </button>
+            <style>{"@keyframes peerupVrti { to { transform: rotate(360deg); } }"}</style>
           </div>
         )}
         {jeApi && !sadrzajUcitan && (
