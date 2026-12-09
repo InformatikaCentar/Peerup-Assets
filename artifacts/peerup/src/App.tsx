@@ -3258,7 +3258,7 @@ function EkranDobrodoslica({ onLogin, onRegister, onDemo, onRegistracijaSkole })
         {/* Glavna poruka */}
         <div style={{ marginTop:"min(9vh, 64px)" }}>
           <h1 style={{ margin:0, fontWeight:900, fontSize:"clamp(32px, 9vw, 42px)", lineHeight:1.08, color:C.ink, letterSpacing:-1.2 }}>
-            Učimo jedni<br/>od <span style={{ color:C.teal, background:`linear-gradient(transparent 62%, ${ZLATNA}66 62%)` }}>drugih</span>.
+            Učimo jedni<br/>od <span style={{ color:C.teal, background:`linear-gradient(transparent 62%, ${ZLATNA}66 62%)` }}>drugih</span>
           </h1>
           <p style={{ margin:"14px 0 0", color:C.inkMid, fontSize:16, lineHeight:1.55, fontWeight:600, maxWidth:380 }}>
             Školska platforma na kojoj učenici pomažu jedni drugima, uz podršku učitelja.
