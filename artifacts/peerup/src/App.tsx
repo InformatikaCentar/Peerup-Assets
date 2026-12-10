@@ -3092,6 +3092,8 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
   const [genIdentifikator, setGenIdentifikator] = useState("");
   const [filterKodovi, setFilterKodovi] = useState("svi");
   const [traziKod, setTraziKod] = useState("");
+  const [traziKor, setTraziKor] = useState("");
+  const [prikaziNekoristene, setPrikaziNekoristene] = useState(false);
   const [kopiran, setKopiran] = useState(null);
   const [apiKorisnici, setApiKorisnici] = useState(null);
   const [apiKorisniciGreska, setApiKorisniciGreska] = useState("");
@@ -3310,8 +3312,30 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
             {apiKorisniciGreska && (
               <div style={{ background:C.roseLight, border:`1px solid ${C.rose}33`, borderRadius:10, padding:12, marginTop:8, color:C.rose, fontSize:13 }}>⚠ {apiKorisniciGreska}</div>
             )}
-            <div style={{ marginTop:12 }}>
-              {aktivniClanovi.map(c=>{
+            <input value={traziKor} onChange={e=>setTraziKor(e.target.value)} placeholder="🔍 Traži po imenu, kodu ili razredu" style={{ width:"100%", boxSizing:"border-box", padding:"9px 12px", borderRadius:10, border:`1px solid ${C.cardBorder}`, background:C.card, color:C.ink, fontSize:13, margin:"12px 0 8px", fontFamily:"'Inter', system-ui, sans-serif" }} />
+            {(() => {
+              const nekoristeni = aktivniClanovi.filter(c => c.firstLogin).length;
+              const prijavljenih = aktivniClanovi.length - nekoristeni;
+              return (
+                <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8, flexWrap:"wrap", fontSize:12, color:C.inkLight, marginBottom:4 }}>
+                  <span>{prijavljenih} prijavljenih korisnika{nekoristeni > 0 && !prikaziNekoristene ? ` · ${nekoristeni} kodova čeka prvu prijavu` : ""}</span>
+                  {nekoristeni > 0 && (
+                    <button onClick={()=>setPrikaziNekoristene(v=>!v)} style={{ background:"none", border:"none", padding:0, color:C.teal, fontWeight:600, fontSize:12, cursor:"pointer", fontFamily:"'Inter', system-ui, sans-serif" }}>
+                      {prikaziNekoristene ? "Sakrij nekorištene kodove" : "Prikaži i nekorištene kodove"}
+                    </button>
+                  )}
+                </div>
+              );
+            })()}
+            <div style={{ marginTop:8 }}>
+              {aktivniClanovi
+                .filter(c => prikaziNekoristene || !c.firstLogin)
+                .filter(c => { const q = traziKor.trim().toLowerCase(); return !q || [c.ime, c.prezime, c.kod, c.razred, c.email].filter(Boolean).join(" ").toLowerCase().includes(q); })
+                .sort((a, b) => {
+                  const red = { admin:0, ravnatelj:1, ucitelj:2, ucenik:3 };
+                  return (red[a.uloga] ?? 9) - (red[b.uloga] ?? 9) || String(a.razred||"").localeCompare(String(b.razred||""), "hr", { numeric:true }) || String(a.prezime||"").localeCompare(String(b.prezime||""), "hr") || String(a.ime||"").localeCompare(String(b.ime||""), "hr");
+                })
+                .map(c=>{
                 const ub = ulogaBoja(c.uloga);
                 return (
                   <div key={c.id} style={{ background:c.zakljucan?C.roseLight:C.card, border:`1px solid ${c.zakljucan?C.rose+"66":C.cardBorder}`, borderRadius:10, padding:"12px 14px", marginBottom:8 }}>
