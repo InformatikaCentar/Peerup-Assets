@@ -994,7 +994,7 @@ async function pripremiSliku(file) {
 }
 const urlDatoteke = (d) => d?.url || d?.dataUrl || (typeof Blob !== "undefined" && d instanceof Blob ? URL.createObjectURL(d) : "");
 
-function PregledDatotekeModal({ materijal, onClose }) {
+function PregledDatotekeModal({ materijal, onClose, onUkloniDodatno }) {
   const [tekstSadrzaj, setTekstSadrzaj] = useState(null);
   const isImage = materijal.datoteka && materijal.datoteka.type && materijal.datoteka.type.startsWith("image/");
   const isPdf   = materijal.datoteka && materijal.datoteka.type === "application/pdf";
@@ -1097,6 +1097,28 @@ function PregledDatotekeModal({ materijal, onClose }) {
         ) : (
           <div style={{ background:C.bgDeep, borderRadius:10, padding:16 }}>
             <div style={{ color:C.inkMid, fontSize:13, lineHeight:1.8 }}>{materijal.opis}</div>
+          </div>
+        )}
+
+        {/* Naknadno dodani materijali */}
+        {(materijal.dodatno || []).length > 0 && (
+          <div style={{ marginTop:18 }}>
+            <div style={{ fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1, marginBottom:10 }}>📎 Dodani materijali ({materijal.dodatno.length})</div>
+            {materijal.dodatno.map((d, i) => (
+              <div key={i} style={{ background:C.bgDeep, borderRadius:10, padding:10, marginBottom:8 }}>
+                {d.datoteka?.type?.startsWith("image/") && (
+                  <img src={urlDatoteke(d.datoteka)} alt={d.datoteka.name} style={{ width:"100%", maxHeight:260, objectFit:"contain", borderRadius:8, background:C.card, marginBottom:8 }} />
+                )}
+                <div style={{ display:"flex", alignItems:"center", gap:8 }}>
+                  <div style={{ flex:1, minWidth:0 }}>
+                    <div style={{ fontSize:13, fontWeight:600, color:C.ink, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>{d.datoteka?.name}</div>
+                    <div style={{ fontSize:11, color:C.inkLight }}>{d.datum}{d.datoteka?.size ? ` · ${(d.datoteka.size/1024).toFixed(0)} KB` : ""}</div>
+                  </div>
+                  <a href={urlDatoteke(d.datoteka)} download={d.datoteka?.name} target="_blank" rel="noreferrer" style={{ background:C.teal, color:"#fff", borderRadius:8, padding:"6px 10px", fontSize:12, fontWeight:600, textDecoration:"none" }}>Otvori</a>
+                  {onUkloniDodatno && <button onClick={()=>{ if (window.confirm(`Ukloniti „${d.datoteka?.name}”?`)) onUkloniDodatno(i); }} title="Ukloni dodani materijal" style={{ background:"none", border:"none", cursor:"pointer", color:C.inkLight, fontSize:15 }}>✕</button>}
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </div>
@@ -1599,6 +1621,27 @@ function Biljeske({ korisnik, materijali, setMaterijali, addBodovi, onNotifikaci
   const [modal, setModal] = useState(false);
   const [pregled, setPregled] = useState(null);
   const [kvizMaterijal, setKvizMaterijal] = useState(null);
+  const dodatnoRef = useRef(null);
+  const [dodajeZa, setDodajeZa] = useState(null);
+  const [dodajem, setDodajem] = useState(false);
+  const smijeDodati = (m) => jeMojaObjava(m, korisnik, "autor") || jeAdministrator(korisnik);
+  const dodajNaknadno = async (e) => {
+    const fl = e.target.files?.[0]; e.target.value = "";
+    if (!fl || !dodajeZa) return;
+    setDodajem(true);
+    try {
+      const d = await pripremiDatoteku(fl);
+      const zapis = { datoteka:d, datum:new Date().toLocaleDateString("hr-HR") };
+      setMaterijali(prev => prev.map(x => x.id === dodajeZa ? { ...x, dodatno:[...(x.dodatno || []), zapis] } : x));
+      setPregled(prev => prev && prev.id === dodajeZa ? { ...prev, dodatno:[...(prev.dodatno || []), zapis] } : prev);
+      onNotifikacija({ tekst:`📎 Dodano: ${d.name}`, boja:C.plum });
+    } catch (err) { alert(err?.message || "Datoteku nije moguće dodati."); }
+    setDodajem(false); setDodajeZa(null);
+  };
+  const ukloniDodatno = (mId, idx) => {
+    setMaterijali(prev => prev.map(x => x.id === mId ? { ...x, dodatno:(x.dodatno || []).filter((_, i) => i !== idx) } : x));
+    setPregled(prev => prev && prev.id === mId ? { ...prev, dodatno:(prev.dodatno || []).filter((_, i) => i !== idx) } : prev);
+  };
   const [noviBiljezak, setNoviBiljezak] = useState({ predmet:"Matematika", lekcija:"", tip:"Bilješke", opis:"", sadrzaj:"", datoteka:null });
   const tipovi = ["Svi","Bilješke","Sažetak","Umna mapa"];
   const filtered = materijali.filter(m=>(predFilter==="Svi"||m.predmet===predFilter)&&(tipFilter==="Svi"||m.tip===tipFilter));
@@ -1624,7 +1667,8 @@ function Biljeske({ korisnik, materijali, setMaterijali, addBodovi, onNotifikaci
 
   return (
     <div>
-      {pregled && <PregledDatotekeModal materijal={pregled} onClose={()=>setPregled(null)} />}
+      {pregled && <PregledDatotekeModal materijal={pregled} onClose={()=>setPregled(null)} onUkloniDodatno={smijeDodati(pregled) ? (i)=>ukloniDodatno(pregled.id, i) : undefined} />}
+      <input ref={dodatnoRef} type="file" accept="image/*,.pdf,.docx,.txt" style={{ display:"none" }} onChange={dodajNaknadno} />
       {kvizMaterijal && <KvizModal materijal={kvizMaterijal} onClose={()=>setKvizMaterijal(null)} addBodovi={addBodovi} onNotifikacija={onNotifikacija} />}
       {modal && (
         <div onClick={()=>setModal(false)} style={{ position:"fixed", inset:0, background:"#1a161288", zIndex:500, display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
@@ -1707,7 +1751,11 @@ function Biljeske({ korisnik, materijali, setMaterijali, addBodovi, onNotifikaci
                 <div style={{ marginTop:10, display:"flex", gap:6, alignItems:"center", flexWrap:"wrap" }}>
                   <span style={{ color:C.inkLight, fontSize:12 }}>⬇ {m.preuzimanja}</span>
                   <span style={{ color:C.inkLight, fontSize:12 }}>📅 {m.datum}</span>
-                  <div style={{ marginLeft:"auto", display:"flex", gap:6 }}>
+                  {(m.dodatno || []).length > 0 && <span style={{ color:C.plum, fontSize:12, fontWeight:600 }}>📎 +{m.dodatno.length}</span>}
+                  <div style={{ marginLeft:"auto", display:"flex", gap:6, flexWrap:"wrap", justifyContent:"flex-end" }}>
+                    {smijeDodati(m) && (m.dodatno || []).length < 10 && (
+                      <Btn label={dodajem && dodajeZa===m.id ? "Dodajem…" : "📎 Dodaj"} small color={C.plum} outline disabled={dodajem} onClick={()=>{ setDodajeZa(m.id); setTimeout(()=>dodatnoRef.current?.click(), 0); }} />
+                    )}
                     <Btn label="👁 Pregled" small color={m.datoteka||m.sadrzajRich||m.sadrzaj?C.teal:C.blue} onClick={()=>setPregled(m)} />
                     <Btn label="🧠 Kviz" small color={C.plum} onClick={()=>setKvizMaterijal(m)} />
                   </div>
