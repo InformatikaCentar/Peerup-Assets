@@ -66,6 +66,7 @@ CREATE TABLE IF NOT EXISTS obavijesti (
   procitana boolean NOT NULL DEFAULT false,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE obavijesti ADD COLUMN IF NOT EXISTS vrsta text NOT NULL DEFAULT 'upozorenje';
 CREATE TABLE IF NOT EXISTS pozivni_kodovi (
   kod text PRIMARY KEY,
   napomena text,

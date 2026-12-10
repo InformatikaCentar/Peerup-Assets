@@ -112,7 +112,7 @@ router.delete("/sadrzaj/:vrsta/:kljuc", prijavljeni, async (req: any, res) => {
     }
     await pool.query(`DELETE FROM sadrzaj WHERE school_id=$1 AND vrsta=$2 AND kljuc=$3`, [req.korisnik.schoolId, vrsta, kljuc]);
     // Kad djelatnik ukloni tuđu objavu (npr. zbog kršenja pravila), učeniku se oduzimaju bodovi dobiveni za nju
-    const bodoviZaObjavu: Record<string, number> = { ponude: 8, materijali: 12, razmjena: 10, price: 5 };
+    const bodoviZaObjavu: Record<string, number> = { materijali: 12, razmjena: 10, price: 5 };
     const oduzmi = bodoviZaObjavu[vrsta];
     if (oduzmi && rows[0].autor_id && rows[0].autor_id !== req.korisnik.id) {
       const r = await pool.query(
@@ -205,6 +205,38 @@ router.post("/bodovi/dodijeli", prijavljeni, async (req: any, res) => {
   }
 });
 
+// POST /api/instrukcije/potvrda — administrator potvrđuje (ili poništava) održane instrukcije;
+// pomagaču se dodjeljuju (ili oduzimaju) bodovi i šalje obavijest
+router.post("/instrukcije/potvrda", prijavljeni, async (req: any, res) => {
+  const k = req.korisnik;
+  if (k.uloga !== "admin" && k.uloga !== "ravnatelj") return res.status(403).json({ greska: "Samo administrator potvrđuje instrukcije." });
+  const odrzano = !!req.body?.odrzano;
+  const opis = String(req.body?.opis || "").slice(0, 120);
+  const primatelji: [number, number, string][] = [];
+  const pomagacId = Number(req.body?.pomagacId), ucenikId = Number(req.body?.ucenikId);
+  if (Number.isInteger(pomagacId)) primatelji.push([pomagacId, 10, "Hvala što pomažeš!"]);
+  if (Number.isInteger(ucenikId) && ucenikId !== pomagacId) primatelji.push([ucenikId, 5, "Bravo što učiš!"]);
+  if (!primatelji.length) return res.status(400).json({ greska: "Neispravni podaci." });
+  try {
+    let azurirano = 0;
+    for (const [id, b, poruka] of primatelji) {
+      const { rows } = await pool.query(
+        `UPDATE users SET bodovi = GREATEST(0, bodovi + $1) WHERE id = $2 AND school_id = $3 AND uloga = 'ucenik' RETURNING id`,
+        [odrzano ? b : -b, id, k.schoolId],
+      );
+      azurirano += rows.length;
+      if (rows.length && odrzano) {
+        await pool.query(`INSERT INTO obavijesti (user_id, tekst, vrsta) VALUES ($1, $2, 'pohvala')`,
+          [id, `Instrukcije${opis ? ` (${opis})` : ""} potvrđene su kao održane. Dobio/la si ${b} bodova. ${poruka}`]);
+      }
+    }
+    return res.json({ azurirano });
+  } catch (err) {
+    logger.error(err, "Greška pri potvrdi instrukcija");
+    return res.status(500).json({ greska: "Interna greška servera." });
+  }
+});
+
 // GET /api/ljestvica — najboljih 50 u školi
 router.get("/ljestvica", prijavljeni, async (req: any, res) => {
   try {
@@ -245,7 +277,7 @@ router.put("/avatar", prijavljeni, async (req: any, res) => {
 router.get("/obavijesti", prijavljeni, async (req: any, res) => {
   try {
     const { rows } = await pool.query(
-      `UPDATE obavijesti SET procitana = true WHERE user_id = $1 AND NOT procitana RETURNING id, tekst, created_at`,
+      `UPDATE obavijesti SET procitana = true WHERE user_id = $1 AND NOT procitana RETURNING id, tekst, vrsta, created_at`,
       [req.korisnik.id],
     );
     return res.json({ obavijesti: rows });
