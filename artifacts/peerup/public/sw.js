@@ -1,7 +1,7 @@
 // PeerUp service worker — omogućuje instalaciju aplikacije na mobitel.
 // Statične datoteke (ikone, stilovi, skripte) spremaju se za brže učitavanje;
 // /api zahtjevi uvijek idu na server (podaci su uvijek svježi).
-const CACHE = "peerup-v1";
+const CACHE = "peerup-v2";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {
@@ -13,7 +13,7 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   const url = new URL(req.url);
-  if (req.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api")) return;
+  if (req.method !== "GET" || url.origin !== self.location.origin || url.pathname.startsWith("/api") || url.pathname === "/version.json") return;
 
   // Stranice: najprije mreža, a bez interneta zadnja spremljena verzija
   if (req.mode === "navigate") {

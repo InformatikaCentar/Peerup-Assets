@@ -4610,7 +4610,32 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
   };
 
   useEffect(() => { if (jeApi && sadrzajUcitanRef.current) ucitajSadrzaj(); }, [aktTab]);
-  const osvjeziRucno = async () => { setOsvjezavam(true); await ucitajSadrzaj(true); setOsvjezavam(false); };
+  /* Nova verzija aplikacije: provjera /version.json */
+  const [novaVerzija, setNovaVerzija] = useState(false);
+  const provjeriVerziju = async (odmahOsvjezi = false) => {
+    if (typeof __APP_VERSION__ === "undefined") return false;
+    try {
+      const r = await fetch(`/version.json?t=${Date.now()}`, { cache:"no-store" });
+      if (!r.ok) return false;
+      const { verzija } = await r.json();
+      if (verzija && verzija !== __APP_VERSION__) {
+        // Zaštita od ponavljanja: za istu novu verziju stranica se automatski osvježava samo jednom
+        let vecPokusano = false;
+        try { vecPokusano = sessionStorage.getItem("peerup-osvjezeno") === verzija; sessionStorage.setItem("peerup-osvjezeno", verzija); } catch {}
+        if (odmahOsvjezi && !vecPokusano) { window.location.reload(); return true; }
+        setNovaVerzija(true);
+      }
+    } catch {}
+    return false;
+  };
+  useEffect(() => {
+    provjeriVerziju(true);  // pri otvaranju odmah učitaj najnoviju verziju
+    const iv = setInterval(() => provjeriVerziju(false), 300000);
+    const vidljivo = () => { if (!document.hidden) provjeriVerziju(true); };  // povratak u aplikaciju
+    document.addEventListener("visibilitychange", vidljivo);
+    return () => { clearInterval(iv); document.removeEventListener("visibilitychange", vidljivo); };
+  }, []);
+  const osvjeziRucno = async () => { setOsvjezavam(true); if (await provjeriVerziju(true)) return; await ucitajSadrzaj(true); setOsvjezavam(false); };
 
   /* Povuci prema dolje za osvježavanje (kao u drugim aplikacijama na mobitelu) */
   const [povlacenje, setPovlacenje] = useState(0);
@@ -4700,6 +4725,14 @@ function GlavnaAplikacija({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, 
   if (jeApi && !korisnik.prihvatioUvjete) return <PrihvatiUvjete korisnik={korisnik} onPrihvaceno={()=>setKorisnik(prev=>({ ...prev, prihvatioUvjete:true }))} />;
   return (
     <div style={{ minHeight:"100vh", background:C.bg, fontFamily:"'Inter', system-ui, sans-serif", maxWidth:maxSirina, margin:"0 auto", display:"flex", flexDirection:"column", transition:"max-width 0.3s ease" }}>
+      {novaVerzija && (
+        <div style={{ position:"fixed", left:12, right:12, bottom:84, zIndex:4000, display:"flex", justifyContent:"center", pointerEvents:"none" }}>
+          <div style={{ pointerEvents:"auto", background:C.ink, color:"#fff", borderRadius:12, padding:"10px 12px 10px 14px", display:"flex", alignItems:"center", gap:10, boxShadow:"0 6px 20px #0003", maxWidth:420, width:"100%" }}>
+            <span style={{ flex:1, fontSize:13 }}>✨ Dostupna je nova verzija aplikacije.</span>
+            <button onClick={()=>window.location.reload()} style={{ background:C.gold, color:C.goldDark, border:"none", borderRadius:8, padding:"7px 12px", fontWeight:700, fontSize:13, cursor:"pointer", fontFamily:"'Inter', system-ui, sans-serif" }}>Osvježi</button>
+          </div>
+        </div>
+      )}
       {serverObavijesti.length > 0 && (
         <div style={{ position:"fixed", inset:0, background:"#1a161288", zIndex:4500, display:"flex", alignItems:"center", justifyContent:"center", padding:20 }}>
           <div style={{ background:C.card, borderRadius:14, padding:20, width:"100%", maxWidth:380, border:`1px solid ${C.cardBorder}` }}>

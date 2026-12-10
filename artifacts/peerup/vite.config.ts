@@ -20,6 +20,9 @@ if (Number.isNaN(port) || port <= 0) {
 
 const basePath = process.env.BASE_PATH;
 
+// Oznaka verzije: aplikacija je uspoređuje s /version.json i sama se osvježi kad izađe nova verzija
+const VERZIJA = String(Date.now());
+
 if (!basePath) {
   throw new Error(
     "BASE_PATH environment variable is required but was not provided.",
@@ -28,7 +31,14 @@ if (!basePath) {
 
 export default defineConfig({
   base: basePath,
+  define: { __APP_VERSION__: JSON.stringify(VERZIJA) },
   plugins: [
+    {
+      name: "peerup-verzija",
+      generateBundle() {
+        this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ verzija: VERZIJA }) });
+      },
+    },
     react(),
     tailwindcss(),
     runtimeErrorOverlay(),
