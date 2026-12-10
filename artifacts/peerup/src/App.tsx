@@ -3091,6 +3091,7 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
   const [genBroj, setGenBroj] = useState(5);
   const [genIdentifikator, setGenIdentifikator] = useState("");
   const [filterKodovi, setFilterKodovi] = useState("svi");
+  const [traziKod, setTraziKod] = useState("");
   const [kopiran, setKopiran] = useState(null);
   const [apiKorisnici, setApiKorisnici] = useState(null);
   const [apiKorisniciGreska, setApiKorisniciGreska] = useState("");
@@ -3122,6 +3123,16 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
   useEffect(() => {
     if (jeApiKorisnik) { ucitajApiKorisnike(); ucitajApiKodove(); }
   }, [jeApiKorisnik]);
+  // Pri svakom otvaranju kartica Kodovi, Korisnici i Pregled dohvati svježe podatke (npr. tko se u međuvremenu prijavio)
+  useEffect(() => {
+    if (jeApiKorisnik && ["kodovi","korisnici","pregled"].includes(tab)) { ucitajApiKorisnike(); ucitajApiKodove(); }
+  }, [tab]);
+  useEffect(() => {
+    if (!jeApiKorisnik) return;
+    const vidljivo = () => { if (!document.hidden) { ucitajApiKorisnike(); ucitajApiKodove(); } };
+    document.addEventListener("visibilitychange", vidljivo);
+    return () => document.removeEventListener("visibilitychange", vidljivo);
+  }, []);
 
   const aktivniClanovi = jeApiKorisnik ? (apiKorisnici || []) : clanovi;
 
@@ -3205,6 +3216,8 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
   };
 
   const prikazaniKodovi = (jeApiKorisnik ? (apiKodovi || []) : kodovi).filter(k=>{
+    const q = traziKod.trim().toLowerCase();
+    if (q && ![k.kod, k.ime, k.prezime, k.razred, k.identifikator].filter(Boolean).join(" ").toLowerCase().includes(q)) return false;
     if (filterKodovi === "slobodni") return !k.koristen || k.koristenGodina !== tekucaGodina;
     if (filterKodovi === "koristeni") return k.koristen && k.koristenGodina === tekucaGodina;
     if (filterKodovi === "ucenik") return k.uloga==="ucenik";
@@ -3369,6 +3382,7 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
                 <button key={k} onClick={()=>setFilterKodovi(k)} style={{ flexShrink:0, padding:"5px 12px", borderRadius:6, background:filterKodovi===k?C.plum:C.bgDeep, color:filterKodovi===k?C.card:C.inkMid, border:`1px solid ${filterKodovi===k?C.plum:C.cardBorder}`, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:12, cursor:"pointer" }}>{l}</button>
               ))}
             </div>
+            <input value={traziKod} onChange={e=>setTraziKod(e.target.value)} placeholder="🔍 Traži po imenu, kodu ili razredu" style={{ width:"100%", boxSizing:"border-box", padding:"9px 12px", borderRadius:10, border:`1px solid ${C.cardBorder}`, background:C.card, color:C.ink, fontSize:13, marginBottom:10, fontFamily:"'Inter', system-ui, sans-serif" }} />
             <div style={{ color:C.inkLight, fontSize:12, marginBottom:10 }}>{prikazaniKodovi.length} kod(ova)</div>
             {prikazaniKodovi.map(k=>(
               <div key={k.id} style={{ background:C.card, border:`1px solid ${k.koristen?C.cardBorder:C.green}33`, borderRadius:10, padding:"10px 12px", marginBottom:6, display:"flex", gap:8, alignItems:"center" }}>
@@ -3378,9 +3392,15 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
                     <span title={k.koristen ? "Kod je iskorišten" : "Kod još nitko nije iskoristio"} style={{ background: k.koristen && k.koristenGodina===tekucaGodina ? C.bgDeep : k.koristen ? C.amberLight : C.greenLight, color: k.koristen && k.koristenGodina===tekucaGodina ? C.inkLight : k.koristen ? C.amber : C.green, fontSize:10, fontWeight:600, borderRadius:6, padding:"1px 7px" }}>{k.koristen && k.koristenGodina===tekucaGodina ? `Korišten ${tekucaGodina}` : k.koristen ? `Prošla god.` : "Slobodan"}</span>
                   </div>
                   <div style={{ fontSize:11, color:C.inkLight }}>
-                    {k.uloga==="ucenik"?"🧑‍🎓":"👩‍🏫"} {k.uloga==="ucenik"?`${k.razred} razred`:"Učitelj"}{k.lozinka ? <> · Lozinka: <span style={{ fontFamily:"monospace", color:C.inkMid }}>{k.lozinka}</span></> : null}{k.ime ? ` · ${k.ime} ${k.prezime ?? ""}` : ""}
+                    {k.uloga==="ucenik"?"🧑‍🎓":"👩‍🏫"} {k.uloga==="ucenik"?`${k.razred} razred`:"Učitelj"}{k.lozinka ? <> · Lozinka: <span style={{ fontFamily:"monospace", color:C.inkMid }}>{k.lozinka}</span></> : null}
                   </div>
                   <div style={{ display:"flex", gap:6, flexWrap:"wrap", marginTop:2 }}>
+                    {k.koristen && k.ime && (
+                      <span style={{ fontSize:12.5, color:C.ink, fontWeight:700 }}>👤 {k.ime} {k.prezime || ""}</span>
+                    )}
+                    {k.koristen && !k.ime && (
+                      <span style={{ fontSize:11, color:C.inkLight }}>Prijavljen/a, ime još nije upisano</span>
+                    )}
                     {k.identifikator && (
                       <span style={{ fontSize:11, color:C.plum, fontWeight:600 }}>🏷 {k.identifikator}</span>
                     )}
