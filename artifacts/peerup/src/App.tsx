@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo, Fragment } from "react";
 
 const C = {
   bg:"#f7f3ee", bgDeep:"#efe9e0", card:"#ffffff", cardBorder:"#e8e0d5",
@@ -514,6 +514,55 @@ const Div = () => <div style={{ height:1, background:C.cardBorder, margin:"10px 
 const ulogaBoja = (u) => ({ admin:{color:C.plum,bg:C.plumLight,label:"Admin"}, ucitelj:{color:C.blue,bg:C.blueLight,label:"Učitelj"}, ucenik:{color:C.teal,bg:C.tealLight,label:"Učenik"} }[u]||{color:C.inkLight,bg:C.bgDeep,label:u});
 
 // ---- MODALS ----
+// Termin je ili vezan uz datum (t.datum = "2026-12-11") ili tjedni (samo t.dan = "Pon", npr. u demu)
+const DANI_KRATKO = ["Ne","Pon","Uto","Sri","Čet","Pet","Sub"];
+const isoDatum = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const terminNaDan = (t, datum) => t.datum ? t.datum === isoDatum(datum) : (t.dan || "").split(" ")[0] === DANI_KRATKO[datum.getDay()];
+const terminProsao = (t) => !!t.datum && t.datum < isoDatum(new Date());
+const slobodniTerminiPonude = (p) => (p.termini || []).filter(t => t.slobodan && !terminProsao(t));
+const istiTermin = (a, b) => a.sat === b.sat && (a.datum || b.datum ? a.datum === b.datum : a.dan === b.dan);
+
+// ── Nastavni kalendar (Hrvatska) ──
+// Školski odmori prema odluci Ministarstva (NN 58/2026) za školsku godinu 2026./2027.
+// Za svaku novu školsku godinu dodati odmore ovdje.
+const SKOLSKI_ODMORI = [
+  { od:"2026-12-24", do:"2027-01-06", naziv:"Zimski odmor" },
+  { od:"2027-02-22", do:"2027-02-26", naziv:"Zimski odmor (2. dio)" },
+  { od:"2027-03-25", do:"2027-04-02", naziv:"Proljetni odmor" },
+];
+const POCETAK_NASTAVE = { 2026:"2026-09-07" };  // ostale godine: 1. rujna
+const KRAJ_NASTAVE    = { 2027:"2027-06-15" };  // ostale godine: 15. lipnja
+function uskrs(god) {
+  const a = god % 19, b = Math.floor(god / 100), c = god % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
+  const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mj = Math.floor((h + l - 7 * m + 114) / 31), dan = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(god, mj - 1, dan);
+}
+function blagdani(god) {
+  const iso = (m, d) => `${god}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+  const u = uskrs(god);
+  const pomak = (n) => { const x = new Date(u); x.setDate(x.getDate() + n); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`; };
+  return {
+    [iso(1,1)]:"Nova godina", [iso(1,6)]:"Sveta tri kralja", [pomak(0)]:"Uskrs", [pomak(1)]:"Uskrsni ponedjeljak",
+    [iso(5,1)]:"Praznik rada", [iso(5,30)]:"Dan državnosti", [pomak(60)]:"Tijelovo", [iso(6,22)]:"Dan antifašističke borbe",
+    [iso(8,5)]:"Dan pobjede i domovinske zahvalnosti", [iso(8,15)]:"Velika Gospa", [iso(11,1)]:"Svi sveti",
+    [iso(11,18)]:"Dan sjećanja na žrtve Domovinskog rata", [iso(12,25)]:"Božić", [iso(12,26)]:"Sveti Stjepan",
+  };
+}
+// Vraća razlog ako dan nije nastavni (vikend, blagdan, odmor), inače null
+function nenastavniDan(datum) {
+  const dow = datum.getDay();
+  if (dow === 0 || dow === 6) return "Vikend";
+  const d = isoDatum(datum), god = datum.getFullYear();
+  const b = blagdani(god)[d]; if (b) return b;
+  const o = SKOLSKI_ODMORI.find(x => d >= x.od && d <= x.do); if (o) return o.naziv;
+  const kraj = KRAJ_NASTAVE[god] || `${god}-06-15`;
+  const pocetak = POCETAK_NASTAVE[god] || `${god}-09-01`;
+  if (d > kraj && d < pocetak) return "Ljetni odmor";
+  return null;
+}
+
 function KalendarModal({ naslov="📅 Odaberi termin", dostupniTermini=undefined, onClose, onPotvrdi }) {
   const MJES_HR = ["Siječanj","Veljača","Ožujak","Travanj","Svibanj","Lipanj","Srpanj","Kolovoz","Rujan","Listopad","Studeni","Prosinac"];
   const DOW_SHORT = ["Ne","Pon","Uto","Sri","Čet","Pet","Sub"]; // 0=Sun
@@ -524,25 +573,24 @@ function KalendarModal({ naslov="📅 Odaberi termin", dostupniTermini=undefined
   const [day, setDay]     = useState(null);
   const [sat, setSat]     = useState(null);
 
-  const slobodniTermini = dostupniTermini ? dostupniTermini.filter(t=>t.slobodan) : null;
-  const slobodniDanSlugs = slobodniTermini ? [...new Set(slobodniTermini.map(t=>t.dan))] : null;
+  const slobodniTermini = dostupniTermini ? dostupniTermini.filter(t=>t.slobodan && !terminProsao(t)) : null;
 
   const getDanSlug = d => DOW_SHORT[new Date(year, month, d).getDay()];
 
   const isDayAvailable = d => {
     const date = new Date(year, month, d);
     const dow  = date.getDay();
-    if (dow === 0 || dow === 6) return false;            // no weekends
+    if (nenastavniDan(date)) return false;               // vikendi, blagdani i školski odmori
     if (date < new Date(today.getFullYear(), today.getMonth(), today.getDate())) return false; // no past
-    if (slobodniDanSlugs) return slobodniDanSlugs.includes(DOW_SHORT[dow]);
+    if (slobodniTermini) return slobodniTermini.some(t => terminNaDan(t, date));
     return true;
   };
 
   const availableHours = (() => {
     if (!day) return SATI;
     if (!slobodniTermini) return SATI;
-    const slug = getDanSlug(day);
-    return slobodniTermini.filter(t=>t.dan===slug).map(t=>t.sat);
+    const datum = new Date(year, month, day);
+    return slobodniTermini.filter(t=>terminNaDan(t, datum)).map(t=>t.sat);
   })();
 
   const daysInMonth  = new Date(year, month + 1, 0).getDate();
@@ -600,7 +648,7 @@ function KalendarModal({ naslov="📅 Odaberi termin", dostupniTermini=undefined
             const sel     = d===day;
             const todayMk = isToday(d);
             return (
-              <button key={d} onClick={()=>{if(!avail)return; setDay(d); setSat(null);}} style={{
+              <button key={d} title={nenastavniDan(new Date(year, month, d)) || undefined} onClick={()=>{if(!avail)return; setDay(d); setSat(null);}} style={{
                 padding:"9px 2px", borderRadius:10, border: sel ? `2px solid ${C.teal}` : todayMk ? `2px solid ${C.teal}66` : "2px solid transparent",
                 background: sel ? C.teal : "transparent",
                 color: sel ? "#fff" : avail ? C.ink : C.inkLight,
@@ -612,6 +660,7 @@ function KalendarModal({ naslov="📅 Odaberi termin", dostupniTermini=undefined
           })}
         </div>
 
+        <p style={{ margin:"-8px 0 14px", fontSize:11, color:C.inkLight, textAlign:"center" }}>Mogu se odabrati samo nastavni dani. Vikendi, blagdani i školski odmori su zasivljeni.</p>
         {/* Selected date chip */}
         {day && (
           <div style={{ background:C.tealLight, borderRadius:10, padding:"10px 14px", marginBottom:14, display:"flex", alignItems:"center", gap:8 }}>
@@ -636,7 +685,7 @@ function KalendarModal({ naslov="📅 Odaberi termin", dostupniTermini=undefined
           </>
         )}
 
-        <Btn label={potvrdiLabel} color={C.teal} full disabled={!day||!sat} onClick={()=>day&&sat&&onPotvrdi(danLabel,sat)} />
+        <Btn label={potvrdiLabel} color={C.teal} full disabled={!day||!sat} onClick={()=>{ if (!day || !sat) return; const datum = new Date(year, month, day); const odabrani = slobodniTermini ? slobodniTermini.find(t=>terminNaDan(t, datum) && t.sat===sat) : null; onPotvrdi(danLabel, sat, { iso: isoDatum(datum), termin: odabrani }); }} />
       </div>
     </div>
   );
@@ -654,8 +703,8 @@ function NovaPonudaModal({ korisnik, onClose, onDodaj }) {
   const [odabraniTermini, setOdabraniTermini] = useState([]);
   const [kalModal, setKalModal] = useState(false);
   const [gotovo, setGotovo] = useState(false);
-  const dodajTermin = (dan, sat) => {
-    if (!odabraniTermini.find(t=>t.dan===dan&&t.sat===sat)) setOdabraniTermini(prev=>[...prev,{dan,sat,slobodan:true}]);
+  const dodajTermin = (dan, sat, info) => {
+    if (!odabraniTermini.find(t=>t.dan===dan&&t.sat===sat)) setOdabraniTermini(prev=>[...prev,{dan,sat,datum:info?.iso,slobodan:true}]);
     setKalModal(false);
   };
   const objavi = () => {
@@ -731,7 +780,7 @@ function NovaPonudaModal({ korisnik, onClose, onDodaj }) {
         {korak===3 && (
           <>
             <p style={{ margin:"0 0 4px", fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1 }}>Slobodni termini</p>
-            <p style={{ margin:"0 0 12px", fontSize:12, color:C.inkMid }}>Dodaj jedan ili više termina kada možeš.</p>
+            <p style={{ margin:"0 0 12px", fontSize:12, color:C.inkMid }}>{tipPonude==="nudi" ? "Dodaj jedan ili više termina kada možeš." : "Dodaj termine kada ti odgovara (neobavezno). Ako ih ne dodaš, onaj tko ti želi pomoći predložit će termin."}</p>
             {odabraniTermini.map((t,i)=>(
               <div key={i} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", background:C.tealLight, border:`1px solid ${C.teal}44`, borderRadius:10, padding:"8px 12px", marginBottom:6 }}>
                 <span style={{ color:C.teal, fontWeight:600, fontSize:14 }}>📅 {t.dan} u {t.sat}</span>
@@ -741,7 +790,7 @@ function NovaPonudaModal({ korisnik, onClose, onDodaj }) {
             <button onClick={()=>setKalModal(true)} style={{ width:"100%", padding:14, borderRadius:10, border:`2px dashed ${C.blue}`, background:C.blueLight, color:C.blue, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:600, fontSize:14, cursor:"pointer", marginBottom:16 }}>+ Dodaj termin</button>
             <div style={{ display:"flex", gap:8 }}>
               <Btn label="← Natrag" color={C.inkLight} outline onClick={()=>setKorak(2)} />
-              <Btn label="🚀 Objavi!" color={C.teal} disabled={odabraniTermini.length===0} onClick={objavi} />
+              <Btn label="🚀 Objavi!" color={C.teal} disabled={tipPonude==="nudi" && odabraniTermini.length===0} onClick={objavi} />
             </div>
           </>
         )}
@@ -753,15 +802,18 @@ function NovaPonudaModal({ korisnik, onClose, onDodaj }) {
 function DetaljiPonudeModal({ ponuda, korisnik, onClose, onRezervacija }) {
   const [kalModal, setKalModal] = useState(false);
   const [rezervirano, setRezervirano] = useState(null);
-  const slobodniTermini = ponuda.termini.filter(t=>t.slobodan);
-  const potvrdi = (dan, sat) => {
+  const slobodniTermini = slobodniTerminiPonude(ponuda);
+  // Kod "traži pomoć" bez ponuđenih termina pomagač može predložiti bilo koji termin
+  const slobodanIzbor = ponuda.tip !== "nudi" && slobodniTermini.length === 0;
+  const jeMoja = jeMojaObjava(ponuda, korisnik, "ime");
+  const potvrdi = (dan, sat, info) => {
     setRezervirano(`${dan} u ${sat}`);
     setKalModal(false);
-    onRezervacija(ponuda.id, dan, sat);
+    onRezervacija(ponuda.id, dan, sat, info);
   };
   return (
     <div onClick={onClose} style={{ position:"fixed", inset:0, background:"#1a161288", zIndex:500, display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
-      {kalModal && <KalendarModal naslov="📅 Odaberi slobodni termin" dostupniTermini={ponuda.termini} onClose={()=>setKalModal(false)} onPotvrdi={potvrdi} />}
+      {kalModal && <KalendarModal naslov={ponuda.tip==="nudi" ? "📅 Odaberi slobodni termin" : "📅 Predloži termin"} dostupniTermini={slobodanIzbor ? undefined : ponuda.termini} onClose={()=>setKalModal(false)} onPotvrdi={potvrdi} />}
       <div onClick={e=>e.stopPropagation()} style={{ background:C.card, borderRadius:"20px 20px 0 0", padding:22, width:"100%", maxWidth:430, maxHeight:"90vh", overflowY:"auto" }}>
         <div style={{ display:"flex", justifyContent:"space-between", marginBottom:16 }}>
           <h3 style={{ margin:0, color:C.ink, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700 }}>📋 Detalji ponude</h3>
@@ -800,7 +852,9 @@ function DetaljiPonudeModal({ ponuda, korisnik, onClose, onRezervacija }) {
             <div style={{ color:C.green, fontWeight:700, fontFamily:"'Inter', system-ui, sans-serif" }}>{ponuda.tip==="nudi"?"Rezervirano!":"Termin predložen!"}</div>
             <div style={{ color:C.inkMid, fontSize:13, marginTop:4 }}>Termin: <strong>{rezervirano}</strong></div>
           </div>
-        ) : slobodniTermini.length > 0 && (
+        ) : jeMoja ? (
+          <div style={{ textAlign:"center", fontSize:13, color:C.inkLight, padding:"6px 0" }}>Ovo je tvoja objava{(ponuda.prijave||[]).length ? ` · prijavljeni: ${ponuda.prijave.join(", ")}` : ""}</div>
+        ) : (ponuda.tip !== "nudi" || slobodniTermini.length > 0) && (
           <Btn label={ponuda.tip==="nudi"?"📅 Rezerviraj termin":"🙋 Predloži termin pomoći"} color={ponuda.tip==="nudi"?C.teal:C.rose} full onClick={()=>setKalModal(true)} />
         )}
       </div>
@@ -1357,11 +1411,21 @@ function UcimoZajedno({ korisnik, ponude, setPonude, onNotifikacija, addBodovi }
   const [novaModal, setNovaModal] = useState(false);
   const [detaljiModal, setDetaljiModal] = useState(null);
   const filtered = ponude.filter(p=>(predFilter==="Svi"||p.predmet===predFilter)&&(razFilter==="Svi"||p.razred===razFilter));
-  const rezerviraj = (ponudaId, dan, sat) => {
-    const danSlug = dan.split(' ')[0]; // "Pon 9.6.2025." → "Pon"
-    setPonude(prev=>prev.map(p=>p.id===ponudaId?{...p,termini:p.termini.map(t=>t.dan===danSlug&&t.sat===sat?{...t,slobodan:false}:t),prijave:[...(p.prijave||[]),`${korisnik.ime} ${korisnik.prezime[0]}.`]}:p));
-    setDetaljiModal(prev=>prev?{...prev,termini:prev.termini.map(t=>t.dan===danSlug&&t.sat===sat?{...t,slobodan:false}:t),prijave:[...(prev.prijave||[]),`${korisnik.ime} ${korisnik.prezime[0]}.`]}:null);
-    onNotifikacija({ tekst:`📅 Rezervirali ste termin za ${dan} u ${sat}. +5 bodova!`, boja:C.teal });
+  const rezerviraj = (ponudaId, dan, sat, info) => {
+    const ja = `${korisnik.ime} ${korisnik.prezime[0]}.`;
+    const azuriraj = (p) => {
+      const termini = p.termini || [];
+      const odabrani = info?.termin;
+      // Zauzmi odabrani slobodni termin; ako je termin predložen (traži pomoć), dodaj ga kao dogovoreni
+      const noviTermini = odabrani && termini.some(t => istiTermin(t, odabrani))
+        ? termini.map(t => istiTermin(t, odabrani) ? { ...t, slobodan:false, rezervirao: ja } : t)
+        : [...termini, { dan, sat, datum: info?.iso, slobodan:false, rezervirao: ja }];
+      return { ...p, termini: noviTermini, prijave: [...new Set([...(p.prijave||[]), ja])] };
+    };
+    setPonude(prev=>prev.map(p=>p.id===ponudaId ? azuriraj(p) : p));
+    setDetaljiModal(prev=>prev ? azuriraj(prev) : null);
+    const ponuda = ponude.find(p=>p.id===ponudaId);
+    onNotifikacija({ tekst: ponuda?.tip === "nudi" ? `📅 Rezervirali ste termin za ${dan} u ${sat}. +5 bodova!` : `🙋 Predložili ste pomoć za ${dan} u ${sat}. +5 bodova!`, boja:C.teal });
     addBodovi(5);
   };
   return (
@@ -1423,10 +1487,10 @@ function UcimoZajedno({ korisnik, ponude, setPonude, onNotifikacija, addBodovi }
                 </div>
                 {p.opis && <div style={{ marginTop:6, color:C.inkMid, fontSize:12, lineHeight:1.5 }}>{p.opis.slice(0,90)}{p.opis.length>90?"...":""}</div>}
                 <div style={{ marginTop:8, display:"flex", flexWrap:"wrap", gap:4 }}>
-                  {p.termini.filter(t=>t.slobodan).slice(0,3).map((t,i)=>(
+                  {slobodniTerminiPonude(p).slice(0,3).map((t,i)=>(
                     <Pill key={i} label={`${t.dan} ${t.sat}`} color={C.teal} bg={C.tealLight} />
                   ))}
-                  {p.termini.filter(t=>t.slobodan).length===0 && <Pill label="Nema slobodnih termina" color={C.inkLight} bg={C.bgDeep} />}
+                  {slobodniTerminiPonude(p).length===0 && <Pill label={p.tip==="nudi" ? "Nema slobodnih termina" : "Termin po dogovoru"} color={C.inkLight} bg={C.bgDeep} />}
                 </div>
               </div>
             </div>
@@ -3318,27 +3382,25 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
               const prijavljenih = aktivniClanovi.length - nekoristeni;
               return (
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", gap:8, flexWrap:"wrap", fontSize:12, color:C.inkLight, marginBottom:4 }}>
-                  <span>{prijavljenih} prijavljenih korisnika{nekoristeni > 0 && !prikaziNekoristene ? ` · ${nekoristeni} kodova čeka prvu prijavu` : ""}</span>
-                  {nekoristeni > 0 && (
-                    <button onClick={()=>setPrikaziNekoristene(v=>!v)} style={{ background:"none", border:"none", padding:0, color:C.teal, fontWeight:600, fontSize:12, cursor:"pointer", fontFamily:"'Inter', system-ui, sans-serif" }}>
-                      {prikaziNekoristene ? "Sakrij nekorištene kodove" : "Prikaži i nekorištene kodove"}
-                    </button>
-                  )}
+                  <span>{prijavljenih} prijavljenih korisnika{nekoristeni > 0 ? ` · ${nekoristeni} kodova čeka prvu prijavu (na dnu popisa)` : ""}</span>
+
                 </div>
               );
             })()}
             <div style={{ marginTop:8 }}>
               {aktivniClanovi
-                .filter(c => prikaziNekoristene || !c.firstLogin)
                 .filter(c => { const q = traziKor.trim().toLowerCase(); return !q || [c.ime, c.prezime, c.kod, c.razred, c.email].filter(Boolean).join(" ").toLowerCase().includes(q); })
                 .sort((a, b) => {
                   const red = { admin:0, ravnatelj:1, ucitelj:2, ucenik:3 };
-                  return (red[a.uloga] ?? 9) - (red[b.uloga] ?? 9) || String(a.razred||"").localeCompare(String(b.razred||""), "hr", { numeric:true }) || String(a.prezime||"").localeCompare(String(b.prezime||""), "hr") || String(a.ime||"").localeCompare(String(b.ime||""), "hr");
+                  return (a.firstLogin ? 1 : 0) - (b.firstLogin ? 1 : 0) || (red[a.uloga] ?? 9) - (red[b.uloga] ?? 9) || String(a.razred||"").localeCompare(String(b.razred||""), "hr", { numeric:true }) || String(a.prezime||"").localeCompare(String(b.prezime||""), "hr") || String(a.ime||"").localeCompare(String(b.ime||""), "hr");
                 })
-                .map(c=>{
+                .map((c,i,arr)=>{
                 const ub = ulogaBoja(c.uloga);
+                const prviNekoristen = c.firstLogin && (i === 0 || !arr[i-1].firstLogin);
                 return (
-                  <div key={c.id} style={{ background:c.zakljucan?C.roseLight:C.card, border:`1px solid ${c.zakljucan?C.rose+"66":C.cardBorder}`, borderRadius:10, padding:"12px 14px", marginBottom:8 }}>
+                  <Fragment key={c.id}>
+                  {prviNekoristen && <div style={{ fontSize:12, fontWeight:700, color:C.inkMid, letterSpacing:0.5, margin:"18px 0 8px" }}>⏳ KODOVI KOJI ČEKAJU PRVU PRIJAVU</div>}
+                  <div style={{ background:c.zakljucan?C.roseLight:C.card, border:`1px solid ${c.zakljucan?C.rose+"66":C.cardBorder}`, borderRadius:10, padding:"12px 14px", marginBottom:8 }}>
                     <div style={{ display:"flex", gap:10, alignItems:"center" }}>
                       <Avatar ime={`${c.ime || ""} ${c.prezime || ""}`} slika={c.avatar} velicina={38} />
                       <div style={{ flex:1, minWidth:0 }}>
@@ -3390,6 +3452,7 @@ function AdminDashboard({ korisnik, setKorisnik, clanovi, setClanovi, kodovi, se
                       </div>
                     )}
                   </div>
+                  </Fragment>
                 );
               })}
             </div>
