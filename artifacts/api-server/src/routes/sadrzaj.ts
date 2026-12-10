@@ -209,7 +209,7 @@ router.post("/bodovi/dodijeli", prijavljeni, async (req: any, res) => {
 // pomagaču se dodjeljuju (ili oduzimaju) bodovi i šalje obavijest
 router.post("/instrukcije/potvrda", prijavljeni, async (req: any, res) => {
   const k = req.korisnik;
-  if (k.uloga !== "admin" && k.uloga !== "ravnatelj") return res.status(403).json({ greska: "Samo administrator potvrđuje instrukcije." });
+  if (!jeDjelatnik(k)) return res.status(403).json({ greska: "Instrukcije potvrđuju učitelji i administrator." });
   const odrzano = !!req.body?.odrzano;
   const opis = String(req.body?.opis || "").slice(0, 120);
   const primatelji: [number, number, string][] = [];

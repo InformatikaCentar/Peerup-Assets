@@ -1431,6 +1431,7 @@ function UcimoZajedno({ korisnik, ponude, setPonude, onNotifikacija, addBodovi }
   const [predFilter, setPredFilter] = useState("Svi");
   const [razFilter, setRazFilter] = useState("Svi");
   const [novaModal, setNovaModal] = useState(false);
+  const [pregledInstrukcija, setPregledInstrukcija] = useState(false);
   const [detaljiModal, setDetaljiModal] = useState(null);
   const filtered = ponude.filter(p=>(predFilter==="Svi"||p.predmet===predFilter)&&(razFilter==="Svi"||p.razred===razFilter));
   const rezerviraj = (ponudaId, dan, sat, info) => {
@@ -1454,14 +1455,28 @@ function UcimoZajedno({ korisnik, ponude, setPonude, onNotifikacija, addBodovi }
     <div>
       {novaModal && <NovaPonudaModal korisnik={korisnik} onClose={()=>setNovaModal(false)} onDodaj={nova=>{setPonude(prev=>[nova,...prev]);onNotifikacija({tekst:"🎉 Objava je objavljena! Bodove dobivaš kad se instrukcije održe.",boja:C.teal});}} />}
       {detaljiModal && <DetaljiPonudeModal ponuda={detaljiModal} korisnik={korisnik} onClose={()=>setDetaljiModal(null)} onRezervacija={rezerviraj} />}
+      {pregledInstrukcija && (
+        <div onClick={()=>setPregledInstrukcija(false)} style={{ position:"fixed", inset:0, background:"#1a161288", zIndex:500, display:"flex", alignItems:"flex-end", justifyContent:"center" }}>
+          <div onClick={e=>e.stopPropagation()} style={{ background:C.bg, borderRadius:"20px 20px 0 0", padding:18, width:"100%", maxWidth:520, maxHeight:"90vh", overflowY:"auto" }}>
+            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
+              <h3 style={{ margin:0, color:C.ink, fontWeight:700, fontSize:18 }}>📅 Instrukcije</h3>
+              <button onClick={()=>setPregledInstrukcija(false)} aria-label="Zatvori" style={{ background:"none", border:"none", fontSize:20, cursor:"pointer", color:C.inkLight }}>✕</button>
+            </div>
+            <InstrukcijeAdmin korisnik={korisnik} ponude={ponude} setPonude={setPonude} />
+          </div>
+        </div>
+      )}
       <div style={{ background:`linear-gradient(135deg, #1a8a72, #1a8a72cc)`, borderRadius:10, padding:20, margin:"0 16px 14px", color:"#fff" }}>
         <div style={{ marginBottom:8, display:"flex" }}><span style={{ width:44, height:44, borderRadius:10, background:"rgba(255,255,255,0.16)", display:"flex", alignItems:"center", justifyContent:"center", color:"#fff" }}><NavIkona id="ucimo" /></span></div>
         <h2 style={{ margin:0, fontFamily:"'Inter', system-ui, sans-serif", fontWeight:700, fontSize:20, marginBottom:6 }}>Učimo zajedno</h2>
         <p style={{ margin:0, opacity:0.85, fontSize:13 }}>Ponudi pomoć iz predmeta koji ti ide ili potraži pomoć drugih učenika.</p>
       </div>
       <div style={{ padding:"0 16px 12px", display:"flex", gap:8 }}>
-        {korisnik.uloga === "ucitelj" ? (
-          <Btn label="📚 Ponudi poduku" color={C.teal} onClick={()=>setNovaModal(true)} />
+        {korisnik.uloga === "ucitelj" || jeAdministrator(korisnik) ? (
+          <>
+            <Btn label="📚 Ponudi poduku" color={C.teal} onClick={()=>setNovaModal(true)} />
+            <Btn label="📅 Pregled instrukcija" color={C.gold} textColor={C.goldDark} onClick={()=>setPregledInstrukcija(true)} />
+          </>
         ) : (
           <>
             <Btn label="🙋 Nudim pomoć" color={C.teal} onClick={()=>setNovaModal(true)} />
@@ -3104,6 +3119,8 @@ function InstrukcijeAdmin({ korisnik, ponude, setPonude }) {
   }));
   stavke.sort((a, b) => (b.t.datum || "").localeCompare(a.t.datum || ""));
   const prikazane = stavke.filter(s => filter === "sve" || (filter === "potvrda" ? s.prosao && !s.t.odrzano : filter === "odrzane" ? s.t.odrzano : !s.prosao));
+  // Zahtjevi za pomoć na koje se još nitko nije javio
+  const otvoreniZahtjevi = (ponude || []).filter(p => p.tip !== "nudi" && !(p.termini || []).some(t => !t.slobodan));
   const oznaci = async (s, odrzano) => {
     if (!window.confirm(odrzano ? `Potvrditi da su instrukcije održane?\n\n${s.pomagac.ime || "Pomagač"} dobiva 10 bodova, a ${s.ucenik} 5 bodova.` : `Poništiti potvrdu? Dodijeljeni bodovi (10 i 5) se oduzimaju.`)) return;
     setRadim(`${s.p.id}-${s.idx}`);
@@ -3118,22 +3135,37 @@ function InstrukcijeAdmin({ korisnik, ponude, setPonude }) {
   return (
     <>
       <div style={{ background:C.tealLight, borderRadius:10, padding:"10px 12px", marginBottom:12 }}>
-        <p style={{ margin:0, fontSize:12.5, color:C.ink, lineHeight:1.5 }}>Ovdje su svi rezervirani termini instrukcija. Bodovi za instrukcije dodjeljuju se <strong>samo kad ih ovdje potvrdiš</strong>: kvačicom „Održano” učenik koji je pomagao dobiva <strong>10 bodova</strong>, a onaj koji je učio <strong>5 bodova</strong>. Oba dobivaju obavijest.</p>
+        <p style={{ margin:0, fontSize:12.5, color:C.ink, lineHeight:1.5 }}>Ovdje su svi rezervirani termini instrukcija. Ovdje vidiš tko je rezervirao termin i tko je tražio pomoć. Bodovi za instrukcije dodjeljuju se <strong>samo kad ih ovdje potvrdiš</strong>: kvačicom „Održano” učenik koji je pomagao dobiva <strong>10 bodova</strong>, a onaj koji je učio <strong>5 bodova</strong>. Oba dobivaju obavijest.</p>
       </div>
       <div style={{ display:"flex", gap:6, overflowX:"auto", marginBottom:12 }}>
-        {[["sve",`Sve (${stavke.length})`],["potvrda",`Čeka potvrdu (${broj("potvrda")})`],["zakazane",`Zakazane (${broj("zakazane")})`],["odrzane",`Održane (${broj("odrzane")})`]].map(([k,l])=>(
+        {[["sve",`Sve (${stavke.length})`],["potvrda",`Čeka potvrdu (${broj("potvrda")})`],["zakazane",`Zakazane (${broj("zakazane")})`],["odrzane",`Održane (${broj("odrzane")})`],["traze",`Traže pomoć (${otvoreniZahtjevi.length})`]].map(([k,l])=>(
           <button key={k} onClick={()=>setFilter(k)} style={{ flexShrink:0, padding:"5px 12px", borderRadius:6, background:filter===k?C.ink:C.bgDeep, color:filter===k?"#fff":C.inkMid, border:"none", fontSize:12, fontWeight:600, cursor:"pointer", fontFamily:"'Inter', system-ui, sans-serif" }}>{l}</button>
         ))}
       </div>
-      {prikazane.length === 0 && <p style={{ textAlign:"center", color:C.inkLight, fontSize:13, padding:20 }}>Nema instrukcija u ovom popisu.</p>}
-      {prikazane.map(s => {
+      {filter === "traze" && (
+        <>
+          <p style={{ fontSize:12, color:C.inkMid, margin:"0 0 10px", lineHeight:1.5 }}>Učenici koji su zatražili pomoć, a još im se nitko nije javio s terminom.</p>
+          {otvoreniZahtjevi.length === 0 && <p style={{ textAlign:"center", color:C.inkLight, fontSize:13, padding:20 }}>Trenutačno nema otvorenih zahtjeva za pomoć.</p>}
+          {otvoreniZahtjevi.map(p => (
+            <div key={p.id} style={{ background:C.card, border:`1px solid ${C.gold}66`, borderRadius:10, padding:"10px 12px", marginBottom:8 }}>
+              <div style={{ fontWeight:700, fontSize:14, color:C.ink }}>{p.predmet} · {p.lekcija}</div>
+              <div style={{ fontSize:12, color:C.inkMid, marginTop:2 }}>🤔 Traži pomoć: <strong>{p.ime}</strong>{p.razred ? `, ${p.razred} razred` : ""}{typeof p.id === "number" && p.id > 1e12 ? ` · ${new Date(p.id).toLocaleDateString("hr-HR")}` : ""}</div>
+              {p.opis && <div style={{ fontSize:12, color:C.inkLight, marginTop:4, lineHeight:1.45 }}>{p.opis}</div>}
+              {slobodniTerminiPonude(p).length > 0 && <div style={{ fontSize:11.5, color:C.teal, marginTop:4 }}>Predloženi termini: {slobodniTerminiPonude(p).map(t => `${t.dan} ${t.sat}`).join("; ")}</div>}
+            </div>
+          ))}
+        </>
+      )}
+      {filter !== "traze" && prikazane.length === 0 && <p style={{ textAlign:"center", color:C.inkLight, fontSize:13, padding:20 }}>Nema instrukcija u ovom popisu.</p>}
+      {filter !== "traze" && prikazane.map(s => {
         const kljuc = `${s.p.id}-${s.idx}`;
         return (
           <div key={kljuc} style={{ background:C.card, border:`1px solid ${s.t.odrzano ? C.teal+"66" : C.cardBorder}`, borderRadius:10, padding:"10px 12px", marginBottom:8, display:"flex", gap:10, alignItems:"center" }}>
             <div style={{ flex:1, minWidth:0 }}>
               <div style={{ fontWeight:700, fontSize:14, color:C.ink }}>{s.p.predmet} · {s.p.lekcija}</div>
               <div style={{ fontSize:12, color:C.inkMid, marginTop:2 }}>📅 {s.t.dan} · {s.t.sat}</div>
-              <div style={{ fontSize:12, color:C.inkMid, marginTop:2 }}>🙋 Pomaže: <strong>{s.pomagac.ime || "—"}</strong> · 📖 Uči: <strong>{s.ucenik}</strong></div>
+              <div style={{ fontSize:12, color:C.inkMid, marginTop:2 }}>🙋 Pomaže: <strong>{s.pomagac.ime || "—"}</strong></div>
+              <div style={{ fontSize:12, color:C.inkMid, marginTop:1 }}>📖 {s.p.tip === "nudi" ? "Rezervirao/la termin" : "Tražio/la pomoć"}: <strong>{s.ucenik}</strong></div>
               <div style={{ fontSize:11.5, marginTop:3, fontWeight:600, color: s.t.odrzano ? C.teal : s.prosao ? C.goldInk : C.inkLight }}>
                 {s.t.odrzano ? `✓ Održano${s.t.potvrdio ? ` · potvrdio/la ${s.t.potvrdio}` : ""}` : s.prosao ? "Čeka potvrdu" : "Zakazano"}
               </div>
