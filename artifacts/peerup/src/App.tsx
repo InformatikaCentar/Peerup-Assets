@@ -520,6 +520,9 @@ const isoDatum = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,
 const terminNaDan = (t, datum) => t.datum ? t.datum === isoDatum(datum) : (t.dan || "").split(" ")[0] === DANI_KRATKO[datum.getDay()];
 const terminProsao = (t) => !!t.datum && t.datum < isoDatum(new Date());
 const slobodniTerminiPonude = (p) => (p.termini || []).filter(t => t.slobodan && !terminProsao(t));
+// Tko je rezervirao vidi autor objave, djelatnici i sam učenik koji je rezervirao
+const vidiRezervacije = (p, korisnik) => jeMojaObjava(p, korisnik, "ime") || ["admin","ravnatelj","ucitelj"].includes(korisnik?.uloga);
+const rezerviraniTermini = (p) => (p.termini || []).filter(t => !t.slobodan);
 const istiTermin = (a, b) => a.sat === b.sat && (a.datum || b.datum ? a.datum === b.datum : a.dan === b.dan);
 
 // ── Nastavni kalendar (Hrvatska) ──
@@ -846,6 +849,19 @@ function DetaljiPonudeModal({ ponuda, korisnik, onClose, onRezervacija }) {
               </div>
           }
         </div>
+        {rezerviraniTermini(ponuda).length > 0 && (vidiRezervacije(ponuda, korisnik) || rezerviraniTermini(ponuda).some(t => t.rezerviraoId === korisnik.id)) && (
+          <div style={{ marginBottom:16 }}>
+            <div style={{ fontSize:12, color:C.inkLight, fontWeight:600, textTransform:"uppercase", letterSpacing:1, marginBottom:8 }}>Rezervirani termini</div>
+            {rezerviraniTermini(ponuda)
+              .filter(t => vidiRezervacije(ponuda, korisnik) || t.rezerviraoId === korisnik.id)
+              .map((t, i) => (
+                <div key={i} style={{ background:C.bgDeep, border:`1px solid ${C.cardBorder}`, borderRadius:10, padding:"8px 12px", marginBottom:6, fontSize:13, color:C.ink, display:"flex", justifyContent:"space-between", gap:8, flexWrap:"wrap" }}>
+                  <span>📅 {t.dan} u {t.sat}</span>
+                  <span style={{ fontWeight:600 }}>{ponuda.tip === "nudi" ? "📖 " : "🙋 "}{t.rezervirao || ((ponuda.prijave || []).join(", ")) || "—"}{t.odrzano ? " · ✓ održano" : ""}</span>
+                </div>
+              ))}
+          </div>
+        )}
         {rezervirano ? (
           <div style={{ background:C.greenLight, border:`1px solid ${C.green}44`, borderRadius:10, padding:14, textAlign:"center" }}>
             <div style={{ fontSize:32 }}>✅</div>
@@ -1527,7 +1543,10 @@ function UcimoZajedno({ korisnik, ponude, setPonude, onNotifikacija, addBodovi }
                   {slobodniTerminiPonude(p).slice(0,3).map((t,i)=>(
                     <Pill key={i} label={`${t.dan} ${t.sat}`} color={C.teal} bg={C.tealLight} />
                   ))}
-                  {slobodniTerminiPonude(p).length===0 && <Pill label={p.tip==="nudi" ? "Nema slobodnih termina" : "Termin po dogovoru"} color={C.inkLight} bg={C.bgDeep} />}
+                  {slobodniTerminiPonude(p).length===0 && rezerviraniTermini(p).length===0 && <Pill label={p.tip==="nudi" ? "Nema slobodnih termina" : "Termin po dogovoru"} color={C.inkLight} bg={C.bgDeep} />}
+                  {rezerviraniTermini(p).length > 0 && (vidiRezervacije(p, korisnik)
+                    ? rezerviraniTermini(p).slice(0,3).map((t,i)=>(<Pill key={`r${i}`} label={`🔒 ${t.dan} ${t.sat.split(" (")[0]} · ${t.rezervirao || (p.prijave||[]).join(", ") || "rezervirano"}`} color={C.goldInk} bg={C.goldLight} />))
+                    : <Pill label={`🔒 Rezervirano: ${rezerviraniTermini(p).length}`} color={C.goldInk} bg={C.goldLight} />)}
                 </div>
               </div>
             </div>
